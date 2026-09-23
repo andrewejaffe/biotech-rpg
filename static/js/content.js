@@ -7,6 +7,7 @@
  *   { label, check: {stat, dc}, ok: {text, fx}, bad: {text, fx} }
  * fx keys: science, data, clinical, network, leadership, business, energy, rep, runway, program,
  *          flag, unflag, integrity, contacts, hop (fraction of program lost changing jobs)
+ * phase: optional pipeline phase (see `phases`); events favor their phase and are rare outside it.
  * check stats: any skill, or 'technical' (the best of Science, Data and Clinical).
  */
 (function (root) {
@@ -24,7 +25,7 @@
       stats: { science: 5, data: 1, clinical: 0, network: 1, leadership: 2, business: 1 },
       signature: 'science',
       core: ['bench'],
-      costs: { bench: 8, data: 12, clinical: 12, network: 14, lead: 12, biz: 16, program: 14 },
+      costs: { bench: 8, data: 12, clinical: 12, network: 14, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Golden Hands', desc: '+1 to Science checks. Bench Work moves the program forward twice as much.' },
     },
     data: {
@@ -34,7 +35,7 @@
       stats: { science: 2, data: 5, clinical: 0, network: 1, leadership: 1, business: 1 },
       signature: 'data',
       core: ['data'],
-      costs: { bench: 12, data: 8, clinical: 14, network: 14, lead: 12, biz: 16, program: 14 },
+      costs: { bench: 12, data: 8, clinical: 14, network: 14, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Signal in the Noise', desc: '+1 to Data checks. Crunching Data moves the program forward twice as much.' },
     },
     business: {
@@ -43,9 +44,9 @@
       blurb: 'Business development, finance or strategy. You speak fluent "term sheet" and can find funding in a desert.',
       stats: { science: 1, data: 1, clinical: 0, network: 3, leadership: 2, business: 3 },
       signature: 'business',
-      core: ['biz', 'network'],
-      costs: { bench: 18, data: 18, clinical: 18, network: 8, lead: 12, biz: 8, program: 14 },
-      perk: { name: 'Deal Maker', desc: '+1 to Business checks. Business Development brings in extra runway.' },
+      core: ['biz', 'network', 'fundraise'],
+      costs: { bench: 18, data: 18, clinical: 18, network: 8, lead: 12, biz: 8, fundraise: 10, program: 14 },
+      perk: { name: 'Deal Maker', desc: '+1 to Business checks. Business Development and Fundraising bring in extra runway.' },
     },
     clinical: {
       name: 'Clinical & Medical',
@@ -54,7 +55,7 @@
       stats: { science: 2, data: 1, clinical: 4, network: 1, leadership: 1, business: 1 },
       signature: 'clinical',
       core: ['clinical'],
-      costs: { bench: 12, data: 14, clinical: 8, network: 12, lead: 12, biz: 16, program: 14 },
+      costs: { bench: 12, data: 14, clinical: 8, network: 12, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Bedside Manner', desc: '+1 to Clinical checks. Clinical Work moves the program forward twice as much.' },
     },
   };
@@ -658,8 +659,21 @@
     },
   };
 
+  // Pipeline phases: the program stages (indexes into `stages`) where an event naturally happens.
+  // An event with a `phase` is favored while the drug program is inside that range and rare outside it.
+  // (0 Target Discovery, 1 Lead Optimization, 2 IND-Enabling, 3 Phase 1, 4 Phase 2, 5 Phase 3, 6 Approved)
+  const phases = {
+    early: [0, 2],       // discovery through preclinical: chemistry, biology, assays, animal work
+    discovery: [0, 1],
+    preclinical: [1, 2],
+    translation: [2, 3], // getting to the clinic: IND, manufacturing, first-in-human
+    clinical: [3, 5],    // trials
+    late: [4, 6],        // late-stage trials, filing and launch
+    launch: [5, 6],
+  };
+
   // Chain helper: true once `flag` was set at least n quarters ago.
   const after = (s, flag, n) => !!s.flags[flag] && s.quarter - s.flags[flag] >= n;
 
-  BR.content = { backgrounds, stages, ladders, events, systemEvents, helpers: { fixed, test, out, after } };
+  BR.content = { backgrounds, stages, phases, ladders, events, systemEvents, helpers: { fixed, test, out, after } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -327,13 +327,14 @@
     if (state.energy < E.LOW_ENERGY) paras.push({ text: 'You are running on fumes. Skill checks suffer a -2 penalty until you recover.', cls: 'note' });
     if (state.runway < 25) paras.push({ text: 'Finance keeps sending ominous calendar invites. Runway is dangerously low.', cls: 'note' });
     const bg = C.backgrounds[state.cls];
-    const perkFocus = { bench: 'science', data: 'data', clinical: 'clinical', biz: 'business' };
+    const perkFocus = { bench: 'science', data: 'data', clinical: 'clinical', biz: 'business', fundraise: 'business' };
     const opts = E.availableFocus(state).map((f) => {
       const cost = f.cost ? `-${f.cost} energy` : '+35 energy';
       const notes = [];
       if (f.core) notes.push('your specialty: cheap');
       if (f.needed) notes.push('needed for an upcoming promotion');
       if (f.outside) notes.push('outside your field: costly');
+      if (f.lowRunway) notes.push('runway is low');
       if (perkFocus[f.key] === bg.signature) notes.push(bg.perk.name);
       return {
         label: f.label,
@@ -410,7 +411,7 @@
           ? `The letter arrives. Approved. A drug you helped invent will now help real patients. Nothing in your career will ever top this moment (though a CEO title might come close).`
           : MILESTONE_TEXT[p.stage],
       ],
-      effects: [`Reputation +${p.rep}`],
+      effects: [`Reputation +${p.rep}`, ...(p.runway ? [`Runway +${p.runway}`] : [])],
       choices: cont(next),
     });
   }

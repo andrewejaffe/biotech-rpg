@@ -14,6 +14,9 @@
   const START_AGE = 27;
   const LOW_ENERGY = 25;
   const PROGRAM_PACE = 0.6; // scales every positive program gain; a drug should take a career
+  const RUNWAY_PER_PROGRESS = 0.2; // real progress brings money in: investors follow the data
+  const MILESTONE_RUNWAY = [0, 4, 5, 7, 8, 10, 12]; // financing that follows reaching each program stage
+  const FUNDRAISE_BELOW = 85; // no point pitching investors when the tank is full
   const EVENT_SKILL_CHANCE = 0.5; // chance an event's skill point actually sticks
 
   const LABEL = {
@@ -29,6 +32,7 @@
     network: { label: 'Network', desc: 'Coffees, conferences and LinkedIn. Builds Network and reputation.' },
     lead: { label: 'Lead & Mentor', desc: 'Grow your team. Builds Leadership and reputation.' },
     biz: { label: 'Business Development', desc: 'Deals, budgets, pitches. Builds Business and company runway.' },
+    fundraise: { label: 'Fundraise', desc: 'Pitch investors, partners and grant committees. Spends energy, brings in runway (more as the drug advances).' },
     program: { label: 'Push the Program', desc: 'Drive the drug program toward the clinic. Big program progress.' },
     rest: { label: 'Take a Breather', desc: 'Sleep, sunlight, and a vacation day. Restores a lot of Energy.' },
   };
@@ -78,8 +82,10 @@
       s.maxStage += 1;
       const bonus = 4 * s.maxStage;
       s.rep += bonus;
+      const funding = MILESTONE_RUNWAY[s.maxStage] || 0;
+      s.runway = clamp(s.runway + funding, 0, 100);
       if (s.maxStage === C().stages.length - 1) s.flags.approved = true;
-      s.pending.push({ type: 'milestone', stage: s.maxStage, rep: bonus });
+      s.pending.push({ type: 'milestone', stage: s.maxStage, rep: bonus, runway: funding });
     }
   }
 
@@ -112,6 +118,10 @@
     if (fx.program) {
       const gain = fx.program > 0 ? Math.max(1, Math.round(fx.program * PROGRAM_PACE)) : fx.program;
       const b = s.program; s.program = clamp(b + gain, 0, 100); bump(LABEL.program, b, s.program);
+      if (s.program > b) {
+        const money = Math.round((s.program - b) * RUNWAY_PER_PROGRESS);
+        if (money) { const rb = s.runway; s.runway = clamp(rb + money, 0, 100); bump(LABEL.runway, rb, s.runway); }
+      }
     }
     if (fx.contacts) s.counters.contacts += fx.contacts;
     if (fx.integrity) s.counters.integrity += fx.integrity;
@@ -137,7 +147,7 @@
 
   // ---------------------------------------------------------------- what you can do this quarter
   const FOCUS_SKILL = { bench: 'science', data: 'data', clinical: 'clinical', network: 'network', lead: 'leadership', biz: 'business' };
-  const FOCUS_ORDER = ['bench', 'data', 'clinical', 'network', 'lead', 'biz', 'program', 'rest'];
+  const FOCUS_ORDER = ['bench', 'data', 'clinical', 'network', 'lead', 'biz', 'fundraise', 'program', 'rest'];
   const OPEN_AT = 3; // a non-core action opens up once you have at least this much of its skill
   const LOOKAHEAD = 2; // ...or when one of the next promotions needs it
 
@@ -173,11 +183,12 @@
     for (const key of FOCUS_ORDER) {
       const core = bg.core.includes(key);
       let reason = '';
-      if (key === 'rest' || key === 'program' || core) reason = core ? 'core' : '';
+      if (key === 'fundraise') { if (s.runway >= FUNDRAISE_BELOW) continue; reason = core ? 'core' : ''; }
+      else if (key === 'rest' || key === 'program' || core) reason = core ? 'core' : '';
       else if (need.has(key)) reason = 'needed';
       else if ((s.stats[FOCUS_SKILL[key]] || 0) >= OPEN_AT) reason = 'open';
       else continue;
-      out.push({ key, ...FOCUS[key], cost: focusCost(s, key), core, needed: reason === 'needed', outside: !core && key !== 'rest' && key !== 'program' && focusCost(s, key) >= 16 });
+      out.push({ key, ...FOCUS[key], cost: focusCost(s, key), core, needed: reason === 'needed', outside: !core && key !== 'rest' && key !== 'program' && key !== 'fundraise' && focusCost(s, key) >= 16, lowRunway: key === 'fundraise' && s.runway < 35 });
     }
     // core actions first, then the rest in a stable order
     return out.sort((a, b) => (b.core - a.core) || (FOCUS_ORDER.indexOf(a.key) - FOCUS_ORDER.indexOf(b.key)));
@@ -212,6 +223,21 @@
         `You spend the quarter on site visits and protocol calls. ${extra ? 'A coordinator tells you yours is the only monitoring report she actually reads.' : 'Forty-one signatures chased, thirty-nine caught.'}`,
         `You sit in on patient visits and enrollment reviews. ${extra ? 'A patient thanks you by name. You keep the note.' : 'The clinic runs on coffee and stubbornness.'}`,
       ]);
+    } else if (key === 'fundraise') {
+      // Business or Network, whichever you are better at, carries the pitch; later-stage programs raise more.
+      const stat = s.stats.network > s.stats.business ? 'network' : 'business';
+      const r = roll(s, stat, 12);
+      const stage = stageOf(s.program);
+      const raised = ri(4, 7) + Math.round(stage * 1.5) + (r.ok ? 5 : 0) + (r.crit ? 3 : 0) + (s.cls === 'business' ? 3 : 0);
+      fx = { runway: raised, rep: r.ok ? 2 : 0, business: r.ok && r.die >= 15 ? 1 : 0, energy: -cost };
+      const pitch = stage <= 1
+        ? `You pitch angels and early funds on the science and the team.`
+        : stage === 2
+          ? `You pitch a crossover round on a clean IND-enabling package.`
+          : stage <= 4
+            ? `You pitch on real clinical data, which makes every investor much friendlier.`
+            : `You pitch on late-stage data and a clear path to approval. Investors return your calls, some within the hour.`;
+      text = `${pitch} ${r.ok ? (r.crit ? 'A lead investor commits at the end of the first meeting.' : 'A term sheet arrives after a handful of calls.') : 'Most of the meetings end in "keep us posted", but a small check arrives.'}`;
     } else if (key === 'network') {
       const r = roll(s, 'network', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
@@ -243,7 +269,13 @@
       const strapped = s.runway < 20;
       if (strapped) gain = Math.ceil(gain / 2);
       fx = { program: gain, rep: 2, energy: -cost };
-      text = `You drive the drug program hard this quarter. ${strapped ? 'Low cash slows everything down.' : 'Timelines shorten, and the team believes.'}`;
+      const stage = stageOf(s.program);
+      const flavor = stage <= 1
+        ? pick([`You chase the next round of compounds and assay data.`, `You push the medicinal chemists and the biologists into the same room.`])
+        : stage === 2
+          ? pick([`You march the candidate through toxicology, formulation and the IND checklist.`, `You herd the IND-enabling studies toward the finish line.`])
+          : pick([`You push enrollment, monitoring and the next data cut.`, `You keep the sites, the CRO and the regulators pointed the same way.`]);
+      text = `${flavor} ${strapped ? 'Low cash slows everything down.' : 'Timelines shorten, and the team believes.'}`;
     } else {
       fx = { energy: 35 };
       text = pick([
@@ -263,8 +295,18 @@
     if (!e.track || e.track === s.cls) return true;
     return (s.stats[TRACK_SKILL[e.track]] || 0) >= (e.unlock || 6);
   }
+  // Events tied to a pipeline phase are common while the drug program is in that phase and rare outside it,
+  // so the story shifts from chemistry and assays to trials and filings as the pipeline advances.
+  const PHASE_IN = 3;
+  const PHASE_OUT = 0.12;
+  function phaseFactor(s, e) {
+    if (!e.phase) return 1;
+    const [lo, hi] = C().phases[e.phase];
+    const st = stageOf(s.program);
+    return st >= lo && st <= hi ? PHASE_IN : PHASE_OUT;
+  }
   function eventWeight(s, e) {
-    let w = e.weight || 1;
+    let w = (e.weight || 1) * phaseFactor(s, e);
     if (e.track && e.track === s.cls && s.rank <= 3) w *= 2.5; // early careers lean on your class
     return w;
   }
@@ -410,6 +452,6 @@
     FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder,
     setRng(fn) { rand = fn || Math.random; },
     newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
-    stageOf, skill, score, timeLabel, trackOpen, eventWeight,
+    stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

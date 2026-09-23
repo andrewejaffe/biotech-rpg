@@ -20,6 +20,7 @@ function smartFocus(s) {
   const menu = E.availableFocus(s).map((f) => f.key);
   const pickIfOpen = (key) => (menu.includes(key) ? key : null);
   if (s.energy < 30) return 'rest';
+  if (s.runway < 30 && menu.includes('fundraise')) return 'fundraise';
   const reqs = E.requirements(s).filter((r) => !r.ok);
   const needSkill = reqs.find((r) => !r.stage && r.label !== 'Reputation');
   if (needSkill) {
@@ -76,6 +77,7 @@ function validateContent() {
     if (!art[e.art]) errs.push(`${w}: unknown art "${e.art}"`);
     if (!(e.min <= e.max)) errs.push(`${w}: bad rank range`);
     if (e.track && !['bench', 'data', 'clinical', 'business'].includes(e.track)) errs.push(`${w}: bad track`);
+    if (e.phase && !C.phases[e.phase]) errs.push(`${w}: unknown phase "${e.phase}"`);
     if (!e.choices || e.choices.length < 2) errs.push(`${w}: needs 2+ choices`);
     if (e.cond) for (const m of String(e.cond).matchAll(/after\(s, '(\w+)'/g)) readFlags.add(m[1]);
     (e.choices || []).forEach((c, i) => {
@@ -111,16 +113,41 @@ function poolReport() {
   return lines.join('\n');
 }
 
+// Share of drawn events by phase for each pipeline stage (does the mix shift as the drug advances?).
+function stageMixReport() {
+  const { content: C, engine: E } = globalThis.BR;
+  const lines = ['event mix by pipeline stage (share of draws: early / translation / clinical+ / no phase):'];
+  const groups = { early: 'early', discovery: 'early', preclinical: 'early', translation: 'translation', clinical: 'clinical', late: 'clinical', launch: 'clinical' };
+  C.stages.forEach((st, i) => {
+    const s = E.newGame('x', 'bench');
+    s.rank = 3;
+    s.program = st.at;
+    const share = { early: 0, translation: 0, clinical: 0, none: 0 };
+    const N = 1500;
+    for (let k = 0; k < N; k++) {
+      s.recent = [];
+      const ev = E.drawEvent(s);
+      share[ev.phase ? groups[ev.phase] : 'none']++;
+    }
+    const pct = (n) => String(Math.round((n / N) * 100)).padStart(3) + '%';
+    lines.push(`  ${String(i)} ${st.name.padEnd(22)} ${pct(share.early)} ${pct(share.translation)} ${pct(share.clinical)} ${pct(share.none)}`);
+  });
+  return lines.join('\n');
+}
+
 function runSimulation(runs, log) {
   const { engine: E, content: C } = globalThis.BR;
   const out = [];
   const problems = validateContent();
+  const unknownTags = (globalThis.BR.content.unknownPhaseTags || []);
+  if (unknownTags.length) problems.push(`phase tags that match no event: ${unknownTags.join(', ')}`);
   out.push(problems.length ? 'CONTENT PROBLEMS:\n  ' + problems.join('\n  ') : `content OK (${C.events.length} events)`);
   out.push(poolReport());
+  out.push(stageMixReport());
   for (const bot of ['smart', 'random']) {
     for (const cls of Object.keys(C.backgrounds)) {
       const ends = {};
-      let rankSum = 0, quarterSum = 0, wins = 0, approved = 0;
+      let rankSum = 0, quarterSum = 0, wins = 0, approved = 0, hops = 0;
       for (let i = 0; i < runs; i++) {
         const s = play(cls, bot, i * 7919 + 13);
         ends[s.ended.type] = (ends[s.ended.type] || 0) + 1;
@@ -128,10 +155,11 @@ function runSimulation(runs, log) {
         quarterSum += s.quarter;
         if (s.ended.win) wins++;
         if (s.flags.approved) approved++;
+        hops += s.counters.jobs - 1; // times the company ran out of runway (or you took a recruiter's offer)
       }
       out.push(
         `${bot.padEnd(6)} ${cls.padEnd(9)} avg rank ${(rankSum / runs).toFixed(1)}  avg quarters ${(quarterSum / runs).toFixed(0)}  ` +
-        `CEO ${((wins / runs) * 100).toFixed(0)}%  approved ${((approved / runs) * 100).toFixed(0)}%  ends ${JSON.stringify(ends)}`
+        `CEO ${((wins / runs) * 100).toFixed(0)}%  approved ${((approved / runs) * 100).toFixed(0)}%  job changes/career ${(hops / runs).toFixed(2)}  ends ${JSON.stringify(ends)}`
       );
     }
   }
@@ -143,7 +171,7 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'engine']) {
+  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'events_pipeline', 'engine']) {
     vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);
