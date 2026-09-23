@@ -24,7 +24,8 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      return s && s.v === 2 && !s.ended && C.backgrounds[s.cls] ? E.migrate(s) : null;
+      // An ended career is kept until its ending screen has been shown (that screen clears the save).
+      return s && s.v === 2 && C.backgrounds[s.cls] ? E.migrate(s) : null;
     } catch (e) { return null; }
   }
   function clearSave() {
@@ -233,7 +234,7 @@
       opts.push({
         label: 'Continue career',
         sub: `${saved.name}, ${E.ladder(saved.cls)[saved.rank].title} - ${E.timeLabel(saved)}`,
-        pick: () => { state = saved; E.setDifficulty(saved.difficulty); planQuarter(); },
+        pick: () => { state = saved; E.setDifficulty(saved.difficulty); resume(); },
       });
     }
     opts.push({ label: 'New career', pick: nameScreen });
@@ -362,40 +363,82 @@
     show({ art: rank.art, title: 'Plan your quarter', paras, choices: opts, compact: true });
   }
 
+  /* Where the player is inside a quarter lives in state.turn and is saved after every step, so reloading
+   * the page resumes the same event (or the same dice result) instead of letting the player reroll it:
+   *   null                                     planning the quarter (nothing random has happened yet)
+   *   { step: 'event',  eventId, note, system } an event is waiting for a choice (system: the layoff event)
+   *   { step: 'result', eventId, system, result } the outcome of that choice is on screen
+   *   { step: 'wrap' }                         event done; milestone/promotion screens, then end the quarter
+   *   { step: 'closing' }                      quarter already ended; show what is left, then plan the next */
+  const eventsById = {};
+  for (const e of C.events.concat(Object.values(C.systemEvents))) eventsById[e.id] = e;
+
+  function setTurn(turn) {
+    state.turn = turn;
+    save();
+  }
+
+  function resume() {
+    const t = state.turn;
+    const ev = t && t.eventId && eventsById[t.eventId];
+    if (!t) return planQuarter();
+    if (t.step === 'event' && ev) return runEvent(ev, t.note, t.system);
+    if (t.step === 'result' && ev) return resultScreen(ev, t.result, t.system);
+    if (t.step === 'closing') return drainPending(finishQuarter);
+    return afterEvent(); // 'wrap', or an event that no longer exists in the content
+  }
+
   function takeFocus(key) {
     const res = E.applyFocus(state, key);
     const ev = E.drawEvent(state);
     const note = { text: `${E.FOCUS[key].label}: ${res.text}` + (res.effects.length ? `\n> ${res.effects.join(' | ')}` : ''), cls: 'note' };
-    runEvent(ev, note, afterEvent);
+    setTurn({ step: 'event', eventId: ev.id, note, system: false });
+    runEvent(ev, note, false);
   }
 
-  function runEvent(ev, note, done) {
+  function runEvent(ev, note, system) {
     const paras = [];
     if (note) paras.push(note);
     paras.push(ev.text);
     const opts = ev.choices.map((c, i) => ({
       label: c.label,
       tag: c.check ? `${E.LABEL[c.check.stat]} DC ${c.check.dc + E.TUNING.dcOffset}` : '',
-      pick: () => showResult(ev, i, done),
+      pick: () => {
+        const result = E.resolveChoice(state, ev, i);
+        setTurn({ step: 'result', eventId: ev.id, system, result });
+        resultScreen(ev, result, system);
+      },
     }));
     show({ art: ev.art, title: ev.title, paras, choices: opts });
   }
 
-  function showResult(ev, idx, done) {
-    const r = E.resolveChoice(state, ev, idx);
-    show({ art: ev.art, title: ev.title, roll: r.roll, paras: [r.text], effects: r.effects, choices: cont(done) });
+  function resultScreen(ev, r, system) {
+    const next = () => {
+      if (system) { setTurn({ step: 'closing' }); drainPending(finishQuarter); } else afterEvent();
+    };
+    show({ art: ev.art, title: ev.title, roll: r.roll, paras: [r.text], effects: r.effects, choices: cont(next) });
   }
 
   function afterEvent() {
+    setTurn({ step: 'wrap' });
     drainPending(closeQuarter);
   }
 
   function closeQuarter() {
     const res = E.endQuarter(state);
-    const finish = () => drainPending(() => (state.ended ? endingScreen() : planQuarter()));
-    if (res.forced && res.forced.type === 'burnout') return burnoutScreen(finish);
-    if (res.forced && res.forced.type === 'layoff') return runEvent(res.forced.event, null, finish);
-    finish();
+    if (res.forced && res.forced.type === 'layoff') {
+      setTurn({ step: 'event', eventId: res.forced.event.id, note: null, system: true });
+      return runEvent(res.forced.event, null, true);
+    }
+    setTurn({ step: 'closing' });
+    if (res.forced && res.forced.type === 'burnout') return burnoutScreen(() => drainPending(finishQuarter));
+    drainPending(finishQuarter);
+  }
+
+  function finishQuarter() {
+    state.turn = null;
+    if (state.ended) return endingScreen();
+    planQuarter();
   }
 
   function drainPending(next) {
