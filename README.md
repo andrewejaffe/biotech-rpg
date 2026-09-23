@@ -19,7 +19,8 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 
 | File | Role |
 | --- | --- |
-| `static/js/content.js` | Classes, career ladder, program stages, and all events (add new events here) |
+| `static/js/content.js` | Classes, career ladder, program stages, and the original events |
+| `static/js/events_extra.js` | Batch 1 scenarios: class-track events and chains (add new events in a file like this) |
 | `static/js/engine.js` | Rules: skill checks, effects, promotion, endings. No DOM code |
 | `static/js/ui.js` | Screens, input, and the quarter loop |
 | `static/js/art.js` | ASCII art library |
@@ -28,8 +29,12 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 ## Game design
 
 - **Classes:** Bench Scientist, Data Scientist, Business & Strategy. Each has a signature skill (+1 on its checks) and a perk.
+- **Class tracks:** events tagged for a class favor that class early on, and open up to everyone once they build the matching skill.
+- **Chains:** some choices set a flag that triggers a follow-up scenario a few quarters later.
 - **Turn = one quarter:** pick a focus, face a random event, review, maybe get promoted. A career lasts 30 years (120 quarters).
 - **Promotion** needs Reputation, skills, and a drug program that has reached a given stage. CEO requires an FDA-approved drug.
 - **Ways it can end:** CEO win, retirement, burnout (twice), or three integrity scandals.
+
+Run `node tools/simulate.js` to validate all event content (schema, chain flags, event pools per rank) and check balance.
 
 Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.

@@ -79,7 +79,7 @@
   const events = [
     // ------------------------------------------------------------------ early career
     {
-      id: 'mycoplasma', title: 'Mycoplasma!', art: 'flask', min: 0, max: 2,
+      id: 'mycoplasma', track: 'bench', unlock: 6, title: 'Mycoplasma!', art: 'flask', min: 0, max: 2,
       text: `The cell culture room smells faintly of despair. Your cells look... off. A quick PCR confirms it: mycoplasma. Your milestone experiment is due in two weeks.`,
       choices: [
         fixed('Toss everything, thaw fresh vials, and start over',
@@ -126,7 +126,7 @@
       ],
     },
     {
-      id: 'batch_effect', title: 'Batch Effect', art: 'chart', min: 0, max: 4,
+      id: 'batch_effect', track: 'data', unlock: 6, title: 'Batch Effect', art: 'chart', min: 0, max: 4,
       text: `Your clustering shows two beautiful, tight groups. Everyone is thrilled about a "new subtype". You notice the groups line up perfectly with which technician ran the samples.`,
       choices: [
         test('Correct for the batch effect and re-run the analysis', 'data', 12,
@@ -140,7 +140,7 @@
       ],
     },
     {
-      id: 'ml_model', title: 'The Model That Works Too Well', art: 'chart', min: 1, max: 6,
+      id: 'ml_model', track: 'data', unlock: 6, title: 'The Model That Works Too Well', art: 'chart', min: 1, max: 6,
       text: `Your machine-learning model predicts compound activity with 98% accuracy. The team wants to base the next round of synthesis on it. Something feels off.`,
       choices: [
         test('Audit the training data for leakage', 'data', 13,
@@ -154,7 +154,7 @@
       ],
     },
     {
-      id: 'freezer', title: 'The -80 Alarm', art: 'freezer', min: 0, max: 3,
+      id: 'freezer', track: 'bench', unlock: 6, title: 'The -80 Alarm', art: 'freezer', min: 0, max: 3,
       text: `2:14 AM. Your phone buzzes: freezer alarm. The -80 that holds three years of samples is warming. Nobody else has picked up.`,
       choices: [
         fixed('Drive in and move the samples yourself',
@@ -186,7 +186,7 @@
       text: `The summer intern you have been assigned has just mislabeled 96 samples. They look like they are about to cry.`,
       choices: [
         test('Sit down and teach them a labeling system', 'leadership', 10,
-          out(`They get it. By August they are running your assays better than you did at their age.`, { leadership: 1, rep: 3, energy: -5 }),
+          out(`They get it. By August they are running your assays better than you did at their age.`, { leadership: 1, rep: 3, energy: -5, flag: 'mentored_intern' }),
           out(`Your explanation confuses them further, but at least you tried.`, { leadership: 1, energy: -8 })),
         fixed('Relabel the samples yourself overnight',
           `You fix it, but the intern learns nothing and you get no sleep.`, { energy: -14, rep: 1 }),
@@ -195,7 +195,7 @@
       ],
     },
     {
-      id: 'new_assay', title: 'A Better Assay', art: 'tubes', min: 0, max: 3,
+      id: 'new_assay', track: 'bench', unlock: 6, title: 'A Better Assay', art: 'tubes', min: 0, max: 3,
       text: `You have an idea: a cheaper, faster assay that could cut screening time in half. It's a gamble on your own time.`,
       choices: [
         test('Build it after hours and validate it', 'science', 13,
@@ -236,7 +236,7 @@
     },
     // ------------------------------------------------------------------ mid career
     {
-      id: 'cro', title: 'Choosing a CRO', art: 'money', min: 2, max: 5,
+      id: 'cro', track: 'business', unlock: 6, title: 'Choosing a CRO', art: 'money', min: 2, max: 5,
       text: `The program needs a contract research organization for its next round of studies. Three proposals sit on your desk: bargain, premium, or do it in-house.`,
       choices: [
         test('Go with the low-cost CRO and manage them tightly', 'business', 13,
@@ -305,7 +305,7 @@
       ],
     },
     {
-      id: 'patent', title: 'Patent Race', art: 'document', min: 1, max: 5,
+      id: 'patent', track: 'business', unlock: 6, title: 'Patent Race', art: 'document', min: 1, max: 5,
       text: `A competitor is presenting at a conference next month. You have a novel method that may be patentable, but the filing takes real effort and legal fees.`,
       choices: [
         test('Fast-track a provisional patent', 'business', 12,
@@ -576,5 +576,8 @@
     },
   };
 
-  BR.content = { backgrounds, stages, ranks, events, systemEvents };
+  // Chain helper: true once `flag` was set at least n quarters ago.
+  const after = (s, flag, n) => !!s.flags[flag] && s.quarter - s.flags[flag] >= n;
+
+  BR.content = { backgrounds, stages, ranks, events, systemEvents, helpers: { fixed, test, out, after } };
 })(typeof window !== 'undefined' ? window : globalThis);

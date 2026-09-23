@@ -48,9 +48,72 @@ function play(cls, bot, seed) {
   return s;
 }
 
+
+// Checks every event for schema mistakes and dangling chain flags; returns a list of problems.
+function validateContent() {
+  const BR = globalThis.BR;
+  const { content: C, art, engine: E } = BR;
+  const errs = [];
+  const ids = new Set();
+  const checkStats = new Set([...E.SKILLS, 'technical']);
+  const fxKeys = new Set([...E.SKILLS, 'energy', 'rep', 'runway', 'program', 'flag', 'unflag', 'integrity', 'contacts', 'hop']);
+  const setFlags = new Set();
+  const readFlags = new Set();
+  const fxOf = (where, fx) => {
+    for (const k of Object.keys(fx || {})) {
+      if (!fxKeys.has(k)) errs.push(`${where}: unknown effect "${k}"`);
+      if (k === 'flag') setFlags.add(fx[k]);
+    }
+  };
+  for (const e of C.events.concat(Object.values(C.systemEvents))) {
+    const w = e.id;
+    if (ids.has(e.id)) errs.push(`${w}: duplicate id`);
+    ids.add(e.id);
+    if (!e.title || !e.text) errs.push(`${w}: missing title/text`);
+    if (!art[e.art]) errs.push(`${w}: unknown art "${e.art}"`);
+    if (!(e.min <= e.max)) errs.push(`${w}: bad rank range`);
+    if (e.track && !['bench', 'data', 'business'].includes(e.track)) errs.push(`${w}: bad track`);
+    if (!e.choices || e.choices.length < 2) errs.push(`${w}: needs 2+ choices`);
+    if (e.cond) for (const m of String(e.cond).matchAll(/after\(s, '(\w+)'/g)) readFlags.add(m[1]);
+    (e.choices || []).forEach((c, i) => {
+      const cw = `${w}[${i}]`;
+      if (!c.label) errs.push(`${cw}: no label`);
+      if (c.check) {
+        if (!checkStats.has(c.check.stat)) errs.push(`${cw}: bad check stat "${c.check.stat}"`);
+        if (typeof c.check.dc !== 'number') errs.push(`${cw}: bad dc`);
+        if (!c.ok || !c.bad) errs.push(`${cw}: check needs ok and bad`);
+        for (const o of [c.ok, c.bad]) { if (o) { if (!o.text) errs.push(`${cw}: outcome without text`); fxOf(cw, o.fx); } }
+      } else if (c.res) {
+        if (!c.res.text) errs.push(`${cw}: result without text`);
+        fxOf(cw, c.res.fx);
+      } else errs.push(`${cw}: needs res or check`);
+    });
+  }
+  for (const f of readFlags) if (!setFlags.has(f)) errs.push(`chain flag "${f}" is read but never set`);
+  return errs;
+}
+
+// How many events each class can see at each rank at the start (ignores conds and skill unlocks).
+function poolReport() {
+  const { content: C, engine: E } = globalThis.BR;
+  const lines = ['event pool by rank (class at starting skills):'];
+  for (const cls of Object.keys(C.backgrounds)) {
+    const s = E.newGame('x', cls);
+    const counts = C.ranks.map((_, r) => {
+      s.rank = r;
+      return C.events.filter((e) => r >= e.min && r <= e.max && E.trackOpen(s, e)).length;
+    });
+    lines.push(`  ${cls.padEnd(9)} ${counts.map((n) => String(n).padStart(3)).join('')}   (ranks 0-${C.ranks.length - 1})`);
+  }
+  return lines.join('\n');
+}
+
 function runSimulation(runs, log) {
   const { engine: E, content: C } = globalThis.BR;
   const out = [];
+  const problems = validateContent();
+  out.push(problems.length ? 'CONTENT PROBLEMS:\n  ' + problems.join('\n  ') : `content OK (${C.events.length} events)`);
+  out.push(poolReport());
   for (const bot of ['smart', 'random']) {
     for (const cls of Object.keys(C.backgrounds)) {
       const ends = {};
@@ -77,7 +140,7 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'engine']) {
+  for (const f of ['art', 'content', 'events_extra', 'engine']) {
     vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);

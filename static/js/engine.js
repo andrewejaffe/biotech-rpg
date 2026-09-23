@@ -186,21 +186,35 @@
   }
 
   // ---------------------------------------------------------------- events
+  // A class "track" event is open to that class from the start, and to everyone else
+  // once they have built the matching skill (e.unlock, default 6).
+  const TRACK_SKILL = { bench: 'science', data: 'data', business: 'business' };
+  function trackOpen(s, e) {
+    if (!e.track || e.track === s.cls) return true;
+    return s.stats[TRACK_SKILL[e.track]] >= (e.unlock || 6);
+  }
+  function eventWeight(s, e) {
+    let w = e.weight || 1;
+    if (e.track && e.track === s.cls && s.rank <= 3) w *= 2.5; // early careers lean on your class
+    return w;
+  }
+
   function drawEvent(s) {
     const eligible = (ignoreRecent) => C().events.filter((e) =>
       s.rank >= e.min && s.rank <= e.max &&
       !(e.once && s.seen[e.id]) &&
       (ignoreRecent || !s.recent.includes(e.id)) &&
+      trackOpen(s, e) &&
       (!e.cond || e.cond(s)));
     let pool = eligible(false);
     if (!pool.length) pool = eligible(true);
-    const total = pool.reduce((sum, e) => sum + (e.weight || 1), 0);
+    const total = pool.reduce((sum, e) => sum + eventWeight(s, e), 0);
     let r = rand() * total;
     let chosen = pool[pool.length - 1];
-    for (const e of pool) { r -= e.weight || 1; if (r <= 0) { chosen = e; break; } }
+    for (const e of pool) { r -= eventWeight(s, e); if (r <= 0) { chosen = e; break; } }
     s.seen[chosen.id] = true;
     s.recent.push(chosen.id);
-    if (s.recent.length > 10) s.recent.shift();
+    if (s.recent.length > 12) s.recent.shift();
     return chosen;
   }
 
@@ -326,6 +340,6 @@
     FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY,
     setRng(fn) { rand = fn || Math.random; },
     newGame, applyFx, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
-    stageOf, skill, score, timeLabel,
+    stageOf, skill, score, timeLabel, trackOpen, eventWeight,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
