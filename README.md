@@ -23,6 +23,7 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 | `static/js/events_extra.js` | Batch 1 scenarios: class-track events and chains |
 | `static/js/events_extra2.js` | Batch 2: class-specific chains, class one-offs, late-game events (add new events in a file like this, and list it in `templates/index.html` and `tools/simulate.js`) |
 | `static/js/events_clinical.js` | Batch 3: Clinical & Medical chains and events, clinical-flavored events for everyone, more class scenarios |
+| `static/js/events_portfolio.js` | Batch 5: class content for the pipeline era (clinical-stage bench work, junior and clinical data work, early-stage and medical-affairs clinical work, deals and marketed-product business), class chains, and senior portfolio decisions |
 | `static/js/events_pipeline.js` | Batch 4: chemistry, discovery-analysis, preclinical, translational and late-stage scenarios, plus the pipeline-phase tags for all earlier events (load this file last) |
 | `static/js/engine.js` | Rules: skill checks, effects, promotion, endings. No DOM code |
 | `static/js/ui.js` | Screens, input, and the quarter loop |
@@ -33,6 +34,7 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 
 - **Classes:** Bench Scientist, Data Scientist, Clinical & Medical, Business & Strategy. Each has a signature skill (+1 on its checks) and a perk.
 - **Quarterly menu depends on your class and skills:** you always get your class's core actions (cheap), Push the Program and Rest. Other actions open once you have skill 3 in them, or when one of your next two promotions needs them.
+- **A pipeline, not one drug:** programs are named HX-101, HX-201, ... When a drug is approved, or a clinical readout fails (Phase 1 ~85%, Phase 2 ~68%, Phase 3 ~88% base odds, a little better with seniority and technical depth), the company starts its next program at discovery. Some choices bank a head start for the next program. Promotion requirements use the furthest stage any of your programs has reached.
 - **Pipeline-dependent scenarios:** events carry a phase (discovery, preclinical, translation, clinical, late, launch). While the drug is in that phase they are common; outside it they are rare. Early on you see chemistry, assays and preclinical work; once the drug reaches the clinic the story shifts to trials, sites and filings.
 - **Runway:** it drains each quarter. The **Fundraise** action (every class; cheapest for Business) brings it back up, more as the drug advances. Real program progress and stage milestones also bring a little money in.
 - **Energy costs depend on class:** core work costs 8, adjacent work 12-14, and work outside your field 16-18.

@@ -32,6 +32,11 @@
   }
   const RUNWAY_PER_PROGRESS = 0.2; // real progress brings money in: investors follow the data
   const MILESTONE_RUNWAY = [0, 4, 5, 7, 8, 10, 12]; // financing that follows reaching each program stage
+  // The company runs a pipeline: when a drug is approved or fails, the next program starts at discovery.
+  // Clinical readouts can fail. GATE_ODDS[stage] is the base chance of *reaching* that stage from the one
+  // before (4: Phase 1 succeeded, 5: Phase 2 succeeded, 6: Phase 3 succeeded and the FDA approved).
+  const GATE_ODDS = { 4: 0.85, 5: 0.68, 6: 0.88 };
+  const MAX_HEAD_START = 25; // progress banked for the next program can't skip past lead optimization
   const FUNDRAISE_BELOW = 85; // no point pitching investors when the tank is full
   const EVENT_SKILL_CHANCE = 0.5; // chance an event's skill point actually sticks
 
@@ -62,6 +67,8 @@
     return idx;
   }
 
+  const programName = (n) => `HX-${n}01`;
+
   // The career ladder for a class (all ladders have the same number of rungs).
   const ladder = (cls) => C().ladders[cls];
 
@@ -76,6 +83,15 @@
   function migrate(s) {
     for (const k of SKILLS) if (s.stats[k] == null) s.stats[k] = 0;
     if (!s.difficulty) s.difficulty = 'standard';
+    if (!s.programNo) {
+      s.programNo = 1;
+      s.programName = programName(1);
+      s.bestStage = s.maxStage || 0;
+      s.approvals = s.flags.approved ? 1 : 0;
+      s.failures = 0;
+      s.pipelineBoost = 0;
+      s.failedAt = null;
+    }
     return s;
   }
 
@@ -86,6 +102,7 @@
       quarter: 1, rank: 0, rankSince: 1,
       stats: { ...bg.stats },
       energy: 100, rep: 0, runway: 60, program: 0, maxStage: 0,
+      programNo: 1, programName: programName(1), bestStage: 0, approvals: 0, failures: 0, pipelineBoost: 0, failedAt: null,
       flags: {}, seen: {}, recent: [],
       counters: { burnouts: 0, integrity: 0, contacts: 0, jobs: 1 },
       pending: [], log: [], ended: null,
@@ -93,17 +110,49 @@
   }
 
   // ---------------------------------------------------------------- effects
+  // Chance that a clinical readout succeeds. Seniority and technical depth help a little: better trial design,
+  // better patient selection. Earlier stages always succeed.
+  function gateOdds(s, stage) {
+    const base = GATE_ODDS[stage];
+    if (!base) return 1;
+    return Math.min(0.97, base + Math.min(0.1, 0.02 * s.rank) + Math.min(0.08, 0.01 * Math.max(0, skill(s, 'technical') - 8)));
+  }
+
   function checkStage(s) {
+    if (s.failedAt) return; // this program is finished; the next one starts at the end of the quarter
     const stage = stageOf(s.program);
     while (s.maxStage < stage) {
-      s.maxStage += 1;
-      const bonus = 4 * s.maxStage;
+      const next = s.maxStage + 1;
+      if (rand() >= gateOdds(s, next)) {
+        s.failedAt = next - 1; // the readout of stage next-1 failed
+        s.failures += 1;
+        s.rep = Math.max(0, s.rep - 5);
+        s.runway = clamp(s.runway - 8, 0, 100);
+        s.pending.push({ type: 'programFailed', stage: next - 1, name: s.programName });
+        return;
+      }
+      s.maxStage = next;
+      s.bestStage = Math.max(s.bestStage || 0, next);
+      const bonus = Math.round(4 * next * TUNING.repScale * (C().backgrounds[s.cls].repMult || 1));
       s.rep += bonus;
-      const funding = MILESTONE_RUNWAY[s.maxStage] || 0;
+      const funding = MILESTONE_RUNWAY[next] || 0;
       s.runway = clamp(s.runway + funding, 0, 100);
-      if (s.maxStage === C().stages.length - 1) s.flags.approved = true;
-      s.pending.push({ type: 'milestone', stage: s.maxStage, rep: bonus, runway: funding });
+      if (next === C().stages.length - 1) { s.flags.approved = true; s.approvals += 1; }
+      s.pending.push({ type: 'milestone', stage: next, rep: bonus, runway: funding, name: s.programName });
     }
+  }
+
+  // After an approval or a failed readout, the company moves its next program into development.
+  function startNextProgram(s) {
+    const reason = s.failedAt ? 'failed' : 'approved';
+    const boost = Math.min(MAX_HEAD_START, s.pipelineBoost || 0);
+    s.programNo += 1;
+    s.programName = programName(s.programNo);
+    s.program = boost;
+    s.maxStage = stageOf(boost);
+    s.failedAt = null;
+    s.pipelineBoost = 0;
+    s.pending.push({ type: 'newProgram', reason, name: s.programName, boost });
   }
 
   // opts.fromEvent: skill points from events are only sometimes earned, so focus actions matter.
@@ -149,6 +198,10 @@
         const money = Math.round((s.program - b) * RUNWAY_PER_PROGRESS);
         if (money) { const rb = s.runway; s.runway = clamp(rb + money, 0, 100); bump(LABEL.runway, rb, s.runway); }
       }
+    }
+    if (fx.pipeline) {
+      s.pipelineBoost = Math.max(0, (s.pipelineBoost || 0) + fx.pipeline);
+      lines.push(`Next program head start ${sign(fx.pipeline)}`);
     }
     if (fx.contacts) s.counters.contacts += fx.contacts;
     if (fx.integrity) s.counters.integrity += fx.integrity;
@@ -392,10 +445,10 @@
       const have = skill(s, k);
       list.push({ label: k === 'technical' ? 'Top technical skill' : LABEL[k], need: n, have, ok: have >= n });
     }
-    const stage = stageOf(s.program);
+    const best = s.bestStage || 0; // the furthest any of your programs has reached
     if (next.stage > 0) {
       list.push({
-        label: 'Program: ' + C().stages[next.stage].name, need: next.stage, have: stage, ok: stage >= next.stage, stage: true,
+        label: 'Pipeline reached: ' + C().stages[next.stage].name, need: next.stage, have: best, ok: best >= next.stage, stage: true,
       });
     }
     return list;
@@ -405,7 +458,14 @@
   function score(s) {
     const skills = SKILLS.reduce((sum, k) => sum + s.stats[k], 0);
     return s.rank * 150 + s.rep + s.program * 2 + skills * 4 +
-      (s.flags.approved ? 200 : 0) + (s.rank === ladder(s.cls).length - 1 ? 500 : 0);
+      (s.approvals || 0) * 200 + (s.rank === ladder(s.cls).length - 1 ? 500 : 0);
+  }
+
+  function approvedLine(s, none) {
+    const n = s.approvals || 0;
+    if (!n) return none;
+    return n === 1 ? `A drug you helped build is on pharmacy shelves, helping patients. That is the whole point.`
+      : `${n} drugs you helped build are on pharmacy shelves, helping patients. That is the whole point.`;
   }
 
   function ending(s, type) {
@@ -416,7 +476,7 @@
       return { ...base, title: 'You made it to the corner office!', art: 'crown', win: true,
         paras: [
           `After ${years} years you are CEO. The lab coat hangs behind the door, next to a framed photo of that first, failed gel.`,
-          s.flags.approved ? `The drug you built is helping patients today. That is the whole point.` : `Your pipeline is full of promise. There is always another program.`,
+          approvedLine(s, `Your pipeline is full of promise. There is always another program.`),
         ] };
     }
     if (type === 'burnout') {
@@ -436,7 +496,7 @@
     return { ...base, title: 'Retirement', art: 'beach',
       paras: [
         `After thirty years in biotech you retire as a ${rankTitle}.`,
-        s.flags.approved ? `A drug you helped build is on pharmacy shelves. Not many people can say that.` : `You did not get a drug across the finish line, but you helped many who did.`,
+        approvedLine(s, `You did not get a drug across the finish line, but you helped many who did.`),
       ] };
   }
 
@@ -470,6 +530,7 @@
       s.ended = ending(s, 'retire');
       return res;
     }
+    if (s.failedAt || s.program >= 100) startNextProgram(s);
     if (!res.forced && s.runway <= 0) res.forced = { type: 'layoff', event: C().systemEvents.layoff };
 
     // Promotion if every requirement is met and you have spent two quarters in the role
@@ -489,7 +550,7 @@
     FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder, TUNING, checkOdds, setDifficulty,
     setRng(fn) { rand = fn || Math.random; },
     newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
-    stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor,
+    stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor, gateOdds,
   };
   BR.engine.setDifficulty('standard');
 })(typeof window !== 'undefined' ? window : globalThis);

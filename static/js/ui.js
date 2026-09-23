@@ -70,7 +70,8 @@
     meter('Energy', state.energy, 100, String(state.energy).padStart(3), state.energy < E.LOW_ENERGY ? 'danger' : state.energy < 50 ? 'warn' : '');
     meter('Runway', state.runway, 100, String(state.runway).padStart(3), state.runway < 20 ? 'danger' : state.runway < 40 ? 'warn' : '');
     meter('Program', state.program, 100, String(state.program).padStart(3), '');
-    box.append(el('div', 'sub', '  ' + stage.name));
+    box.append(el('div', 'sub', `  ${state.programName}: ${stage.name}`));
+    if (state.approvals) box.append(el('div', 'sub', `  Approved drugs: ${state.approvals}`));
     if (next) meter('Rep', Math.min(state.rep, next.rep), next.rep, `${state.rep}/${next.rep}`, '');
     else box.append(el('div', '', `Rep      ${state.rep}`));
 
@@ -338,7 +339,7 @@
     const rank = E.ladder(state.cls)[state.rank];
     const stage = C.stages[E.stageOf(state.program)];
     const paras = [
-      { text: `${E.timeLabel(state)}. ${rank.title} at Helixir Therapeutics. Drug program: ${stage.name} (${state.program}%).`, cls: 'lead' },
+      { text: `${E.timeLabel(state)}. ${rank.title} at Helixir Therapeutics. Drug program ${state.programName}: ${stage.name} (${state.program}%).`, cls: 'lead' },
       'What will you focus on this quarter?',
     ];
     if (state.energy < E.LOW_ENERGY) paras.push({ text: 'You are running on fumes. Skill checks suffer a -2 penalty until you recover.', cls: 'note' });
@@ -445,6 +446,8 @@
     const p = state.pending.shift();
     if (!p) return next();
     if (p.type === 'milestone') return milestoneScreen(p, () => drainPending(next));
+    if (p.type === 'programFailed') return failedScreen(p, () => drainPending(next));
+    if (p.type === 'newProgram') return newProgramScreen(p, () => drainPending(next));
     return promotionScreen(p, () => drainPending(next));
   }
 
@@ -464,13 +467,44 @@
     const st = C.stages[p.stage];
     show({
       art: isApproval ? 'approved' : p.stage >= 4 ? 'document' : 'pill',
-      title: isApproval ? 'FDA APPROVAL!' : `Milestone: ${st.name}`,
+      title: isApproval ? `FDA APPROVAL: ${p.name || ''}` : `${p.name ? p.name + ' ' : ''}milestone: ${st.name}`,
       paras: [
         isApproval
           ? `The letter arrives. Approved. A drug you helped invent will now help real patients. Nothing in your career will ever top this moment (though a CEO title might come close).`
           : MILESTONE_TEXT[p.stage],
       ],
       effects: [`Reputation +${p.rep}`, ...(p.runway ? [`Runway +${p.runway}`] : [])],
+      choices: cont(next),
+    });
+  }
+
+  const FAILED_TEXT = {
+    3: `The Phase 1 data come back. The drug is safe enough, but the exposure is nowhere near what the models promised. Raising the dose raises the side effects. The team spends a long, quiet afternoon agreeing that there is no path forward.`,
+    4: `The Phase 2 topline arrives at 6:12 AM. The primary endpoint is missed, and not by a hair. The subgroups tell no convincing story. By noon the board has agreed to discontinue the program. Most drugs fail here. Knowing that does not help.`,
+    5: `The pivotal trial misses. Years of work, hundreds of patients, and the answer is no. The press release is two paragraphs long. Somebody leaves a single flower on the reception desk.`,
+  };
+
+  function failedScreen(p, next) {
+    show({
+      art: 'skull',
+      title: `${p.name} is discontinued`,
+      paras: [FAILED_TEXT[p.stage] || FAILED_TEXT[4], { text: 'Everyone who worked on it learned something. The company picks the next program from the pipeline.', cls: 'note' }],
+      effects: ['Reputation -5', 'Runway -8'],
+      choices: cont(next),
+    });
+  }
+
+  function newProgramScreen(p, next) {
+    const why = p.reason === 'failed'
+      ? `The company regroups and moves its next molecule into development.`
+      : `With a drug on the market, the company can afford a new bet. Research proposes the next molecule.`;
+    show({
+      art: 'pill',
+      title: `New program: ${p.name}`,
+      paras: [
+        `${why} ${p.name} starts at ${C.stages[E.stageOf(p.boost || 0)].name}.`,
+        p.boost ? { text: `Work you did earlier gives it a head start (${p.boost}% of the way).`, cls: 'lead' } : { text: 'Back to the beginning: target biology, assays and a whiteboard full of arrows.', cls: 'note' },
+      ],
       choices: cont(next),
     });
   }
@@ -508,7 +542,7 @@
     const stats = [
       `Final rank: ${end.rank}`,
       `Career length: ${end.years} years`,
-      `Drug approved: ${state.flags.approved ? 'yes' : 'not yet'}`,
+      `Drugs approved: ${state.approvals || 0} (programs run: ${state.programNo}, failed: ${state.failures || 0})`,
       `Score: ${end.score}`,
     ];
     show({

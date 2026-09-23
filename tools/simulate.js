@@ -93,7 +93,7 @@ function validateContent() {
   const errs = [];
   const ids = new Set();
   const checkStats = new Set([...E.SKILLS, 'technical']);
-  const fxKeys = new Set([...E.SKILLS, 'energy', 'rep', 'runway', 'program', 'flag', 'unflag', 'integrity', 'contacts', 'hop']);
+  const fxKeys = new Set([...E.SKILLS, 'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop']);
   const setFlags = new Set();
   const readFlags = new Set();
   const fxOf = (where, fx) => {
@@ -203,7 +203,7 @@ function runSimulation(runs, log) {
   for (const bot of ['expert', 'average', 'random']) {
     for (const cls of Object.keys(C.backgrounds)) {
       const ends = {};
-      let rankSum = 0, quarterSum = 0, wins = 0, approved = 0, hops = 0;
+      let rankSum = 0, quarterSum = 0, wins = 0, approved = 0, hops = 0, approvals = 0, programs = 0;
       const winQuarters = [];
       for (let i = 0; i < runs; i++) {
         const s = play(cls, bot, i * 7919 + 13);
@@ -212,11 +212,12 @@ function runSimulation(runs, log) {
         quarterSum += s.quarter;
         if (s.ended.win) { wins++; winQuarters.push(s.quarter); }
         if (s.flags.approved) approved++;
+        approvals += s.approvals; programs += s.programNo;
         hops += s.counters.jobs - 1; // times the company ran out of runway (or you took a recruiter's offer)
       }
       out.push(
         `${bot.padEnd(7)} ${cls.padEnd(9)} avg rank ${(rankSum / runs).toFixed(1)}  avg quarters ${(quarterSum / runs).toFixed(0)}  ` +
-        `CEO ${((wins / runs) * 100).toFixed(0)}% (median q${(winQuarters.sort((a, b) => a - b)[Math.floor(winQuarters.length / 2)] || 0)})  approved ${((approved / runs) * 100).toFixed(0)}%  job changes/career ${(hops / runs).toFixed(2)}  ends ${JSON.stringify(ends)}`
+        `CEO ${((wins / runs) * 100).toFixed(0)}% (median q${(winQuarters.sort((a, b) => a - b)[Math.floor(winQuarters.length / 2)] || 0)})  approved ${((approved / runs) * 100).toFixed(0)}%  drugs/career ${(approvals / runs).toFixed(1)}  programs/career ${(programs / runs).toFixed(1)}  job changes/career ${(hops / runs).toFixed(2)}  ends ${JSON.stringify(ends)}`
       );
     }
   }
@@ -228,7 +229,7 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'events_pipeline', 'engine']) {
+  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'events_portfolio', 'events_pipeline', 'engine']) {
     vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);
