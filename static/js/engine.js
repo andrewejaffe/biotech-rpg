@@ -41,9 +41,13 @@
     return idx;
   }
 
-  // Skill value for checks and requirements; 'technical' is the better of Science and Data.
+  // The career ladder for a class (all ladders have the same number of rungs).
+  const ladder = (cls) => C().ladders[cls];
+
+  // Value for checks and requirements: a skill, 'technical' (better of Science and Data), or 'runway'.
   function skill(s, key) {
     if (key === 'technical') return Math.max(s.stats.science, s.stats.data);
+    if (key === 'runway') return s.runway;
     return s.stats[key];
   }
 
@@ -104,8 +108,9 @@
     }
     if (fx.contacts) s.counters.contacts += fx.contacts;
     if (fx.integrity) s.counters.integrity += fx.integrity;
-    if (fx.flag) s.flags[fx.flag] = true;
-    if (fx.unflag) delete s.flags[fx.unflag];
+    // Flags remember the quarter they were set, so chains can fire later. Either may be a list.
+    for (const f of [].concat(fx.flag || [])) s.flags[f] = s.quarter;
+    for (const f of [].concat(fx.unflag || [])) delete s.flags[f];
     checkStage(s);
     return lines;
   }
@@ -169,7 +174,9 @@
         `You build the budget deck. ${r.ok ? 'Finance is impressed by your discipline.' : 'Finance sends it back with 43 comments.'}`,
       ]);
     } else if (key === 'program') {
-      let gain = ri(2, 4) + Math.floor(skill(s, 'technical') / 4) + Math.floor(s.rank / 2);
+      // Business folk move the program with deals, partners and CROs instead of lab or code.
+      const drive = s.cls === 'business' ? Math.floor(s.stats.business * 0.75) : skill(s, 'technical');
+      let gain = ri(2, 4) + Math.floor(drive / 4) + Math.floor(s.rank / 2);
       const strapped = s.runway < 20;
       if (strapped) gain = Math.ceil(gain / 2);
       fx = { program: gain, rep: 2, energy: -f.cost };
@@ -236,7 +243,7 @@
 
   // ---------------------------------------------------------------- promotion
   function requirements(s) {
-    const next = C().ranks[s.rank + 1];
+    const next = ladder(s.cls)[s.rank + 1];
     if (!next) return [];
     const list = [{ label: 'Reputation', need: next.rep, have: s.rep, ok: s.rep >= next.rep }];
     for (const [k, n] of Object.entries(next.req)) {
@@ -256,11 +263,11 @@
   function score(s) {
     const skills = SKILLS.reduce((sum, k) => sum + s.stats[k], 0);
     return s.rank * 150 + s.rep + s.program * 2 + skills * 4 +
-      (s.flags.approved ? 200 : 0) + (s.rank === C().ranks.length - 1 ? 500 : 0);
+      (s.flags.approved ? 200 : 0) + (s.rank === ladder(s.cls).length - 1 ? 500 : 0);
   }
 
   function ending(s, type) {
-    const rankTitle = C().ranks[s.rank].title;
+    const rankTitle = ladder(s.cls)[s.rank].title;
     const years = Math.floor((s.quarter - 1) / 4);
     const base = { type, score: score(s), rank: rankTitle, years };
     if (type === 'win') {
@@ -324,12 +331,12 @@
     if (!res.forced && s.runway <= 0) res.forced = { type: 'layoff', event: C().systemEvents.layoff };
 
     // Promotion if every requirement is met and you have spent two quarters in the role
-    if (s.rank < C().ranks.length - 1 && s.quarter - s.rankSince >= 2 && requirements(s).every((r) => r.ok)) {
+    if (s.rank < ladder(s.cls).length - 1 && s.quarter - s.rankSince >= 2 && requirements(s).every((r) => r.ok)) {
       s.rank += 1;
       s.rankSince = s.quarter;
       s.energy = clamp(s.energy + 15, 0, 100);
       s.pending.push({ type: 'promotion', rank: s.rank });
-      if (s.rank === C().ranks.length - 1) s.ended = ending(s, 'win');
+      if (s.rank === ladder(s.cls).length - 1) s.ended = ending(s, 'win');
     }
     return res;
   }
@@ -337,7 +344,7 @@
   const timeLabel = (s) => `Age ${START_AGE + Math.floor((s.quarter - 1) / 4)} - Year ${Math.floor((s.quarter - 1) / 4) + 1}, Q${((s.quarter - 1) % 4) + 1}`;
 
   BR.engine = {
-    FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY,
+    FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder,
     setRng(fn) { rand = fn || Math.random; },
     newGame, applyFx, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight,

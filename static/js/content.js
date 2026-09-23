@@ -51,25 +51,71 @@
     { at: 100, name: 'FDA Approved' },
   ];
 
-  // rep = reputation needed to reach the rank, req = minimum stats, stage = program stage index.
-  const ranks = [
-    { title: 'Research Associate', rep: 0, req: {}, stage: 0, art: 'bench',
-      blurb: 'Your job: make the experiments work. Everyone else\'s job: take the credit.' },
-    { title: 'Scientist', rep: 40, req: { technical: 4 }, stage: 0, art: 'microscope',
-      blurb: 'You now design your own experiments and own the results, good and bad.' },
-    { title: 'Senior Scientist', rep: 90, req: { technical: 6 }, stage: 0, art: 'flask',
-      blurb: 'People bring you their broken assays. You have opinions about buffer.' },
-    { title: 'Associate Director', rep: 155, req: { technical: 6, leadership: 4 }, stage: 1, art: 'tubes',
-      blurb: 'A team of your own, a budget spreadsheet, and meetings about meetings.' },
-    { title: 'Director', rep: 235, req: { leadership: 7, network: 6 }, stage: 2, art: 'boardroom',
-      blurb: 'You run a program. Your calendar runs you.' },
-    { title: 'VP, R&D', rep: 325, req: { leadership: 10, business: 8, network: 7 }, stage: 3, art: 'building',
-      blurb: 'You present to the board and you dream in Gantt charts.' },
-    { title: 'Chief Scientific Officer', rep: 430, req: { business: 12, network: 10, leadership: 12 }, stage: 4, art: 'trophy',
-      blurb: 'The science of the whole company rests on your (very stylish) shoulders.' },
-    { title: 'CEO', rep: 545, req: { leadership: 15, business: 15 }, stage: 6, art: 'crown',
-      blurb: 'The buck stops here. So does the cash burn.' },
-  ];
+  // Each class climbs its own ladder: different titles and different promotion requirements
+  // (rep = reputation needed, req = minimum skills, stage = drug-program stage index; the pseudo-skill
+  // 'technical' is the better of Science and Data, and 'runway' is the company's cash runway).
+  // Every ladder has the same length, so an event's min/max rank works for all classes, and every
+  // ladder ends at the same CEO rung, so anyone can win.
+  const CEO = {
+    title: 'CEO', rep: 545, req: { leadership: 15, business: 15, technical: 8 }, stage: 6, art: 'crown',
+    blurb: 'The buck stops here. So does the cash burn.',
+  };
+  const ladders = {
+    // Lab path: science first, then people, then the business.
+    bench: [
+      { title: 'Research Associate', rep: 0, req: {}, stage: 0, art: 'bench',
+        blurb: 'Your job: make the experiments work. Everyone else\'s job: take the credit.' },
+      { title: 'Scientist', rep: 40, req: { science: 6 }, stage: 0, art: 'microscope',
+        blurb: 'You now design your own experiments and own the results, good and bad.' },
+      { title: 'Senior Scientist', rep: 90, req: { science: 8 }, stage: 0, art: 'flask',
+        blurb: 'People bring you their broken assays. You have opinions about buffer.' },
+      { title: 'Associate Director, Research', rep: 155, req: { science: 8, leadership: 4 }, stage: 1, art: 'tubes',
+        blurb: 'A team of your own, a budget spreadsheet, and meetings about meetings.' },
+      { title: 'Director of Research', rep: 235, req: { leadership: 7, network: 6 }, stage: 2, art: 'boardroom',
+        blurb: 'You run a program. Your calendar runs you.' },
+      { title: 'VP, R&D', rep: 325, req: { leadership: 10, business: 8, network: 7 }, stage: 3, art: 'building',
+        blurb: 'You present to the board and you dream in Gantt charts.' },
+      { title: 'Chief Scientific Officer', rep: 430, req: { business: 12, network: 10, leadership: 12 }, stage: 4, art: 'trophy',
+        blurb: 'The science of the whole company rests on your (very stylish) shoulders.' },
+      CEO,
+    ],
+    // Computational path: data mastery, then learn the biology, then the business.
+    data: [
+      { title: 'Data Analyst', rep: 0, req: {}, stage: 0, art: 'chart',
+        blurb: 'You clean data other people generated. It is 80% of the job and 100% of the blame.' },
+      { title: 'Data Scientist', rep: 40, req: { data: 6 }, stage: 0, art: 'chart',
+        blurb: 'You choose the methods now. Biologists nod politely when you say "regularization".' },
+      { title: 'Senior Data Scientist', rep: 90, req: { data: 8 }, stage: 0, art: 'coffee',
+        blurb: 'Your code is the reference implementation. Your notebooks are still a mess.' },
+      { title: 'Associate Director, Computational Biology', rep: 155, req: { data: 8, leadership: 4 }, stage: 1, art: 'tubes',
+        blurb: 'You lead a team of people who are better at Python than you. You are better at meetings.' },
+      { title: 'Director of Data Science', rep: 235, req: { leadership: 7, science: 4, network: 5 }, stage: 2, art: 'boardroom',
+        blurb: 'You finally know what a knockout mouse is. You also know what a budget is.' },
+      { title: 'VP, Data & AI', rep: 325, req: { leadership: 10, business: 8, network: 7 }, stage: 3, art: 'building',
+        blurb: 'The board asks you about "AI strategy". You have opinions and a slide with a neural network on it.' },
+      { title: 'Chief Data & AI Officer', rep: 430, req: { business: 12, network: 10, leadership: 12, science: 6 }, stage: 4, art: 'trophy',
+        blurb: 'Every decision in the company now passes through a dashboard you approved.' },
+      CEO,
+    ],
+    // Dealmaker path: funding leads the way; the company must be well financed at each step.
+    business: [
+      { title: 'Business Analyst', rep: 0, req: {}, stage: 0, art: 'money',
+        blurb: 'You build models in spreadsheets nobody else wants to open.' },
+      { title: 'BD Associate', rep: 40, req: { business: 5 }, stage: 0, art: 'handshake',
+        blurb: 'You take the first calls with partners. You learn to say "exciting" with a straight face.' },
+      { title: 'BD Manager', rep: 90, req: { business: 7, network: 5 }, stage: 0, art: 'phone',
+        blurb: 'You own relationships now. Your phone never stops.' },
+      { title: 'Associate Director, Corporate Development', rep: 155, req: { business: 8, network: 6, runway: 40 }, stage: 0, art: 'boardroom',
+        blurb: 'Deals are your currency, and a well-funded company is your credential.' },
+      { title: 'Director of Corporate Development', rep: 235, req: { business: 10, network: 7, runway: 45 }, stage: 1, art: 'money',
+        blurb: 'You negotiate licenses, partnerships, and lunch orders, in that order of difficulty.' },
+      { title: 'VP, Business Development', rep: 325, req: { business: 12, network: 8, leadership: 8, runway: 50 }, stage: 2, art: 'building',
+        blurb: 'You bring in the money that keeps the science alive. The scientists are grateful, mostly.' },
+      { title: 'Chief Business Officer', rep: 430, req: { business: 14, network: 10, leadership: 12, runway: 55 }, stage: 3, art: 'trophy',
+        blurb: 'Every partnership, financing, and acquisition runs through your office and your calendar.' },
+      CEO,
+    ],
+  };
 
   // Shorthand builders keep the event list readable.
   const fixed = (label, text, fx) => ({ label, res: { text, fx } });
@@ -579,5 +625,5 @@
   // Chain helper: true once `flag` was set at least n quarters ago.
   const after = (s, flag, n) => !!s.flags[flag] && s.quarter - s.flags[flag] >= n;
 
-  BR.content = { backgrounds, stages, ranks, events, systemEvents, helpers: { fixed, test, out, after } };
+  BR.content = { backgrounds, stages, ladders, events, systemEvents, helpers: { fixed, test, out, after } };
 })(typeof window !== 'undefined' ? window : globalThis);

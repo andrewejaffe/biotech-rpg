@@ -21,7 +21,7 @@ function smartFocus(s) {
   const reqs = E.requirements(s).filter((r) => !r.ok);
   const needSkill = reqs.find((r) => !r.stage && r.label !== 'Reputation');
   if (needSkill) {
-    const map = { Science: 'bench', Data: 'data', 'Science/Data': s.cls === 'data' ? 'data' : 'bench', Network: 'network', Leadership: 'lead', Business: 'biz' };
+    const map = { Science: 'bench', Data: 'data', 'Science/Data': s.cls === 'data' ? 'data' : 'bench', Network: 'network', Leadership: 'lead', Business: 'biz', Runway: 'biz' };
     return map[needSkill.label];
   }
   if (reqs.find((r) => r.stage) || s.runway > 25) return 'program';
@@ -62,7 +62,7 @@ function validateContent() {
   const fxOf = (where, fx) => {
     for (const k of Object.keys(fx || {})) {
       if (!fxKeys.has(k)) errs.push(`${where}: unknown effect "${k}"`);
-      if (k === 'flag') setFlags.add(fx[k]);
+      if (k === 'flag') for (const f of [].concat(fx[k])) setFlags.add(f);
     }
   };
   for (const e of C.events.concat(Object.values(C.systemEvents))) {
@@ -99,11 +99,11 @@ function poolReport() {
   const lines = ['event pool by rank (class at starting skills):'];
   for (const cls of Object.keys(C.backgrounds)) {
     const s = E.newGame('x', cls);
-    const counts = C.ranks.map((_, r) => {
+    const counts = C.ladders[cls].map((_, r) => {
       s.rank = r;
       return C.events.filter((e) => r >= e.min && r <= e.max && E.trackOpen(s, e)).length;
     });
-    lines.push(`  ${cls.padEnd(9)} ${counts.map((n) => String(n).padStart(3)).join('')}   (ranks 0-${C.ranks.length - 1})`);
+    lines.push(`  ${cls.padEnd(9)} ${counts.map((n) => String(n).padStart(3)).join('')}   (ranks 0-${C.ladders[cls].length - 1})`);
   }
   return lines.join('\n');
 }
@@ -140,7 +140,7 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'events_extra', 'engine']) {
+  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'engine']) {
     vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);

@@ -9,10 +9,12 @@
 </head>
 <body>
   <div id="app">
-    <aside id="status" aria-label="Character status" hidden></aside>
+    <aside id="side">
+      <pre id="art" aria-hidden="true"></pre>
+      <div id="status" aria-label="Character status" hidden></div>
+    </aside>
 
     <main id="stage">
-      <pre id="art" aria-hidden="true"></pre>
       <h1 id="title"></h1>
       <div id="text" aria-live="polite"></div>
       <div id="rollbox" hidden></div>
@@ -27,6 +29,7 @@
   <script src="{{ url_for('static', filename='js/art.js') }}"></script>
   <script src="{{ url_for('static', filename='js/content.js') }}"></script>
   <script src="{{ url_for('static', filename='js/events_extra.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/events_extra2.js') }}"></script>
   <script src="{{ url_for('static', filename='js/engine.js') }}"></script>
   <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
 </body>

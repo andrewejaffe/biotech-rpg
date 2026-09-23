@@ -19,8 +19,9 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 
 | File | Role |
 | --- | --- |
-| `static/js/content.js` | Classes, career ladder, program stages, and the original events |
-| `static/js/events_extra.js` | Batch 1 scenarios: class-track events and chains (add new events in a file like this) |
+| `static/js/content.js` | Classes, the three career ladders, program stages, and the original events |
+| `static/js/events_extra.js` | Batch 1 scenarios: class-track events and chains |
+| `static/js/events_extra2.js` | Batch 2: class-specific chains, class one-offs, late-game events (add new events in a file like this, and list it in `templates/index.html` and `tools/simulate.js`) |
 | `static/js/engine.js` | Rules: skill checks, effects, promotion, endings. No DOM code |
 | `static/js/ui.js` | Screens, input, and the quarter loop |
 | `static/js/art.js` | ASCII art library |
@@ -29,6 +30,7 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 ## Game design
 
 - **Classes:** Bench Scientist, Data Scientist, Business & Strategy. Each has a signature skill (+1 on its checks) and a perk.
+- **Class-specific ladders:** each class climbs its own titles and promotion requirements (Bench: Research Associate to CSO; Data: Data Analyst to Chief Data & AI Officer; Business: Business Analyst to Chief Business Officer, gated on company funding). All three converge on the same CEO requirements.
 - **Class tracks:** events tagged for a class favor that class early on, and open up to everyone once they build the matching skill.
 - **Chains:** some choices set a flag that triggers a follow-up scenario a few quarters later.
 - **Turn = one quarter:** pick a focus, face a random event, review, maybe get promoted. A career lasts 30 years (120 quarters).

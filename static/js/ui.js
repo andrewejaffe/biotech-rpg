@@ -47,13 +47,11 @@
   // ---------------------------------------------------------------- status panel
   function renderStatus() {
     const box = $('status');
-    const app = $('app');
-    if (!state) { box.hidden = true; app.classList.add('no-status'); return; }
-    app.classList.remove('no-status');
+    if (!state) { box.hidden = true; return; }
     box.hidden = false;
     box.replaceChildren();
 
-    const rank = C.ranks[state.rank];
+    const rank = E.ladder(state.cls)[state.rank];
     const bg = C.backgrounds[state.cls];
     box.append(el('h2', '', state.name));
     box.append(el('div', 'sub', `${rank.title} - ${bg.name}`));
@@ -67,7 +65,7 @@
       box.append(row);
     };
     const stage = C.stages[E.stageOf(state.program)];
-    const next = C.ranks[state.rank + 1];
+    const next = E.ladder(state.cls)[state.rank + 1];
     meter('Energy', state.energy, 100, String(state.energy).padStart(3), state.energy < E.LOW_ENERGY ? 'danger' : state.energy < 50 ? 'warn' : '');
     meter('Runway', state.runway, 100, String(state.runway).padStart(3), state.runway < 20 ? 'danger' : state.runway < 40 ? 'warn' : '');
     meter('Program', state.program, 100, String(state.program).padStart(3), '');
@@ -233,7 +231,7 @@
     if (saved) {
       opts.push({
         label: 'Continue career',
-        sub: `${saved.name}, ${C.ranks[saved.rank].title} - ${E.timeLabel(saved)}`,
+        sub: `${saved.name}, ${E.ladder(saved.cls)[saved.rank].title} - ${E.timeLabel(saved)}`,
         pick: () => { state = saved; planQuarter(); },
       });
     }
@@ -306,7 +304,7 @@
       paras: [
         bg.blurb,
         { text: `Perk: ${bg.perk.name}. ${bg.perk.desc}`, cls: 'lead' },
-        `You have just been hired as a ${C.ranks[0].title} at a small, hungry biotech called Helixir Therapeutics. The pipeline consists of one promising molecule and a lot of optimism.`,
+        `You have just been hired as a ${E.ladder(key)[0].title} at a small, hungry biotech called Helixir Therapeutics. The pipeline consists of one promising molecule and a lot of optimism.`,
       ],
       choices: [
         { label: 'Start my career', pick: () => { state = E.newGame(name, key); save(); planQuarter(); } },
@@ -319,7 +317,7 @@
   function planQuarter() {
     if (state.ended) return endingScreen();
     save();
-    const rank = C.ranks[state.rank];
+    const rank = E.ladder(state.cls)[state.rank];
     const stage = C.stages[E.stageOf(state.program)];
     const paras = [
       { text: `${E.timeLabel(state)}. ${rank.title} at Helixir Therapeutics. Drug program: ${stage.name} (${state.program}%).`, cls: 'lead' },
@@ -409,7 +407,7 @@
   }
 
   function promotionScreen(p, next) {
-    const r = C.ranks[p.rank];
+    const r = E.ladder(state.cls)[p.rank];
     show({
       art: r.art,
       title: `PROMOTION: ${r.title}`,
