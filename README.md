@@ -43,6 +43,8 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 - **Promotion** needs Reputation, skills, and a drug program that has reached a given stage. CEO requires an FDA-approved drug.
 - **Ways it can end:** CEO win, retirement, burnout (twice), or three integrity scandals.
 
-Run `node tools/simulate.js` to validate all event content (schema, chain flags, event pools per rank) and check balance.
+- **Difficulty:** pick Relaxed, Standard or Hard when you start a career (saved with the career). Presets tune reputation pace and check difficulty (`difficulties` in `content.js`, levers in `TUNING` in `engine.js`); each class also has a small `repMult` so all four classes are equally hard.
+
+Run `node tools/simulate.js` to validate all event content (schema, chain flags, event pools per rank) and check balance. It plays an *expert* bot (best option in every event), an *average* bot (best option 60% of the time) and a *random* bot on every preset. Calibration targets on Standard: expert about 100%, average about 45%, random 0% reach CEO.
 
 Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.

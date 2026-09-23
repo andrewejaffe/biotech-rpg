@@ -55,7 +55,7 @@
     const bg = C.backgrounds[state.cls];
     box.append(el('h2', '', state.name));
     box.append(el('div', 'sub', `${rank.title} - ${bg.name}`));
-    box.append(el('div', 'sub', E.timeLabel(state)));
+    box.append(el('div', 'sub', `${E.timeLabel(state)} - ${(C.difficulties[state.difficulty] || C.difficulties.standard).label}`));
 
     const meter = (label, value, max, extra, tone) => {
       const row = el('div', 'row');
@@ -233,7 +233,7 @@
       opts.push({
         label: 'Continue career',
         sub: `${saved.name}, ${E.ladder(saved.cls)[saved.rank].title} - ${E.timeLabel(saved)}`,
-        pick: () => { state = saved; planQuarter(); },
+        pick: () => { state = saved; E.setDifficulty(saved.difficulty); planQuarter(); },
       });
     }
     opts.push({ label: 'New career', pick: nameScreen });
@@ -308,9 +308,25 @@
         `You have just been hired as a ${E.ladder(key)[0].title} at a small, hungry biotech called Helixir Therapeutics. The pipeline consists of one promising molecule and a lot of optimism.`,
       ],
       choices: [
-        { label: 'Start my career', pick: () => { state = E.newGame(name, key); save(); planQuarter(); } },
+        { label: 'Choose difficulty', pick: () => difficultyScreen(name, key) },
         { label: 'Choose a different path', pick: () => classScreen(name) },
       ],
+    });
+  }
+
+  function difficultyScreen(name, key) {
+    const opts = Object.entries(C.difficulties).map(([dkey, d]) => ({
+      label: d.label,
+      tag: dkey === 'standard' ? 'recommended' : '',
+      sub: d.blurb,
+      pick: () => { E.setDifficulty(dkey); state = E.newGame(name, key, dkey); save(); planQuarter(); },
+    }));
+    opts.push({ label: 'Back', pick: () => confirmClass(name, key) });
+    show({
+      art: 'crown',
+      title: 'How hard should the climb be?',
+      paras: [`You can't change this mid-career, but you can always start another one.`],
+      choices: opts,
     });
   }
 
@@ -359,7 +375,7 @@
     paras.push(ev.text);
     const opts = ev.choices.map((c, i) => ({
       label: c.label,
-      tag: c.check ? `${E.LABEL[c.check.stat]} DC ${c.check.dc}` : '',
+      tag: c.check ? `${E.LABEL[c.check.stat]} DC ${c.check.dc + E.TUNING.dcOffset}` : '',
       pick: () => showResult(ev, i, done),
     }));
     show({ art: ev.art, title: ev.title, paras, choices: opts });

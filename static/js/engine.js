@@ -14,6 +14,22 @@
   const START_AGE = 27;
   const LOW_ENERGY = 25;
   const PROGRAM_PACE = 0.6; // scales every positive program gain; a drug should take a career
+  // Difficulty levers (the simulator sweeps these; the values here are the shipped ones).
+  const TUNING = {
+    dcOffset: 0,  // added to every skill-check DC
+    repScale: 1,  // multiplies every positive reputation gain
+    penaltyScale: 1, // multiplies every reputation and program setback
+    burn: 3,      // runway lost per quarter
+    regen: 8,     // energy regained per quarter
+  };
+  const TUNING_BASE = { ...TUNING };
+  // Applies a difficulty preset (unknown or missing names fall back to Standard) and returns the name used.
+  function setDifficulty(name) {
+    const all = C().difficulties;
+    const key = all[name] ? name : 'standard';
+    Object.assign(TUNING, TUNING_BASE, all[key].tuning);
+    return key;
+  }
   const RUNWAY_PER_PROGRESS = 0.2; // real progress brings money in: investors follow the data
   const MILESTONE_RUNWAY = [0, 4, 5, 7, 8, 10, 12]; // financing that follows reaching each program stage
   const FUNDRAISE_BELOW = 85; // no point pitching investors when the tank is full
@@ -59,13 +75,14 @@
   // Fills in anything an older save is missing (e.g. the Clinical skill).
   function migrate(s) {
     for (const k of SKILLS) if (s.stats[k] == null) s.stats[k] = 0;
+    if (!s.difficulty) s.difficulty = 'standard';
     return s;
   }
 
-  function newGame(name, classKey) {
+  function newGame(name, classKey, difficulty) {
     const bg = C().backgrounds[classKey];
     return {
-      v: 2, name: (name || 'Dr. Anon').trim().slice(0, 24), cls: classKey,
+      v: 2, name: (name || 'Dr. Anon').trim().slice(0, 24), cls: classKey, difficulty: difficulty || 'standard',
       quarter: 1, rank: 0, rankSince: 1,
       stats: { ...bg.stats },
       energy: 100, rep: 0, runway: 60, program: 0, maxStage: 0,
@@ -113,10 +130,20 @@
       lines.push('New employer: Runway reset');
     }
     if (fx.energy) { const b = s.energy; s.energy = clamp(b + fx.energy, 0, 100); bump(LABEL.energy, b, s.energy); }
-    if (fx.rep) { const b = s.rep; s.rep = Math.max(0, b + fx.rep); bump(LABEL.rep, b, s.rep); }
+    if (fx.rep) {
+      // Positive gains are scaled by difficulty and by class; fractions round up at random so the scale is smooth.
+      let gain = fx.rep;
+      if (gain > 0) {
+        const scaled = gain * TUNING.repScale * (C().backgrounds[s.cls].repMult || 1);
+        gain = Math.floor(scaled) + (rand() < scaled - Math.floor(scaled) ? 1 : 0);
+      } else {
+        gain = Math.round(gain * TUNING.penaltyScale); // setbacks hurt more (or less) on harder settings
+      }
+      const b = s.rep; s.rep = Math.max(0, b + gain); bump(LABEL.rep, b, s.rep);
+    }
     if (fx.runway) { const b = s.runway; s.runway = clamp(b + fx.runway, 0, 100); bump(LABEL.runway, b, s.runway); }
     if (fx.program) {
-      const gain = fx.program > 0 ? Math.max(1, Math.round(fx.program * PROGRAM_PACE)) : fx.program;
+      const gain = fx.program > 0 ? Math.max(1, Math.round(fx.program * PROGRAM_PACE)) : Math.round(fx.program * TUNING.penaltyScale);
       const b = s.program; s.program = clamp(b + gain, 0, 100); bump(LABEL.program, b, s.program);
       if (s.program > b) {
         const money = Math.round((s.program - b) * RUNWAY_PER_PROGRESS);
@@ -133,16 +160,31 @@
   }
 
   // ---------------------------------------------------------------- checks
-  function roll(s, stat, dc) {
-    const die = ri(1, 20);
+  // Everything that adds to a d20 roll for this stat.
+  function checkMod(s, stat) {
     const sig = C().backgrounds[s.cls].signature;
     const sigBonus = stat === sig || (stat === 'technical' && (sig === 'science' || sig === 'data' || sig === 'clinical')) ? 1 : 0;
     const tired = s.energy < LOW_ENERGY ? -2 : 0;
     const mentor = s.flags.mentor ? 1 : 0;
-    const mod = skill(s, stat) + sigBonus + tired + mentor;
+    return { mod: skill(s, stat) + sigBonus + tired + mentor, tired: tired < 0 };
+  }
+
+  function roll(s, stat, dc) {
+    dc += TUNING.dcOffset;
+    const die = ri(1, 20);
+    const { mod, tired } = checkMod(s, stat);
     const total = die + mod;
     const ok = die === 20 || (die !== 1 && total >= dc);
-    return { stat, die, mod, total, dc, ok, crit: die === 20, fumble: die === 1, tired: tired < 0 };
+    return { stat, die, mod, total, dc, ok, crit: die === 20, fumble: die === 1, tired };
+  }
+
+  // Probability that a check succeeds (natural 20 always passes, natural 1 always fails).
+  function checkOdds(s, stat, dc) {
+    dc += TUNING.dcOffset;
+    const { mod } = checkMod(s, stat);
+    let n = 0;
+    for (let die = 1; die <= 20; die++) if (die === 20 || (die !== 1 && die + mod >= dc)) n++;
+    return n / 20;
   }
 
   // ---------------------------------------------------------------- what you can do this quarter
@@ -241,7 +283,7 @@
     } else if (key === 'network') {
       const r = roll(s, 'network', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { network: 1 + extra, rep: 1, energy: -cost, contacts: r.ok ? 1 : 0 };
+      fx = { network: 1 + extra, rep: 2, energy: -cost, contacts: r.ok ? 1 : 0 };
       text = pick([
         `You spend the quarter on coffees and conference hallways. ${extra ? 'Someone remembers your name from three years ago.' : 'A few nice conversations, a lot of small talk.'}`,
         `You attend an industry dinner. ${extra ? 'You end up seated next to a partner at a top fund.' : 'The chicken was dry, but the people were interesting.'}`,
@@ -257,7 +299,7 @@
     } else if (key === 'biz') {
       const r = roll(s, 'business', 12);
       const bonus = s.cls === 'business' ? 4 : 0;
-      fx = { business: 1, rep: 1, runway: (r.ok ? 10 : 4) + bonus, energy: -cost };
+      fx = { business: 1, rep: 2, runway: (r.ok ? 10 : 4) + bonus, energy: -cost };
       text = pick([
         `You spend the quarter on financial models and partner calls. ${r.ok ? 'A small licensing deal lands.' : 'A promising lead cools off.'}`,
         `You build the budget deck. ${r.ok ? 'Finance is impressed by your discipline.' : 'Finance sends it back with 43 comments.'}`,
@@ -420,10 +462,10 @@
       res.forced = { type: 'burnout' };
     } else {
       s.quarter += 1;
-      s.energy = clamp(s.energy + 8, 0, 100);
+      s.energy = clamp(s.energy + TUNING.regen, 0, 100);
     }
 
-    s.runway = clamp(s.runway - 3, 0, 100);
+    s.runway = clamp(s.runway - TUNING.burn, 0, 100);
 
     if (s.counters.integrity >= 3) {
       s.ended = ending(s, 'integrity');
@@ -449,9 +491,10 @@
   const timeLabel = (s) => `Age ${START_AGE + Math.floor((s.quarter - 1) / 4)} - Year ${Math.floor((s.quarter - 1) / 4) + 1}, Q${((s.quarter - 1) % 4) + 1}`;
 
   BR.engine = {
-    FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder,
+    FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder, TUNING, checkOdds, setDifficulty,
     setRng(fn) { rand = fn || Math.random; },
     newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor,
   };
+  BR.engine.setDifficulty('standard');
 })(typeof window !== 'undefined' ? window : globalThis);

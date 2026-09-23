@@ -32,6 +32,37 @@ function smartFocus(s) {
   return s.runway < 25 ? (pickIfOpen('biz') || 'program') : 'program';
 }
 
+// A rough value for an outcome, used by the expert bot to pick the best option in each event.
+function utility(s, fx) {
+  if (!fx) return 0;
+  const E = globalThis.BR.engine;
+  const sig = globalThis.BR.content.backgrounds[s.cls].signature;
+  let u = (fx.rep || 0) * 1.0 + (fx.program || 0) * 1.6;
+  u += (fx.runway || 0) * (s.runway < 40 ? 0.6 : 0.15);
+  u += (fx.energy || 0) * (s.energy < 40 ? 0.5 : 0.15);
+  for (const k of E.SKILLS) u += (fx[k] || 0) * (k === sig ? 3 : 4);
+  u -= (fx.integrity || 0) * 30;
+  if (fx.hop) u -= fx.hop * 40;
+  return u;
+}
+
+// Expected value of each choice given the real odds of the skill check; returns the best index.
+function bestChoice(s, ev) {
+  const E = globalThis.BR.engine;
+  let best = 0, bestU = -Infinity;
+  ev.choices.forEach((c, i) => {
+    let u;
+    if (c.check) {
+      const p = E.checkOdds(s, c.check.stat, c.check.dc);
+      u = p * utility(s, c.ok.fx) + (1 - p) * utility(s, c.bad.fx);
+    } else u = utility(s, c.res.fx);
+    if (u > bestU) { bestU = u; best = i; }
+  });
+  return best;
+}
+
+// bots: 'expert' (sensible focus + best option in every event), 'average' (sensible focus, the best option
+// in 60% of events and a random one otherwise), 'random' (everything random).
 function play(cls, bot, seed) {
   const E = globalThis.BR.engine;
   E.setRng(seeded(seed));
@@ -40,18 +71,20 @@ function play(cls, bot, seed) {
   let guard = 0;
   while (!s.ended && guard++ < 1000) {
     const keys = E.availableFocus(s).map((f) => f.key);
-    const focus = bot === 'smart' ? smartFocus(s) : keys[Math.floor(pr() * keys.length)];
+    const focus = bot === 'random' ? keys[Math.floor(pr() * keys.length)] : smartFocus(s);
     E.applyFocus(s, focus);
     const ev = E.drawEvent(s);
-    E.resolveChoice(s, ev, Math.floor(seeded(seed + s.quarter)() * ev.choices.length));
+    const dice = seeded(seed * 7 + s.quarter);
+    const sensible = bot === 'expert' || (bot === 'average' && dice() < 0.6); // average players pick the best option 60% of the time
+    const idx = sensible ? bestChoice(s, ev) : Math.floor(dice() * ev.choices.length);
+    E.resolveChoice(s, ev, idx);
     s.pending.length = 0;
     const r = E.endQuarter(s);
-    if (r.forced && r.forced.type === 'layoff') E.resolveChoice(s, r.forced.event, 0);
+    if (r.forced && r.forced.type === 'layoff') E.resolveChoice(s, r.forced.event, bot === 'expert' ? bestChoice(s, r.forced.event) : 0);
     s.pending.length = 0;
   }
   return s;
 }
-
 
 // Checks every event for schema mistakes and dangling chain flags; returns a list of problems.
 function validateContent() {
@@ -135,6 +168,27 @@ function stageMixReport() {
   return lines.join('\n');
 }
 
+// Win rates for each difficulty preset (overall across classes) and the median quarter of a win.
+function presetReport(runs) {
+  const { content: C, engine: E } = globalThis.BR;
+  const lines = ['difficulty presets: CEO rate (median winning quarter), all classes:'];
+  for (const dkey of Object.keys(C.difficulties)) {
+    E.setDifficulty(dkey);
+    const cells = [];
+    for (const bot of ['expert', 'average', 'random']) {
+      let wins = 0, total = 0; const q = [];
+      for (const cls of Object.keys(C.backgrounds)) {
+        for (let i = 0; i < runs; i++) { const s = play(cls, bot, i * 7919 + 13); total++; if (s.ended.win) { wins++; q.push(s.quarter); } }
+      }
+      q.sort((a, b) => a - b);
+      cells.push(`${bot} ${String(Math.round((wins / total) * 100)).padStart(3)}%${q.length ? ` (q${q[Math.floor(q.length / 2)]})` : ''}`);
+    }
+    lines.push(`  ${dkey.padEnd(9)} ${cells.join('   ')}`);
+  }
+  E.setDifficulty('standard');
+  return lines.join('\n');
+}
+
 function runSimulation(runs, log) {
   const { engine: E, content: C } = globalThis.BR;
   const out = [];
@@ -144,22 +198,25 @@ function runSimulation(runs, log) {
   out.push(problems.length ? 'CONTENT PROBLEMS:\n  ' + problems.join('\n  ') : `content OK (${C.events.length} events)`);
   out.push(poolReport());
   out.push(stageMixReport());
-  for (const bot of ['smart', 'random']) {
+  out.push(presetReport(Math.max(60, Math.floor(runs / 2))));
+  out.push('detailed results at Standard difficulty:');
+  for (const bot of ['expert', 'average', 'random']) {
     for (const cls of Object.keys(C.backgrounds)) {
       const ends = {};
       let rankSum = 0, quarterSum = 0, wins = 0, approved = 0, hops = 0;
+      const winQuarters = [];
       for (let i = 0; i < runs; i++) {
         const s = play(cls, bot, i * 7919 + 13);
         ends[s.ended.type] = (ends[s.ended.type] || 0) + 1;
         rankSum += s.rank;
         quarterSum += s.quarter;
-        if (s.ended.win) wins++;
+        if (s.ended.win) { wins++; winQuarters.push(s.quarter); }
         if (s.flags.approved) approved++;
         hops += s.counters.jobs - 1; // times the company ran out of runway (or you took a recruiter's offer)
       }
       out.push(
-        `${bot.padEnd(6)} ${cls.padEnd(9)} avg rank ${(rankSum / runs).toFixed(1)}  avg quarters ${(quarterSum / runs).toFixed(0)}  ` +
-        `CEO ${((wins / runs) * 100).toFixed(0)}%  approved ${((approved / runs) * 100).toFixed(0)}%  job changes/career ${(hops / runs).toFixed(2)}  ends ${JSON.stringify(ends)}`
+        `${bot.padEnd(7)} ${cls.padEnd(9)} avg rank ${(rankSum / runs).toFixed(1)}  avg quarters ${(quarterSum / runs).toFixed(0)}  ` +
+        `CEO ${((wins / runs) * 100).toFixed(0)}% (median q${(winQuarters.sort((a, b) => a - b)[Math.floor(winQuarters.length / 2)] || 0)})  approved ${((approved / runs) * 100).toFixed(0)}%  job changes/career ${(hops / runs).toFixed(2)}  ends ${JSON.stringify(ends)}`
       );
     }
   }

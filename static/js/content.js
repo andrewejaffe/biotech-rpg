@@ -24,6 +24,7 @@
       blurb: 'Pipettes, gels, cell culture. You have golden hands and a lab notebook that other people actually understand.',
       stats: { science: 5, data: 1, clinical: 0, network: 1, leadership: 2, business: 1 },
       signature: 'science',
+      repMult: 0.995,
       core: ['bench'],
       costs: { bench: 8, data: 12, clinical: 12, network: 14, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Golden Hands', desc: '+1 to Science checks. Bench Work moves the program forward twice as much.' },
@@ -34,6 +35,7 @@
       blurb: 'Python, statistics and machine learning applied to biology. You find the signal everyone else missed in the noise.',
       stats: { science: 2, data: 5, clinical: 0, network: 1, leadership: 1, business: 1 },
       signature: 'data',
+      repMult: 0.982,
       core: ['data'],
       costs: { bench: 12, data: 8, clinical: 14, network: 14, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Signal in the Noise', desc: '+1 to Data checks. Crunching Data moves the program forward twice as much.' },
@@ -44,6 +46,7 @@
       blurb: 'Business development, finance or strategy. You speak fluent "term sheet" and can find funding in a desert.',
       stats: { science: 1, data: 1, clinical: 0, network: 3, leadership: 2, business: 3 },
       signature: 'business',
+      repMult: 1.009,
       core: ['biz', 'network', 'fundraise'],
       costs: { bench: 18, data: 18, clinical: 18, network: 8, lead: 12, biz: 8, fundraise: 10, program: 14 },
       perk: { name: 'Deal Maker', desc: '+1 to Business checks. Business Development and Fundraising bring in extra runway.' },
@@ -54,6 +57,7 @@
       blurb: 'Trial protocols, site visits, patient stories. You are where a drug actually meets a human being, and you know how many forms that takes.',
       stats: { science: 2, data: 1, clinical: 4, network: 1, leadership: 1, business: 1 },
       signature: 'clinical',
+      repMult: 0.967,
       core: ['clinical'],
       costs: { bench: 12, data: 14, clinical: 8, network: 12, lead: 12, biz: 16, fundraise: 16, program: 14 },
       perk: { name: 'Bedside Manner', desc: '+1 to Clinical checks. Clinical Work moves the program forward twice as much.' },
@@ -659,6 +663,26 @@
     },
   };
 
+  // Difficulty presets: tuning values the engine applies for the whole career (see TUNING in engine.js).
+  // Calibrated with tools/simulate.js: an expert bot, an average bot (best option ~60% of the time) and a random bot.
+  const difficulties = {
+    relaxed: {
+      label: 'Relaxed',
+      blurb: 'A forgiving climb. Careers usually reach the top in about twenty years. Good for exploring the scenarios.',
+      tuning: { repScale: 0.78, dcOffset: 0 },
+    },
+    standard: {
+      label: 'Standard',
+      blurb: 'The intended challenge. Most careers take nearly the full thirty years, and sloppy choices cost you the corner office.',
+      tuning: { repScale: 0.63, dcOffset: 1 },
+    },
+    hard: {
+      label: 'Hard',
+      blurb: 'For people who read every option. Reputation comes slowly, checks are tougher, and the clock is unforgiving.',
+      tuning: { repScale: 0.59, dcOffset: 2 },
+    },
+  };
+
   // Pipeline phases: the program stages (indexes into `stages`) where an event naturally happens.
   // An event with a `phase` is favored while the drug program is inside that range and rare outside it.
   // (0 Target Discovery, 1 Lead Optimization, 2 IND-Enabling, 3 Phase 1, 4 Phase 2, 5 Phase 3, 6 Approved)
@@ -675,5 +699,5 @@
   // Chain helper: true once `flag` was set at least n quarters ago.
   const after = (s, flag, n) => !!s.flags[flag] && s.quarter - s.flags[flag] >= n;
 
-  BR.content = { backgrounds, stages, phases, ladders, events, systemEvents, helpers: { fixed, test, out, after } };
+  BR.content = { backgrounds, stages, difficulties, phases, ladders, events, systemEvents, helpers: { fixed, test, out, after } };
 })(typeof window !== 'undefined' ? window : globalThis);
