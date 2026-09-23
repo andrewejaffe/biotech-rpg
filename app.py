@@ -3,4 +3,4 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    return "Hello from biotechrpg.com"
+    return "Hello from Biotech RPG!"
