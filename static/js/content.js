@@ -572,16 +572,16 @@
       ],
     },
     {
-      id: 'leak', title: 'The Press Leak', art: 'document', min: 5, max: 7,
-      text: `A biotech news site publishes a story with your internal data. Someone leaked it. The stock is down 12% before lunch.`,
+      id: 'leak', title: 'The Story in the Trade Press', art: 'document', min: 5, max: 7,
+      text: `A trade publication reports, citing "people familiar with the matter", that your trial has been paused. It is half true: one site paused enrollment after a staffing change. The stock is down 12% before lunch and the phones are ringing.`,
       choices: [
-        test('Get out front with an honest statement', 'leadership', 17,
-          out(`Your calm, transparent note earns respect. The stock recovers.`, { rep: 9, leadership: 1 }),
-          out(`Your statement is parsed to death. The narrative escapes you.`, { rep: -5, energy: -10 })),
-        fixed('Launch a leak investigation',
-          `You find the source. Your team is shaken; some trust is gone.`, { rep: -1, leadership: 0, energy: -10 }),
-        fixed('Let the PR firm handle it',
-          `A generic statement goes out. It neither helps nor hurts. It costs a lot.`, { runway: -3 }),
+        test('Issue a clear, factual statement quickly', 'leadership', 17,
+          out(`A short statement explains what happened at the one site. The stock recovers most of the drop by the close.`, { rep: 9, leadership: 1 }),
+          out(`The statement is accurate but late, and the story has already spread.`, { rep: -5, energy: -10 })),
+        fixed('Investigate how internal information got out',
+          `You find that a vendor email was forwarded too widely. Access is tightened. Some colleagues feel suspected.`, { rep: -1, energy: -10 }),
+        fixed('Let investor relations handle it',
+          `A standard statement goes out. It is fine, and it costs a day of confusion.`, { runway: -3 }),
       ],
     },
     {
@@ -599,12 +599,12 @@
     },
     // ------------------------------------------------------------------ anywhere
     {
-      id: 'lucky_paper', title: 'A Lucky Break', art: 'trophy', min: 0, max: 7, weight: 0.35,
-      text: `Out of nowhere, a top journal accepts a paper you had half forgotten about. Your inbox fills with congratulations and requests to collaborate.`,
+      id: 'lucky_paper', title: 'Accepted With Minor Revisions', art: 'trophy', min: 0, max: 7, weight: 0.35,
+      text: `A manuscript you contributed to, submitted months ago and nearly forgotten, comes back from a well-regarded journal: accepted with minor revisions. Two reviewers liked it. The third wants one more control, which you already have.`,
       choices: [
-        fixed('Bask in the glory', `A small victory lap. You deserve it.`, { rep: 10, network: 1 }),
-        fixed('Use the momentum to start a new project',
-          `The timing is perfect and your next idea gets funded.`, { rep: 6, program: 3, science: 1 }),
+        fixed('Turn the revisions around quickly and celebrate', `The paper is published a month later. A few groups get in touch about collaborating.`, { rep: 10, network: 1 }),
+        fixed('Use the momentum to propose a follow-up project',
+          `The publication gives your follow-up idea credibility, and it gets a small budget.`, { rep: 6, program: 3, science: 1 }),
       ],
     },
     {

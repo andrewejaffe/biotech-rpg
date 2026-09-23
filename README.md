@@ -52,6 +52,10 @@ Run `node tools/simulate.js` to validate all event content (schema, chain flags,
 Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.
 
 
+## Scenario realism
+
+[docs/realism_review.md](docs/realism_review.md) scores every scenario 1-10 for how likely it is to have really happened to someone in that role, and lists the 45 lowest-scoring scenarios that were rewritten for realism.
+
 ## License
 
 Copyright 2026 Andrew Jaffe. Released under the [PolyForm Noncommercial License 1.0.0](LICENSE): you are free to use, copy and modify this game for noncommercial purposes. Commercial use requires a separate license from the author.
