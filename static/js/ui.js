@@ -14,9 +14,12 @@
   let choices = []; // currently visible, enabled-or-not choices
   let choicesReady = false;
   let finishTyping = null; // set while text is being typed
+  let puzzle = null; // the Situational Awareness puzzle being played, or null in a normal career
+  const SOLVED_KEY = 'biotech-rpg-sa-solved';
 
   // ---------------------------------------------------------------- persistence
   function save() {
+    if (puzzle) return; // puzzles never touch the career save
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
   }
   function loadSave() {
@@ -84,6 +87,12 @@
     }
     box.append(el('div', 'perk', `* ${bg.perk.name}`));
 
+    if (puzzle) {
+      box.append(el('h3', '', 'Situational Awareness'));
+      box.append(el('div', 'perk', goalText(puzzle)));
+      box.append(el('div', '', `Quarter ${Math.min(puzzle.turns, E.puzzleTurn(state) + 1)} of ${puzzle.turns}`));
+    }
+
     if (next) {
       box.append(el('h3', '', `Next: ${next.title}`));
       for (const r of E.requirements(state)) {
@@ -105,9 +114,9 @@
       box.append(d);
     }
 
-    const btn = el('button', 'menu-btn', 'Return to title');
+    const btn = el('button', 'menu-btn', puzzle ? 'Leave puzzle' : 'Return to title');
     btn.type = 'button';
-    btn.addEventListener('click', () => { state = null; titleScreen(); }); // resumes from the last autosave
+    btn.addEventListener('click', () => (puzzle ? leavePuzzle() : (state = null, titleScreen()))); // careers resume from the autosave
     box.append(btn);
   }
 
@@ -172,7 +181,8 @@
     box.replaceChildren();
     const mods = [`${E.LABEL[r.stat]} ${r.mod >= 0 ? '+' : ''}${r.mod}`];
     if (r.tired) mods.push('(exhausted: -2 included)');
-    box.append(el('span', '', `${E.LABEL[r.stat]} check: d20 [${r.die}] ${mods.join(' ')} = ${r.total} vs DC ${r.dc}  `));
+    const dice = E.isDeterministic() ? 'take 10' : `d20 [${r.die}]`;
+    box.append(el('span', '', `${E.LABEL[r.stat]} check: ${dice} ${mods.join(' ')} = ${r.total} vs DC ${r.dc}  `));
     const verdict = r.crit ? 'CRITICAL SUCCESS' : r.fumble ? 'CRITICAL FAIL' : r.ok ? 'SUCCESS' : 'FAILURE';
     box.append(el('span', 'verdict', verdict));
   }
@@ -239,6 +249,7 @@
       });
     }
     opts.push({ label: 'New career', pick: nameScreen });
+    opts.push({ label: 'Situational Awareness', sub: `${BR.puzzles.length} career puzzles: find the moves that win in 2 to 6 quarters.`, pick: puzzleList });
     opts.push({ label: 'How to play', pick: howToScreen });
     show({
       art: 'title',
@@ -334,7 +345,7 @@
 
   // ---------------------------------------------------------------- quarter loop
   function planQuarter() {
-    if (state.ended) return endingScreen();
+    if (state.ended && !puzzle) return endingScreen();
     save();
     const rank = E.ladder(state.cls)[state.rank];
     const stage = C.stages[E.stageOf(state.program)];
@@ -342,6 +353,7 @@
       { text: `${E.timeLabel(state)}. ${rank.title} at Helixir Therapeutics. Drug program ${state.programName}: ${stage.name} (${state.program}%).`, cls: 'lead' },
       'What will you focus on this quarter?',
     ];
+    if (puzzle) paras.splice(1, 0, { text: `${goalText(puzzle)}. Quarters left: ${puzzle.turns - E.puzzleTurn(state)}.`, cls: 'lead' });
     if (state.energy < E.LOW_ENERGY) paras.push({ text: 'You are running on fumes. Skill checks suffer a -2 penalty until you recover.', cls: 'note' });
     if (state.runway < 25) paras.push({ text: 'Finance keeps sending ominous calendar invites. Runway is dangerously low.', cls: 'note' });
     const bg = C.backgrounds[state.cls];
@@ -391,7 +403,7 @@
 
   function takeFocus(key) {
     const res = E.applyFocus(state, key);
-    const ev = E.drawEvent(state);
+    const ev = puzzle ? eventsById[puzzle.script[E.puzzleTurn(state)]] : E.drawEvent(state);
     const note = { text: `${E.FOCUS[key].label}: ${res.text}` + (res.effects.length ? `\n> ${res.effects.join(' | ')}` : ''), cls: 'note' };
     setTurn({ step: 'event', eventId: ev.id, note, system: false });
     runEvent(ev, note, false);
@@ -427,6 +439,11 @@
 
   function closeQuarter() {
     const res = E.endQuarter(state);
+    if (puzzle) {
+      const st = E.puzzleStatus(state, puzzle);
+      state.pending = state.pending.filter((p) => p.type !== 'newProgram');
+      return drainPending(() => (st.result === 'ongoing' ? planQuarter() : puzzleResult(st)));
+    }
     if (res.forced && res.forced.type === 'layoff') {
       setTurn({ step: 'event', eventId: res.forced.event.id, note: null, system: true });
       return runEvent(res.forced.event, null, true);
@@ -553,6 +570,126 @@
         { label: 'Start a new career', pick: () => { state = null; titleScreen(); } },
       ],
     });
+  }
+
+
+  // ---------------------------------------------------------------- Situational Awareness
+  // Short puzzles taken from real (simulated) careers: a position, the events that really came next, and a goal to
+  // reach within N quarters. No luck: every skill check takes 10, so the same moves always give the same result.
+  const puzzlesById = {};
+  for (const p of BR.puzzles) puzzlesById[p.id] = p;
+
+  function solvedSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || '[]')); } catch (e) { return new Set(); }
+  }
+  function markSolved(id) {
+    const s = solvedSet(); s.add(id);
+    try { localStorage.setItem(SOLVED_KEY, JSON.stringify([...s])); } catch (e) { /* ignore */ }
+  }
+
+  function goalText(p) {
+    const s = p.start;
+    const g = p.goal;
+    if (g.rank != null) return `Get promoted to ${E.ladder(p.cls)[g.rank].title} within ${p.turns} quarters`;
+    if (g.stage != null) return `Get ${s.programName} to ${C.stages[g.stage].name} within ${p.turns} quarters`;
+    return `Finish ${p.turns} quarters with at least ${g.runway} runway, without a layoff`;
+  }
+
+  function puzzleList() {
+    const solved = solvedSet();
+    const opts = BR.puzzles.map((p, i) => ({
+      label: `${i + 1}. ${p.title}`,
+      tag: `${C.backgrounds[p.cls].name} - win in ${p.turns}${solved.has(p.id) ? ' - solved' : ''}`,
+      sub: goalText(p) + '.',
+      pick: () => puzzleBrief(p),
+    }));
+    opts.push({ label: 'Back', pick: titleScreen });
+    show({
+      art: 'microscope',
+      title: 'Situational Awareness',
+      paras: [
+        `Each puzzle is a real moment from a simulated career where a few quarters of choices decide everything, like a chess puzzle. The events that come next are fixed, and there is no luck: every skill check "takes 10", so a check succeeds when 10 + your modifier meets the DC.`,
+        { text: `Solved: ${[...solved].filter((id) => puzzlesById[id]).length} of ${BR.puzzles.length}.`, cls: 'note' },
+      ],
+      choices: opts,
+      compact: true,
+    });
+  }
+
+  function puzzleBrief(p) {
+    E.setDeterministic(false);
+    puzzle = null;
+    state = null;
+    const s = p.start;
+    const rank = E.ladder(p.cls)[s.rank];
+    show({
+      art: rank.art,
+      title: p.title,
+      paras: [
+        p.brief,
+        { text: `Goal: ${goalText(p)}.`, cls: 'lead' },
+        { text: `You are ${/^[AEIOU]/i.test(rank.title) ? 'an' : 'a'} ${rank.title} (${C.backgrounds[p.cls].name}). Energy ${s.energy}, runway ${s.runway}, reputation ${s.rep}, ${s.programName} at ${C.stages[E.stageOf(s.program)].name} (${s.program}%).`, cls: 'note' },
+      ],
+      choices: [
+        { label: 'Start', pick: () => startPuzzle(p) },
+        { label: 'Hint', pick: () => show({ art: rank.art, title: p.title, paras: [{ text: p.hint, cls: 'lead' }], choices: [{ label: 'Start', pick: () => startPuzzle(p) }, { label: 'Back', pick: () => puzzleBrief(p) }] }) },
+        { label: 'Back to puzzles', pick: puzzleList },
+      ],
+    });
+  }
+
+  function startPuzzle(p) {
+    E.setDifficulty('standard');
+    E.setDeterministic(true);
+    puzzle = p;
+    state = E.puzzleStart(p);
+    state.name = 'You';
+    planQuarter();
+  }
+
+  function leavePuzzle() {
+    E.setDeterministic(false);
+    puzzle = null;
+    state = null;
+    puzzleList();
+  }
+
+  function solutionText(p) {
+    return p.solution.map(([f, c], i) => {
+      const ev = eventsById[p.script[i]];
+      return `Quarter ${i + 1}: ${E.FOCUS[f].label}, then "${ev.choices[c].label}" (${ev.title})`;
+    }).join('\n');
+  }
+
+  function puzzleResult(st) {
+    const p = puzzle;
+    const used = E.puzzleTurn(state);
+    E.setDeterministic(false);
+    const again = () => startPuzzle(p);
+    const nextP = BR.puzzles[BR.puzzles.indexOf(p) + 1];
+    if (st.result === 'win') {
+      markSolved(p.id);
+      show({
+        art: 'trophy',
+        title: 'Solved!',
+        paras: [`${goalText(p)}: done in ${used} quarter${used === 1 ? '' : 's'}.`, { text: p.lesson, cls: 'lead' }],
+        choices: [
+          ...(nextP ? [{ label: `Next puzzle: ${nextP.title}`, pick: () => { puzzle = null; puzzleBrief(nextP); } }] : []),
+          { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } },
+        ],
+      });
+    } else {
+      show({
+        art: 'skull',
+        title: 'Not this time',
+        paras: [st.reason, { text: `Hint: ${p.hint}`, cls: 'note' }],
+        choices: [
+          { label: 'Try again', pick: again },
+          { label: 'Show a winning line', pick: () => show({ art: 'document', title: 'One winning line', paras: [solutionText(p), { text: p.lesson, cls: 'lead' }], choices: [{ label: 'Try it', pick: again }, { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } }] }) },
+          { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } },
+        ],
+      });
+    }
   }
 
   // ---------------------------------------------------------------- go

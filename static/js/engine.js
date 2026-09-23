@@ -6,6 +6,11 @@
 
   let rand = Math.random;
   const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
+  // Deterministic mode (Situational Awareness puzzles): no luck anywhere that affects the game state.
+  // Skill checks "take 10", ranges use their midpoint, event skill points always stick, readouts pass
+  // when the odds favor them. The same moves always give the same result.
+  let deterministic = false;
+  const rv = (a, b) => (deterministic ? Math.floor((a + b) / 2) : ri(a, b));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   const SKILLS = ['science', 'data', 'clinical', 'network', 'leadership', 'business'];
@@ -123,7 +128,7 @@
     const stage = stageOf(s.program);
     while (s.maxStage < stage) {
       const next = s.maxStage + 1;
-      if (rand() >= gateOdds(s, next)) {
+      if (deterministic ? gateOdds(s, next) < 0.5 : rand() >= gateOdds(s, next)) {
         s.failedAt = next - 1; // the readout of stage next-1 failed
         s.failures += 1;
         s.rep = Math.max(0, s.rep - 5);
@@ -164,7 +169,7 @@
 
     for (const k of SKILLS) {
       if (!fx[k]) continue;
-      if (opts.fromEvent && fx[k] > 0 && rand() >= EVENT_SKILL_CHANCE) continue;
+      if (opts.fromEvent && fx[k] > 0 && !deterministic && rand() >= EVENT_SKILL_CHANCE) continue;
       const before = s.stats[k] || 0;
       s.stats[k] = clamp(before + fx[k], 0, SKILL_CAP);
       bump(LABEL[k], before, s.stats[k]);
@@ -184,7 +189,7 @@
       let gain = fx.rep;
       if (gain > 0) {
         const scaled = gain * TUNING.repScale * (C().backgrounds[s.cls].repMult || 1);
-        gain = Math.floor(scaled) + (rand() < scaled - Math.floor(scaled) ? 1 : 0);
+        gain = deterministic ? Math.round(scaled) : Math.floor(scaled) + (rand() < scaled - Math.floor(scaled) ? 1 : 0);
       } else {
         gain = Math.round(gain * TUNING.penaltyScale); // setbacks hurt more (or less) on harder settings
       }
@@ -224,7 +229,7 @@
 
   function roll(s, stat, dc) {
     dc += TUNING.dcOffset;
-    const die = ri(1, 20);
+    const die = deterministic ? 10 : ri(1, 20);
     const { mod, tired } = checkMod(s, stat);
     const total = die + mod;
     const ok = die === 20 || (die !== 1 && total >= dc);
@@ -334,7 +339,7 @@
       const stat = s.stats.network > s.stats.business ? 'network' : 'business';
       const r = roll(s, stat, 12);
       const stage = stageOf(s.program);
-      const raised = ri(4, 7) + Math.round(stage * 1.5) + (r.ok ? 5 : 0) + (r.crit ? 3 : 0) + (s.cls === 'business' ? 3 : 0);
+      const raised = rv(4, 7) + Math.round(stage * 1.5) + (r.ok ? 5 : 0) + (r.crit ? 3 : 0) + (s.cls === 'business' ? 3 : 0);
       fx = { runway: raised, rep: r.ok ? 2 : 0, business: r.ok && r.die >= 15 ? 1 : 0, energy: -cost };
       const pitch = stage <= 1
         ? `You pitch angels and early funds on the science and the team.`
@@ -355,7 +360,7 @@
     } else if (key === 'program') {
       // Business folk move the program with deals, partners and CROs instead of lab or code.
       const drive = s.cls === 'business' ? Math.floor(s.stats.business * 0.75) : skill(s, 'technical');
-      let gain = ri(2, 4) + Math.floor(drive / 4) + Math.floor(s.rank / 2);
+      let gain = rv(2, 4) + Math.floor(drive / 4) + Math.floor(s.rank / 2);
       const strapped = s.runway < 20;
       if (strapped) gain = Math.ceil(gain / 2);
       fx = { program: gain, rep: 2, energy: -cost };
@@ -420,8 +425,12 @@
     return chosen;
   }
 
+  // A choice that can end in an integrity scandal (any outcome with fx.integrity).
+  const riskyChoice = (ch) => [ch.res, ch.ok, ch.bad].some((o) => o && o.fx && o.fx.integrity);
+
   function resolveChoice(s, ev, idx) {
     const ch = ev.choices[idx];
+    if (s.puzzle && riskyChoice(ch)) s.puzzle.cornerCut = true; // puzzles must be won cleanly
     let r = null;
     let outcome;
     if (ch.check) {
@@ -544,11 +553,65 @@
     return res;
   }
 
+
+  // ---------------------------------------------------------------- Situational Awareness (puzzles)
+  // A puzzle starts from a saved position with the next events scripted, and a goal to reach within N quarters.
+  // goal: { rank } reach that rung of your ladder | { stage } a program reaches that stage |
+  //       { runway } finish with at least that much runway. Burning out, running out of cash, an integrity
+  //       scandal or a failed readout loses the puzzle immediately.
+  function puzzleStart(p) {
+    const s = migrate(JSON.parse(JSON.stringify(p.start)));
+    s.pending = []; s.log = []; s.recent = []; s.seen = {}; s.turn = null; s.ended = null;
+    s.puzzle = { id: p.id, startQuarter: s.quarter, integrity: s.counters.integrity, burnouts: s.counters.burnouts, failures: s.failures || 0, jobs: s.counters.jobs, programNo: s.programNo, approvals: s.approvals || 0 };
+    return s;
+  }
+  const puzzleTurn = (s) => s.quarter - s.puzzle.startQuarter; // quarters already played
+
+  // Stage the puzzle's program has reached (an approval starts the next program, so count it as stage 6).
+  function stageReached(s) {
+    const z = s.puzzle;
+    if (!z || s.programNo === z.programNo) return s.maxStage;
+    return s.approvals > z.approvals ? C().stages.length - 1 : 0;
+  }
+
+  function goalMet(s, goal) {
+    if (goal.rank != null && s.rank < goal.rank) return false;
+    if (goal.stage != null && stageReached(s) < goal.stage) return false;
+    if (goal.runway != null && s.runway < goal.runway) return false;
+    return true;
+  }
+
+  // 'win', 'lose' (with a reason) or 'ongoing'. Checked after each quarter ends.
+  function puzzleStatus(s, p) {
+    const z = s.puzzle;
+    if (s.counters.burnouts > z.burnouts) return { result: 'lose', reason: 'You burned out.' };
+    if (s.counters.integrity > z.integrity) return { result: 'lose', reason: 'An integrity scandal ended your chances.' };
+    if (z.cornerCut) return { result: 'lose', reason: 'You cut a corner. It might even have worked, but a Situational Awareness win has to be clean.' };
+    if (s.counters.jobs > z.jobs || s.runway <= 0) return { result: 'lose', reason: 'The company ran out of cash.' };
+    if ((s.failures || 0) > z.failures) return { result: 'lose', reason: 'The program failed its readout.' };
+    if (goalMet(s, p.goal) && (!p.goal.runway || puzzleTurn(s) >= p.turns)) return { result: 'win' };
+    if (puzzleTurn(s) >= p.turns) return { result: 'lose', reason: 'You ran out of time.' };
+    return { result: 'ongoing' };
+  }
+
+  // One full quarter in deterministic mode: focus, the scripted event and choice, end of quarter.
+  function puzzleStep(s, p, focusKey, choiceIdx) {
+    const ev = C().events.find((e) => e.id === p.script[puzzleTurn(s)]);
+    applyFocus(s, focusKey);
+    resolveChoice(s, ev, choiceIdx);
+    endQuarter(s);
+    s.pending.length = 0;
+    return puzzleStatus(s, p);
+  }
+
   const timeLabel = (s) => `Age ${START_AGE + Math.floor((s.quarter - 1) / 4)} - Year ${Math.floor((s.quarter - 1) / 4) + 1}, Q${((s.quarter - 1) % 4) + 1}`;
 
   BR.engine = {
     FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder, TUNING, checkOdds, setDifficulty,
     setRng(fn) { rand = fn || Math.random; },
+    setDeterministic(on) { deterministic = !!on; },
+    isDeterministic: () => deterministic,
+    puzzleStart, puzzleTurn, puzzleStatus, puzzleStep, goalMet, stageReached, riskyChoice,
     newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor, gateOdds,
   };

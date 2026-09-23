@@ -52,6 +52,13 @@ Run `node tools/simulate.js` to validate all event content (schema, chain flags,
 Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.
 
 
+## Situational Awareness
+
+A puzzle mode (title screen, *Situational Awareness*). Each puzzle is a real position from a simulated career, with the events that actually came next scripted in, and a goal to reach within N quarters: a promotion, a program milestone, or surviving a cash crunch. There is no luck: every skill check *takes 10* (10 + your modifier against the DC), ranges use their midpoint, and event skill points always stick, so the same moves always give the same result, like a chess puzzle.
+
+- `static/js/puzzles.js`: the puzzles (start position, scripted events, goal, turns, hint, lesson, one winning line).
+- `tools/find_puzzles.js`: the solver and finder. It replays seeded careers, snapshots every quarter, and keeps positions where a win exists in 2-6 quarters but the natural lines (the simulator's sensible player, and always pushing the program) lose, random play almost never wins, and few first moves still win. Load it in a page after the game scripts and `tools/simulate.js`; `startPuzzleJob(opts)` runs the search in the background.
+
 ## Scenario realism
 
 [docs/realism_review.md](docs/realism_review.md) scores every scenario 1-10 for how likely it is to have really happened to someone in that role, and lists the 45 lowest-scoring scenarios that were rewritten for realism.
