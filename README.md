@@ -48,3 +48,8 @@ Flask serves one page; the whole game runs in the browser and autosaves to `loca
 Run `node tools/simulate.js` to validate all event content (schema, chain flags, event pools per rank) and check balance. It plays an *expert* bot (best option in every event), an *average* bot (best option 60% of the time) and a *random* bot on every preset. Calibration targets on Standard: expert about 100%, average about 45%, random 0% reach CEO.
 
 Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.
+
+
+## License
+
+Copyright 2026 Andrew Jaffe. Released under the [PolyForm Noncommercial License 1.0.0](LICENSE): you are free to use, copy and modify this game for noncommercial purposes. Commercial use requires a separate license from the author.
