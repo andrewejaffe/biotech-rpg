@@ -237,34 +237,45 @@
   }
 
   // ---------------------------------------------------------------- focus actions
+  // Skill-training actions share one shape: a DC 10 check, +1 skill (+2 on a roll of 15+), +2 reputation.
+  // Technical ones also nudge the program (more for the class whose specialty it is). Each line is
+  // [setup, text on a strong roll, text otherwise].
+  const TRAINING = {
+    bench: { stat: 'science', program: true, lines: [
+      ['You spend the quarter at the bench.', 'A clean, beautiful gel. Even the PI stops to look.', 'Long days, small wins.'],
+      ['You run the assay six times.', 'The sixth run is the good one.', 'The results are consistent, if unspectacular.'],
+    ] },
+    data: { stat: 'data', program: true, lines: [
+      ['You spend the quarter in notebooks and pipelines.', 'A surprising pattern emerges in the heatmap.', 'Cleaning data is 80% of the job.'],
+      ['You refactor the analysis code.', 'Runtime drops from eight hours to eight minutes.', 'It runs. Mostly.'],
+    ] },
+    clinical: { stat: 'clinical', program: true, lines: [
+      ['You spend the quarter on site visits and protocol calls.', 'A coordinator tells you yours is the only monitoring report she actually reads.', 'Forty-one signatures chased, thirty-nine caught.'],
+      ['You sit in on patient visits and enrollment reviews.', 'A patient thanks you by name. You keep the note.', 'The clinic runs on coffee and stubbornness.'],
+    ] },
+    network: { stat: 'network', contacts: true, lines: [
+      ['You spend the quarter on coffees and conference hallways.', 'Someone remembers your name from three years ago.', 'A few nice conversations, a lot of small talk.'],
+      ['You attend an industry dinner.', 'You end up seated next to a partner at a top fund.', 'The chicken was dry, but the people were interesting.'],
+    ] },
+    lead: { stat: 'leadership', lines: [
+      ['You spend the quarter on one-on-ones and career conversations.', 'Someone tells you it was the best manager feedback they have ever gotten.', 'Progress, one difficult conversation at a time.'],
+      ['You coach a junior colleague through a rough patch.', 'They get promoted. They credit you.', 'They feel supported, and you feel drained.'],
+    ] },
+  };
+
   function applyFocus(s, key) {
     const cost = focusCost(s, key);
     let text, fx;
 
-    if (key === 'bench') {
-      const r = roll(s, 'science', 10);
+    const train = TRAINING[key];
+    if (train) {
+      const r = roll(s, train.stat, 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { science: 1 + extra, rep: 2, program: s.cls === 'bench' ? 3 : 1, energy: -cost };
-      text = pick([
-        `You spend the quarter at the bench. ${extra ? 'A clean, beautiful gel. Even the PI stops to look.' : 'Long days, small wins.'}`,
-        `You run the assay six times. ${extra ? 'The sixth run is the good one.' : 'The results are consistent, if unspectacular.'}`,
-      ]);
-    } else if (key === 'data') {
-      const r = roll(s, 'data', 10);
-      const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { data: 1 + extra, rep: 2, program: s.cls === 'data' ? 3 : 1, energy: -cost };
-      text = pick([
-        `You spend the quarter in notebooks and pipelines. ${extra ? 'A surprising pattern emerges in the heatmap.' : 'Cleaning data is 80% of the job.'}`,
-        `You refactor the analysis code. ${extra ? 'Runtime drops from eight hours to eight minutes.' : 'It runs. Mostly.'}`,
-      ]);
-    } else if (key === 'clinical') {
-      const r = roll(s, 'clinical', 10);
-      const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { clinical: 1 + extra, rep: 2, program: s.cls === 'clinical' ? 3 : 1, energy: -cost };
-      text = pick([
-        `You spend the quarter on site visits and protocol calls. ${extra ? 'A coordinator tells you yours is the only monitoring report she actually reads.' : 'Forty-one signatures chased, thirty-nine caught.'}`,
-        `You sit in on patient visits and enrollment reviews. ${extra ? 'A patient thanks you by name. You keep the note.' : 'The clinic runs on coffee and stubbornness.'}`,
-      ]);
+      fx = { [train.stat]: 1 + extra, rep: 2, energy: -cost };
+      if (train.program) fx.program = s.cls === key ? 3 : 1;
+      if (train.contacts) fx.contacts = r.ok ? 1 : 0;
+      const [setup, strong, usual] = pick(train.lines);
+      text = `${setup} ${extra ? strong : usual}`;
     } else if (key === 'fundraise') {
       // Business or Network, whichever you are better at, carries the pitch; later-stage programs raise more.
       const stat = s.stats.network > s.stats.business ? 'network' : 'business';
@@ -280,22 +291,6 @@
             ? `You pitch on real clinical data, which makes every investor much friendlier.`
             : `You pitch on late-stage data and a clear path to approval. Investors return your calls, some within the hour.`;
       text = `${pitch} ${r.ok ? (r.crit ? 'A lead investor commits at the end of the first meeting.' : 'A term sheet arrives after a handful of calls.') : 'Most of the meetings end in "keep us posted", but a small check arrives.'}`;
-    } else if (key === 'network') {
-      const r = roll(s, 'network', 10);
-      const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { network: 1 + extra, rep: 2, energy: -cost, contacts: r.ok ? 1 : 0 };
-      text = pick([
-        `You spend the quarter on coffees and conference hallways. ${extra ? 'Someone remembers your name from three years ago.' : 'A few nice conversations, a lot of small talk.'}`,
-        `You attend an industry dinner. ${extra ? 'You end up seated next to a partner at a top fund.' : 'The chicken was dry, but the people were interesting.'}`,
-      ]);
-    } else if (key === 'lead') {
-      const r = roll(s, 'leadership', 10);
-      const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { leadership: 1 + extra, rep: 2, energy: -cost };
-      text = pick([
-        `You spend the quarter on one-on-ones and career conversations. ${extra ? 'Someone tells you it was the best manager feedback they have ever gotten.' : 'Progress, one difficult conversation at a time.'}`,
-        `You coach a junior colleague through a rough patch. ${extra ? 'They get promoted. They credit you.' : 'They feel supported, and you feel drained.'}`,
-      ]);
     } else if (key === 'biz') {
       const r = roll(s, 'business', 12);
       const bonus = s.cls === 'business' ? 4 : 0;
