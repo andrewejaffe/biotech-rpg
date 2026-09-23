@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biotech RPG: From Bench to Boardroom</title>
+  <meta name="description" content="A text and ASCII-art role-playing game about climbing the ladder in the biotech industry.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div id="app">
+    <aside id="status" aria-label="Character status" hidden></aside>
+
+    <main id="stage">
+      <pre id="art" aria-hidden="true"></pre>
+      <h1 id="title"></h1>
+      <div id="text" aria-live="polite"></div>
+      <div id="rollbox" hidden></div>
+      <div id="effects"></div>
+      <ol id="choices"></ol>
+      <p id="hint">Click or press Enter to skip the typing. Press 1-9 to choose.</p>
+    </main>
+  </div>
+
+  <noscript>This game needs JavaScript. Sorry, no pipettes without it.</noscript>
+
+  <script src="{{ url_for('static', filename='js/art.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/content.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/engine.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+/* UI controller: renders screens, handles input, and drives the quarter loop. */
+(function () {
+  'use strict';
+  const BR = window.BR;
+  const E = BR.engine;
+  const C = BR.content;
+  const $ = (id) => document.getElementById(id);
+
+  const SAVE_KEY = 'biotech-rpg-save-v2';
+  const TYPE_STEP_MS = 12;
+  const CHARS_PER_STEP = 3;
+
+  let state = null;
+  let choices = []; // currently visible, enabled-or-not choices
+  let choicesReady = false;
+  let finishTyping = null; // set while text is being typed
+
+  // ---------------------------------------------------------------- persistence
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      return s && s.v === 2 && !s.ended && C.backgrounds[s.cls] ? s : null;
+    } catch (e) { return null; }
+  }
+  function clearSave() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  }
+
+  // ---------------------------------------------------------------- small helpers
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+
+  function bar(value, max, width) {
+    const filled = Math.round((Math.max(0, Math.min(max, value)) / max) * width);
+    return '[' + '#'.repeat(filled) + '-'.repeat(width - filled) + ']';
+  }
+
+  // ---------------------------------------------------------------- status panel
+  function renderStatus() {
+    const box = $('status');
+    const app = $('app');
+    if (!state) { box.hidden = true; app.classList.add('no-status'); return; }
+    app.classList.remove('no-status');
+    box.hidden = false;
+    box.replaceChildren();
+
+    const rank = C.ranks[state.rank];
+    const bg = C.backgrounds[state.cls];
+    box.append(el('h2', '', state.name));
+    box.append(el('div', 'sub', `${rank.title} - ${bg.name}`));
+    box.append(el('div', 'sub', E.timeLabel(state)));
+
+    const meter = (label, value, max, extra, tone) => {
+      const row = el('div', 'row');
+      row.append(el('span', '', label.padEnd(8)));
+      row.append(el('span', 'bar' + (tone ? ' ' + tone : ''), bar(value, max, 12)));
+      row.append(el('span', '', extra));
+      box.append(row);
+    };
+    const stage = C.stages[E.stageOf(state.program)];
+    const next = C.ranks[state.rank + 1];
+    meter('Energy', state.energy, 100, String(state.energy).padStart(3), state.energy < E.LOW_ENERGY ? 'danger' : state.energy < 50 ? 'warn' : '');
+    meter('Runway', state.runway, 100, String(state.runway).padStart(3), state.runway < 20 ? 'danger' : state.runway < 40 ? 'warn' : '');
+    meter('Program', state.program, 100, String(state.program).padStart(3), '');
+    box.append(el('div', 'sub', '  ' + stage.name));
+    if (next) meter('Rep', Math.min(state.rep, next.rep), next.rep, `${state.rep}/${next.rep}`, '');
+    else box.append(el('div', '', `Rep      ${state.rep}`));
+
+    box.append(el('h3', '', 'Skills'));
+    for (const k of E.SKILLS) {
+      const row = el('div', 'row');
+      row.append(el('span', '', E.LABEL[k]));
+      row.append(el('span', k === bg.signature ? 'perk' : '', String(state.stats[k]) + (k === bg.signature ? ' *' : '')));
+      box.append(row);
+    }
+    box.append(el('div', 'perk', `* ${bg.perk.name}`));
+
+    if (next) {
+      box.append(el('h3', '', `Next: ${next.title}`));
+      for (const r of E.requirements(state)) {
+        const line = r.stage
+          ? `${r.ok ? '[x]' : '[ ]'} ${r.label}`
+          : `${r.ok ? '[x]' : '[ ]'} ${r.label} ${r.have}/${r.need}`;
+        box.append(el('div', 'req ' + (r.ok ? 'ok' : 'no'), line));
+      }
+    }
+
+    if (state.log.length) {
+      const d = el('details');
+      d.append(el('summary', '', 'Career log'));
+      const ul = el('ul');
+      for (const entry of state.log.slice(-10).reverse()) {
+        ul.append(el('li', '', `Q${entry.q} ${entry.title} (${entry.result})`));
+      }
+      d.append(ul);
+      box.append(d);
+    }
+
+    const btn = el('button', 'menu-btn', 'Return to title');
+    btn.type = 'button';
+    btn.addEventListener('click', () => { state = null; titleScreen(); }); // resumes from the last autosave
+    box.append(btn);
+  }
+
+  // ---------------------------------------------------------------- generic screen
+  /* screen: { art, title, paras: [{text, cls}|string], roll, effects: [string], extra: Node, choices: [...] }
+   * choice: { label, sub, tag, disabled, pick } */
+  function show(screen) {
+    if (finishTyping) finishTyping();
+    renderStatus();
+    choicesReady = false;
+    choices = screen.choices || [];
+
+    $('art').textContent = screen.art ? BR.art[screen.art] || '' : '';
+    $('title').textContent = screen.title || '';
+    $('effects').replaceChildren();
+    $('choices').replaceChildren();
+    renderRoll(screen.roll);
+
+    const text = $('text');
+    text.replaceChildren();
+    const paras = (screen.paras || []).map((p) => (typeof p === 'string' ? { text: p } : p));
+    const nodes = paras.map((p) => { const n = el('p', p.cls || ''); text.append(n); return n; });
+
+    const reveal = () => {
+      for (const eff of screen.effects || []) {
+        const tone = /\+\d/.test(eff) ? ' up' : /-\d/.test(eff) ? ' down' : '';
+        $('effects').append(el('span', 'chip' + tone, eff));
+      }
+      renderChoices(screen);
+    };
+
+    let pi = 0;
+    let ci = 0;
+    let timer = null;
+    const complete = () => {
+      clearInterval(timer);
+      nodes.forEach((n, i) => { n.textContent = paras[i].text; n.classList.remove('cursor'); });
+      finishTyping = null;
+      reveal();
+    };
+    if (!nodes.length) { reveal(); return; }
+    finishTyping = complete;
+    nodes[0].classList.add('cursor');
+    timer = setInterval(() => {
+      const p = paras[pi];
+      ci = Math.min(p.text.length, ci + CHARS_PER_STEP);
+      nodes[pi].textContent = p.text.slice(0, ci);
+      if (ci >= p.text.length) {
+        nodes[pi].classList.remove('cursor');
+        pi += 1; ci = 0;
+        if (pi >= nodes.length) { clearInterval(timer); finishTyping = null; reveal(); return; }
+        nodes[pi].classList.add('cursor');
+      }
+    }, TYPE_STEP_MS);
+  }
+
+  function renderRoll(r) {
+    const box = $('rollbox');
+    if (!r) { box.hidden = true; return; }
+    box.hidden = false;
+    box.className = r.ok ? 'win' : 'lose';
+    box.replaceChildren();
+    const mods = [`${E.LABEL[r.stat]} ${r.mod >= 0 ? '+' : ''}${r.mod}`];
+    if (r.tired) mods.push('(exhausted: -2 included)');
+    box.append(el('span', '', `${E.LABEL[r.stat]} check: d20 [${r.die}] ${mods.join(' ')} = ${r.total} vs DC ${r.dc}  `));
+    const verdict = r.crit ? 'CRITICAL SUCCESS' : r.fumble ? 'CRITICAL FAIL' : r.ok ? 'SUCCESS' : 'FAILURE';
+    box.append(el('span', 'verdict', verdict));
+  }
+
+  function renderChoices(screen) {
+    const list = $('choices');
+    list.replaceChildren();
+    if (screen.extra) {
+      const li = el('li');
+      li.append(screen.extra);
+      list.append(li);
+    }
+    choices.forEach((c, i) => {
+      const li = el('li');
+      const b = el('button');
+      b.type = 'button';
+      b.disabled = !!c.disabled;
+      const n = el('span', 'n', String(i + 1));
+      const body = el('span');
+      body.append(document.createTextNode(c.label));
+      if (c.tag) body.append(el('span', 'tag', c.tag));
+      if (c.sub) body.append(el('span', 'sub', c.sub));
+      b.append(n, body);
+      b.addEventListener('click', () => choose(i));
+      li.append(b);
+      list.append(li);
+    });
+    choicesReady = true;
+    // Only focus text inputs; auto-focusing a choice would make Enter (used to skip typing) pick it.
+    const input = list.querySelector('input');
+    if (input) input.focus({ preventScroll: true });
+  }
+
+  function choose(i) {
+    const c = choices[i];
+    if (!choicesReady || !c || c.disabled) return;
+    choicesReady = false;
+    c.pick();
+  }
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.target && ev.target.tagName === 'INPUT') return;
+    if (finishTyping && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); finishTyping(); return; }
+    if (!choicesReady) return;
+    if (/^[1-9]$/.test(ev.key)) choose(parseInt(ev.key, 10) - 1);
+  });
+  $('stage').addEventListener('click', (ev) => {
+    if (finishTyping && !ev.target.closest('button')) finishTyping();
+  });
+
+  const cont = (fn, label) => [{ label: label || 'Continue', pick: fn }];
+
+  // ---------------------------------------------------------------- title & setup
+  function titleScreen() {
+    state = null;
+    const saved = loadSave();
+    const opts = [];
+    if (saved) {
+      opts.push({
+        label: 'Continue career',
+        sub: `${saved.name}, ${C.ranks[saved.rank].title} - ${E.timeLabel(saved)}`,
+        pick: () => { state = saved; planQuarter(); },
+      });
+    }
+    opts.push({ label: 'New career', pick: nameScreen });
+    opts.push({ label: 'How to play', pick: howToScreen });
+    show({
+      art: 'title',
+      paras: [{ text: 'Climb the ladder from lab bench to corner office. Grow your skills, protect your energy, keep the company funded, and get a drug across the finish line.', cls: 'lead' }],
+      choices: opts,
+    });
+  }
+
+  function howToScreen() {
+    show({
+      art: 'helix',
+      title: 'How to play',
+      paras: [
+        `Each turn is one quarter of your career. Pick a focus, then something happens: an experiment goes sideways, a recruiter calls, the FDA sends a letter.`,
+        `Skill checks roll a d20 and add the relevant skill. Beat the DC and you succeed. Exhaustion (Energy under ${E.LOW_ENERGY}) costs you -2 on every roll.`,
+        `Promotion needs enough Reputation, the right skills, and a drug program that has reached a certain stage. Watch the "Next" box on the left.`,
+        `Keep Energy above zero (burn out twice and it's over), keep Runway above zero (or the company runs out of cash), and keep your integrity: three scandals end your career.`,
+        `Your career lasts thirty years. Your progress saves automatically in this browser.`,
+      ],
+      choices: cont(titleScreen, 'Back'),
+    });
+  }
+
+  function nameScreen() {
+    const form = el('form');
+    const input = el('input');
+    input.type = 'text';
+    input.maxLength = 24;
+    input.placeholder = 'Dr. ...';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label', 'Your name');
+    const go = el('button', 'go', 'Continue');
+    go.type = 'submit';
+    form.append(input, go);
+    form.addEventListener('submit', (e) => { e.preventDefault(); classScreen(input.value.trim() || 'Dr. Anon'); });
+    show({
+      art: 'helix',
+      title: 'Who are you?',
+      paras: ['Every career starts with a name badge that misspells it. What should it say?'],
+      extra: form,
+      choices: [],
+    });
+  }
+
+  function classScreen(name) {
+    const opts = Object.entries(C.backgrounds).map(([key, bg]) => ({
+      label: bg.name,
+      tag: `Perk: ${bg.perk.name}`,
+      sub: `${bg.blurb} ` + E.SKILLS.map((k) => `${E.LABEL[k]} ${bg.stats[k]}`).join(', ') + '.',
+      pick: () => confirmClass(name, key),
+    }));
+    opts.push({ label: 'Back', pick: nameScreen });
+    show({
+      art: 'tubes',
+      title: 'Choose your starting path',
+      paras: [`Welcome, ${name}. Where do you start?`],
+      choices: opts,
+    });
+  }
+
+  function confirmClass(name, key) {
+    const bg = C.backgrounds[key];
+    show({
+      art: bg.art,
+      title: bg.name,
+      paras: [
+        bg.blurb,
+        { text: `Perk: ${bg.perk.name}. ${bg.perk.desc}`, cls: 'lead' },
+        `You have just been hired as a ${C.ranks[0].title} at a small, hungry biotech called Helixir Therapeutics. The pipeline consists of one promising molecule and a lot of optimism.`,
+      ],
+      choices: [
+        { label: 'Start my career', pick: () => { state = E.newGame(name, key); save(); planQuarter(); } },
+        { label: 'Choose a different path', pick: () => classScreen(name) },
+      ],
+    });
+  }
+
+  // ---------------------------------------------------------------- quarter loop
+  function planQuarter() {
+    if (state.ended) return endingScreen();
+    save();
+    const rank = C.ranks[state.rank];
+    const stage = C.stages[E.stageOf(state.program)];
+    const paras = [
+      { text: `${E.timeLabel(state)}. ${rank.title} at Helixir Therapeutics. Drug program: ${stage.name} (${state.program}%).`, cls: 'lead' },
+      'What will you focus on this quarter?',
+    ];
+    if (state.energy < E.LOW_ENERGY) paras.push({ text: 'You are running on fumes. Skill checks suffer a -2 penalty until you recover.', cls: 'note' });
+    if (state.runway < 25) paras.push({ text: 'Finance keeps sending ominous calendar invites. Runway is dangerously low.', cls: 'note' });
+    const bg = C.backgrounds[state.cls];
+    const perkFocus = { bench: 'science', data: 'data', biz: 'business' };
+    const opts = Object.entries(E.FOCUS).map(([key, f]) => ({
+      label: f.label,
+      tag: f.cost ? `-${f.cost} energy` : '+35 energy',
+      sub: f.desc + (perkFocus[key] === bg.signature ? ` (${bg.perk.name})` : ''),
+      pick: () => takeFocus(key),
+    }));
+    show({ art: rank.art, title: 'Plan your quarter', paras, choices: opts });
+  }
+
+  function takeFocus(key) {
+    const res = E.applyFocus(state, key);
+    const ev = E.drawEvent(state);
+    const note = { text: `${E.FOCUS[key].label}: ${res.text}` + (res.effects.length ? `\n> ${res.effects.join(' | ')}` : ''), cls: 'note' };
+    runEvent(ev, note, afterEvent);
+  }
+
+  function runEvent(ev, note, done) {
+    const paras = [];
+    if (note) paras.push(note);
+    paras.push(ev.text);
+    const opts = ev.choices.map((c, i) => ({
+      label: c.label,
+      tag: c.check ? `${E.LABEL[c.check.stat]} DC ${c.check.dc}` : '',
+      pick: () => showResult(ev, i, done),
+    }));
+    show({ art: ev.art, title: ev.title, paras, choices: opts });
+  }
+
+  function showResult(ev, idx, done) {
+    const r = E.resolveChoice(state, ev, idx);
+    show({ art: ev.art, title: ev.title, roll: r.roll, paras: [r.text], effects: r.effects, choices: cont(done) });
+  }
+
+  function afterEvent() {
+    drainPending(closeQuarter);
+  }
+
+  function closeQuarter() {
+    const res = E.endQuarter(state);
+    const finish = () => drainPending(() => (state.ended ? endingScreen() : planQuarter()));
+    if (res.forced && res.forced.type === 'burnout') return burnoutScreen(finish);
+    if (res.forced && res.forced.type === 'layoff') return runEvent(res.forced.event, null, finish);
+    finish();
+  }
+
+  function drainPending(next) {
+    const p = state.pending.shift();
+    if (!p) return next();
+    if (p.type === 'milestone') return milestoneScreen(p, () => drainPending(next));
+    return promotionScreen(p, () => drainPending(next));
+  }
+
+  // ---------------------------------------------------------------- special screens
+  const MILESTONE_TEXT = [
+    '',
+    `The biology finally makes sense. A validated target and a handful of real hits: the program has a pulse.`,
+    `After a hundred failed compounds, one series stands out. It's potent, selective, and doesn't kill the mice. Lead optimization is done.`,
+    `Toxicology is clean enough. You file the IND and the FDA lets you dose a human for the first time. Someone brings champagne to the freezer room.`,
+    `Phase 1 is a success: safe, tolerable, and, hint of a signal. The board goes quiet in the good way.`,
+    `Phase 2 shows real efficacy. Analysts start using words like "best in class." Your competitors start using words like "well".`,
+    `The pivotal trial reads out positive. The world starts paying attention, and the NDA is on its way to the FDA.`,
+  ];
+
+  function milestoneScreen(p, next) {
+    const isApproval = p.stage === C.stages.length - 1;
+    const st = C.stages[p.stage];
+    show({
+      art: isApproval ? 'approved' : p.stage >= 4 ? 'document' : 'pill',
+      title: isApproval ? 'FDA APPROVAL!' : `Milestone: ${st.name}`,
+      paras: [
+        isApproval
+          ? `The letter arrives. Approved. A drug you helped invent will now help real patients. Nothing in your career will ever top this moment (though a CEO title might come close).`
+          : MILESTONE_TEXT[p.stage],
+      ],
+      effects: [`Reputation +${p.rep}`],
+      choices: cont(next),
+    });
+  }
+
+  function promotionScreen(p, next) {
+    const r = C.ranks[p.rank];
+    show({
+      art: r.art,
+      title: `PROMOTION: ${r.title}`,
+      paras: [
+        `Your name is on the announcement email. Congratulations, you are now ${/^[AEIOU]/i.test(r.title) ? 'an' : 'a'} ${r.title}.`,
+        r.blurb,
+      ],
+      effects: ['Energy +15'],
+      choices: cont(next),
+    });
+  }
+
+  function burnoutScreen(next) {
+    show({
+      art: 'coffee',
+      title: 'Burnout',
+      paras: [
+        `You stop mid-sentence in a meeting. You cannot remember what you were saying, and you cannot remember why it mattered.`,
+        `Your manager gives you a sabbatical. Two quarters later you come back rested, a little humbled, and a little behind. If it happens again, it might be for good.`,
+      ],
+      effects: ['Reputation -8', 'Two quarters pass', 'Energy restored'],
+      choices: cont(next),
+    });
+  }
+
+  function endingScreen() {
+    const end = state.ended;
+    clearSave();
+    const stats = [
+      `Final rank: ${end.rank}`,
+      `Career length: ${end.years} years`,
+      `Drug approved: ${state.flags.approved ? 'yes' : 'not yet'}`,
+      `Score: ${end.score}`,
+    ];
+    show({
+      art: end.art,
+      title: end.title,
+      paras: [...end.paras, { text: stats.join('\n'), cls: 'lead' }],
+      choices: [
+        { label: 'Start a new career', pick: () => { state = null; titleScreen(); } },
+      ],
+    });
+  }
+
+  // ---------------------------------------------------------------- go
+  titleScreen();
+})();

@@ -1,0 +1,35 @@
+# Biotech RPG: From Bench to Boardroom
+
+A text and ASCII-art role-playing game about climbing the biotech career ladder, from Research Associate to CEO.
+
+## Run it
+
+```bash
+python -m venv venv
+venv\Scripts\activate        # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+flask --app app run --debug
+```
+
+Then open http://127.0.0.1:5000. For production: `gunicorn app:app`.
+
+## How it works
+
+Flask serves one page; the whole game runs in the browser and autosaves to `localStorage`.
+
+| File | Role |
+| --- | --- |
+| `static/js/content.js` | Classes, career ladder, program stages, and all events (add new events here) |
+| `static/js/engine.js` | Rules: skill checks, effects, promotion, endings. No DOM code |
+| `static/js/ui.js` | Screens, input, and the quarter loop |
+| `static/js/art.js` | ASCII art library |
+| `tools/simulate.js` | Balance check: plays many careers headlessly (`node tools/simulate.js`) |
+
+## Game design
+
+- **Classes:** Bench Scientist, Data Scientist, Business & Strategy. Each has a signature skill (+1 on its checks) and a perk.
+- **Turn = one quarter:** pick a focus, face a random event, review, maybe get promoted. A career lasts 30 years (120 quarters).
+- **Promotion** needs Reputation, skills, and a drug program that has reached a given stage. CEO requires an FDA-approved drug.
+- **Ways it can end:** CEO win, retirement, burnout (twice), or three integrity scandals.
+
+Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are provisional; use the simulator when changing them.
