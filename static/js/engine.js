@@ -8,7 +8,7 @@
   const ri = (a, b) => a + Math.floor(rand() * (b - a + 1));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-  const SKILLS = ['science', 'data', 'network', 'leadership', 'business'];
+  const SKILLS = ['science', 'data', 'clinical', 'network', 'leadership', 'business'];
   const SKILL_CAP = 20;
   const MAX_QUARTERS = 120; // thirty-year career
   const START_AGE = 27;
@@ -17,19 +17,20 @@
   const EVENT_SKILL_CHANCE = 0.5; // chance an event's skill point actually sticks
 
   const LABEL = {
-    science: 'Science', data: 'Data', network: 'Network', leadership: 'Leadership',
-    business: 'Business', technical: 'Science/Data', energy: 'Energy', rep: 'Reputation',
+    science: 'Science', data: 'Data', clinical: 'Clinical', network: 'Network', leadership: 'Leadership',
+    business: 'Business', technical: 'Technical', energy: 'Energy', rep: 'Reputation',
     runway: 'Runway', program: 'Program',
   };
 
   const FOCUS = {
-    bench: { label: 'Bench Work', cost: 12, desc: 'Run experiments. Builds Science and nudges the program forward.' },
-    data: { label: 'Crunch Data', cost: 12, desc: 'Analyze, model, visualize. Builds Data and nudges the program forward.' },
-    network: { label: 'Network', cost: 8, desc: 'Coffees, conferences and LinkedIn. Builds Network and reputation.' },
-    lead: { label: 'Lead & Mentor', cost: 10, desc: 'Grow your team. Builds Leadership and reputation.' },
-    biz: { label: 'Business Development', cost: 10, desc: 'Deals, budgets, pitches. Builds Business and company runway.' },
-    program: { label: 'Push the Program', cost: 15, desc: 'Drive the drug program toward the clinic. Big program progress.' },
-    rest: { label: 'Take a Breather', cost: 0, desc: 'Sleep, sunlight, and a vacation day. Restores a lot of Energy.' },
+    bench: { label: 'Bench Work', desc: 'Run experiments. Builds Science and nudges the program forward.' },
+    data: { label: 'Crunch Data', desc: 'Analyze, model, visualize. Builds Data and nudges the program forward.' },
+    clinical: { label: 'Clinical Work', desc: 'Run trials, visit sites, talk to patients. Builds Clinical and nudges the program forward.' },
+    network: { label: 'Network', desc: 'Coffees, conferences and LinkedIn. Builds Network and reputation.' },
+    lead: { label: 'Lead & Mentor', desc: 'Grow your team. Builds Leadership and reputation.' },
+    biz: { label: 'Business Development', desc: 'Deals, budgets, pitches. Builds Business and company runway.' },
+    program: { label: 'Push the Program', desc: 'Drive the drug program toward the clinic. Big program progress.' },
+    rest: { label: 'Take a Breather', desc: 'Sleep, sunlight, and a vacation day. Restores a lot of Energy.' },
   };
 
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
@@ -44,11 +45,17 @@
   // The career ladder for a class (all ladders have the same number of rungs).
   const ladder = (cls) => C().ladders[cls];
 
-  // Value for checks and requirements: a skill, 'technical' (better of Science and Data), or 'runway'.
+  // Value for checks and requirements: a skill, 'technical' (best of Science, Data, Clinical), or 'runway'.
   function skill(s, key) {
-    if (key === 'technical') return Math.max(s.stats.science, s.stats.data);
+    if (key === 'technical') return Math.max(s.stats.science, s.stats.data, s.stats.clinical || 0);
     if (key === 'runway') return s.runway;
-    return s.stats[key];
+    return s.stats[key] || 0;
+  }
+
+  // Fills in anything an older save is missing (e.g. the Clinical skill).
+  function migrate(s) {
+    for (const k of SKILLS) if (s.stats[k] == null) s.stats[k] = 0;
+    return s;
   }
 
   function newGame(name, classKey) {
@@ -86,7 +93,7 @@
     for (const k of SKILLS) {
       if (!fx[k]) continue;
       if (opts.fromEvent && fx[k] > 0 && rand() >= EVENT_SKILL_CHANCE) continue;
-      const before = s.stats[k];
+      const before = s.stats[k] || 0;
       s.stats[k] = clamp(before + fx[k], 0, SKILL_CAP);
       bump(LABEL[k], before, s.stats[k]);
     }
@@ -119,7 +126,7 @@
   function roll(s, stat, dc) {
     const die = ri(1, 20);
     const sig = C().backgrounds[s.cls].signature;
-    const sigBonus = stat === sig || (stat === 'technical' && (sig === 'science' || sig === 'data')) ? 1 : 0;
+    const sigBonus = stat === sig || (stat === 'technical' && (sig === 'science' || sig === 'data' || sig === 'clinical')) ? 1 : 0;
     const tired = s.energy < LOW_ENERGY ? -2 : 0;
     const mentor = s.flags.mentor ? 1 : 0;
     const mod = skill(s, stat) + sigBonus + tired + mentor;
@@ -128,15 +135,63 @@
     return { stat, die, mod, total, dc, ok, crit: die === 20, fumble: die === 1, tired: tired < 0 };
   }
 
+  // ---------------------------------------------------------------- what you can do this quarter
+  const FOCUS_SKILL = { bench: 'science', data: 'data', clinical: 'clinical', network: 'network', lead: 'leadership', biz: 'business' };
+  const FOCUS_ORDER = ['bench', 'data', 'clinical', 'network', 'lead', 'biz', 'program', 'rest'];
+  const OPEN_AT = 3; // a non-core action opens up once you have at least this much of its skill
+  const LOOKAHEAD = 2; // ...or when one of the next promotions needs it
+
+  // Energy cost of a quarterly action for this class: core work is cheap, work outside your field is not.
+  function focusCost(s, key) {
+    if (key === 'rest') return 0;
+    return C().backgrounds[s.cls].costs[key];
+  }
+
+  // Skills the next few promotions still need, as focus keys.
+  function neededFocuses(s) {
+    const need = new Set();
+    const lad = ladder(s.cls);
+    for (let i = 1; i <= LOOKAHEAD; i++) {
+      const r = lad[s.rank + i];
+      if (!r) break;
+      for (const [k, n] of Object.entries(r.req)) {
+        if (skill(s, k) >= n) continue;
+        if (k === 'runway') need.add('biz');
+        else if (k === 'technical') { need.add('bench'); need.add('data'); need.add('clinical'); }
+        else for (const [fk, sk] of Object.entries(FOCUS_SKILL)) if (sk === k) need.add(fk);
+      }
+    }
+    return need;
+  }
+
+  // The quarterly menu: your class's core actions, Push the Program and Rest are always there; other
+  // actions appear once you have some skill in them, or when an upcoming promotion needs them.
+  function availableFocus(s) {
+    const bg = C().backgrounds[s.cls];
+    const need = neededFocuses(s);
+    const out = [];
+    for (const key of FOCUS_ORDER) {
+      const core = bg.core.includes(key);
+      let reason = '';
+      if (key === 'rest' || key === 'program' || core) reason = core ? 'core' : '';
+      else if (need.has(key)) reason = 'needed';
+      else if ((s.stats[FOCUS_SKILL[key]] || 0) >= OPEN_AT) reason = 'open';
+      else continue;
+      out.push({ key, ...FOCUS[key], cost: focusCost(s, key), core, needed: reason === 'needed', outside: !core && key !== 'rest' && key !== 'program' && focusCost(s, key) >= 16 });
+    }
+    // core actions first, then the rest in a stable order
+    return out.sort((a, b) => (b.core - a.core) || (FOCUS_ORDER.indexOf(a.key) - FOCUS_ORDER.indexOf(b.key)));
+  }
+
   // ---------------------------------------------------------------- focus actions
   function applyFocus(s, key) {
-    const f = FOCUS[key];
+    const cost = focusCost(s, key);
     let text, fx;
 
     if (key === 'bench') {
       const r = roll(s, 'science', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { science: 1 + extra, rep: 2, program: s.cls === 'bench' ? 3 : 1, energy: -f.cost };
+      fx = { science: 1 + extra, rep: 2, program: s.cls === 'bench' ? 3 : 1, energy: -cost };
       text = pick([
         `You spend the quarter at the bench. ${extra ? 'A clean, beautiful gel. Even the PI stops to look.' : 'Long days, small wins.'}`,
         `You run the assay six times. ${extra ? 'The sixth run is the good one.' : 'The results are consistent, if unspectacular.'}`,
@@ -144,15 +199,23 @@
     } else if (key === 'data') {
       const r = roll(s, 'data', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { data: 1 + extra, rep: 2, program: s.cls === 'data' ? 3 : 1, energy: -f.cost };
+      fx = { data: 1 + extra, rep: 2, program: s.cls === 'data' ? 3 : 1, energy: -cost };
       text = pick([
         `You spend the quarter in notebooks and pipelines. ${extra ? 'A surprising pattern emerges in the heatmap.' : 'Cleaning data is 80% of the job.'}`,
         `You refactor the analysis code. ${extra ? 'Runtime drops from eight hours to eight minutes.' : 'It runs. Mostly.'}`,
       ]);
+    } else if (key === 'clinical') {
+      const r = roll(s, 'clinical', 10);
+      const extra = r.ok && r.die >= 15 ? 1 : 0;
+      fx = { clinical: 1 + extra, rep: 2, program: s.cls === 'clinical' ? 3 : 1, energy: -cost };
+      text = pick([
+        `You spend the quarter on site visits and protocol calls. ${extra ? 'A coordinator tells you yours is the only monitoring report she actually reads.' : 'Forty-one signatures chased, thirty-nine caught.'}`,
+        `You sit in on patient visits and enrollment reviews. ${extra ? 'A patient thanks you by name. You keep the note.' : 'The clinic runs on coffee and stubbornness.'}`,
+      ]);
     } else if (key === 'network') {
       const r = roll(s, 'network', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { network: 1 + extra, rep: 1, energy: -f.cost, contacts: r.ok ? 1 : 0 };
+      fx = { network: 1 + extra, rep: 1, energy: -cost, contacts: r.ok ? 1 : 0 };
       text = pick([
         `You spend the quarter on coffees and conference hallways. ${extra ? 'Someone remembers your name from three years ago.' : 'A few nice conversations, a lot of small talk.'}`,
         `You attend an industry dinner. ${extra ? 'You end up seated next to a partner at a top fund.' : 'The chicken was dry, but the people were interesting.'}`,
@@ -160,7 +223,7 @@
     } else if (key === 'lead') {
       const r = roll(s, 'leadership', 10);
       const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { leadership: 1 + extra, rep: 2, energy: -f.cost };
+      fx = { leadership: 1 + extra, rep: 2, energy: -cost };
       text = pick([
         `You spend the quarter on one-on-ones and career conversations. ${extra ? 'Someone tells you it was the best manager feedback they have ever gotten.' : 'Progress, one difficult conversation at a time.'}`,
         `You coach a junior colleague through a rough patch. ${extra ? 'They get promoted. They credit you.' : 'They feel supported, and you feel drained.'}`,
@@ -168,7 +231,7 @@
     } else if (key === 'biz') {
       const r = roll(s, 'business', 12);
       const bonus = s.cls === 'business' ? 4 : 0;
-      fx = { business: 1, rep: 1, runway: (r.ok ? 10 : 4) + bonus, energy: -f.cost };
+      fx = { business: 1, rep: 1, runway: (r.ok ? 10 : 4) + bonus, energy: -cost };
       text = pick([
         `You spend the quarter on financial models and partner calls. ${r.ok ? 'A small licensing deal lands.' : 'A promising lead cools off.'}`,
         `You build the budget deck. ${r.ok ? 'Finance is impressed by your discipline.' : 'Finance sends it back with 43 comments.'}`,
@@ -179,7 +242,7 @@
       let gain = ri(2, 4) + Math.floor(drive / 4) + Math.floor(s.rank / 2);
       const strapped = s.runway < 20;
       if (strapped) gain = Math.ceil(gain / 2);
-      fx = { program: gain, rep: 2, energy: -f.cost };
+      fx = { program: gain, rep: 2, energy: -cost };
       text = `You drive the drug program hard this quarter. ${strapped ? 'Low cash slows everything down.' : 'Timelines shorten, and the team believes.'}`;
     } else {
       fx = { energy: 35 };
@@ -195,10 +258,10 @@
   // ---------------------------------------------------------------- events
   // A class "track" event is open to that class from the start, and to everyone else
   // once they have built the matching skill (e.unlock, default 6).
-  const TRACK_SKILL = { bench: 'science', data: 'data', business: 'business' };
+  const TRACK_SKILL = { bench: 'science', data: 'data', clinical: 'clinical', business: 'business' };
   function trackOpen(s, e) {
     if (!e.track || e.track === s.cls) return true;
-    return s.stats[TRACK_SKILL[e.track]] >= (e.unlock || 6);
+    return (s.stats[TRACK_SKILL[e.track]] || 0) >= (e.unlock || 6);
   }
   function eventWeight(s, e) {
     let w = e.weight || 1;
@@ -248,7 +311,7 @@
     const list = [{ label: 'Reputation', need: next.rep, have: s.rep, ok: s.rep >= next.rep }];
     for (const [k, n] of Object.entries(next.req)) {
       const have = skill(s, k);
-      list.push({ label: LABEL[k], need: n, have, ok: have >= n });
+      list.push({ label: k === 'technical' ? 'Top technical skill' : LABEL[k], need: n, have, ok: have >= n });
     }
     const stage = stageOf(s.program);
     if (next.stage > 0) {
@@ -346,7 +409,7 @@
   BR.engine = {
     FOCUS, SKILLS, LABEL, MAX_QUARTERS, LOW_ENERGY, ladder,
     setRng(fn) { rand = fn || Math.random; },
-    newGame, applyFx, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
+    newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

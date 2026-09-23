@@ -17,15 +17,18 @@ function seeded(seed) {
 
 function smartFocus(s) {
   const E = globalThis.BR.engine;
+  const menu = E.availableFocus(s).map((f) => f.key);
+  const pickIfOpen = (key) => (menu.includes(key) ? key : null);
   if (s.energy < 30) return 'rest';
   const reqs = E.requirements(s).filter((r) => !r.ok);
   const needSkill = reqs.find((r) => !r.stage && r.label !== 'Reputation');
   if (needSkill) {
-    const map = { Science: 'bench', Data: 'data', 'Science/Data': s.cls === 'data' ? 'data' : 'bench', Network: 'network', Leadership: 'lead', Business: 'biz', Runway: 'biz' };
-    return map[needSkill.label];
+    const map = { Science: 'bench', Data: 'data', 'Top technical skill': s.cls === 'data' ? 'data' : s.cls === 'clinical' ? 'clinical' : 'bench', Clinical: 'clinical', Network: 'network', Leadership: 'lead', Business: 'biz', Runway: 'biz' };
+    const want = pickIfOpen(map[needSkill.label]);
+    if (want) return want;
   }
   if (reqs.find((r) => r.stage) || s.runway > 25) return 'program';
-  return s.runway < 25 ? 'biz' : 'program';
+  return s.runway < 25 ? (pickIfOpen('biz') || 'program') : 'program';
 }
 
 function play(cls, bot, seed) {
@@ -35,7 +38,7 @@ function play(cls, bot, seed) {
   const s = E.newGame('Bot', cls);
   let guard = 0;
   while (!s.ended && guard++ < 1000) {
-    const keys = Object.keys(E.FOCUS);
+    const keys = E.availableFocus(s).map((f) => f.key);
     const focus = bot === 'smart' ? smartFocus(s) : keys[Math.floor(pr() * keys.length)];
     E.applyFocus(s, focus);
     const ev = E.drawEvent(s);
@@ -72,7 +75,7 @@ function validateContent() {
     if (!e.title || !e.text) errs.push(`${w}: missing title/text`);
     if (!art[e.art]) errs.push(`${w}: unknown art "${e.art}"`);
     if (!(e.min <= e.max)) errs.push(`${w}: bad rank range`);
-    if (e.track && !['bench', 'data', 'business'].includes(e.track)) errs.push(`${w}: bad track`);
+    if (e.track && !['bench', 'data', 'clinical', 'business'].includes(e.track)) errs.push(`${w}: bad track`);
     if (!e.choices || e.choices.length < 2) errs.push(`${w}: needs 2+ choices`);
     if (e.cond) for (const m of String(e.cond).matchAll(/after\(s, '(\w+)'/g)) readFlags.add(m[1]);
     (e.choices || []).forEach((c, i) => {
@@ -140,7 +143,7 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'engine']) {
+  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'engine']) {
     vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);

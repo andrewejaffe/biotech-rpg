@@ -5,39 +5,57 @@
  * Choice shape (either a fixed result or a d20 check):
  *   { label, res: {text, fx} }
  *   { label, check: {stat, dc}, ok: {text, fx}, bad: {text, fx} }
- * fx keys: science, data, network, leadership, business, energy, rep, runway, program,
+ * fx keys: science, data, clinical, network, leadership, business, energy, rep, runway, program,
  *          flag, unflag, integrity, contacts, hop (fraction of program lost changing jobs)
- * check stats: any skill, or 'technical' (the better of Science and Data).
+ * check stats: any skill, or 'technical' (the best of Science, Data and Clinical).
  */
 (function (root) {
   'use strict';
   const BR = (root.BR = root.BR || {});
 
   // Each class has a signature stat: +1 on every check made with it, plus a perk the engine applies.
+  // core = quarterly actions that are always on offer for the class; costs = energy per action for that class
+  // (core actions are cheap, adjacent ones cost more, outside-your-field ones cost the most).
   const backgrounds = {
     bench: {
       name: 'Bench Scientist',
       art: 'bench',
       blurb: 'Pipettes, gels, cell culture. You have golden hands and a lab notebook that other people actually understand.',
-      stats: { science: 5, data: 1, network: 1, leadership: 2, business: 1 },
+      stats: { science: 5, data: 1, clinical: 0, network: 1, leadership: 2, business: 1 },
       signature: 'science',
+      core: ['bench'],
+      costs: { bench: 8, data: 12, clinical: 12, network: 14, lead: 12, biz: 16, program: 14 },
       perk: { name: 'Golden Hands', desc: '+1 to Science checks. Bench Work moves the program forward twice as much.' },
     },
     data: {
       name: 'Data Scientist',
       art: 'chart',
       blurb: 'Python, statistics and machine learning applied to biology. You find the signal everyone else missed in the noise.',
-      stats: { science: 2, data: 5, network: 1, leadership: 1, business: 1 },
+      stats: { science: 2, data: 5, clinical: 0, network: 1, leadership: 1, business: 1 },
       signature: 'data',
+      core: ['data'],
+      costs: { bench: 12, data: 8, clinical: 14, network: 14, lead: 12, biz: 16, program: 14 },
       perk: { name: 'Signal in the Noise', desc: '+1 to Data checks. Crunching Data moves the program forward twice as much.' },
     },
     business: {
       name: 'Business & Strategy',
       art: 'boardroom',
       blurb: 'Business development, finance or strategy. You speak fluent "term sheet" and can find funding in a desert.',
-      stats: { science: 1, data: 1, network: 3, leadership: 2, business: 3 },
+      stats: { science: 1, data: 1, clinical: 0, network: 3, leadership: 2, business: 3 },
       signature: 'business',
+      core: ['biz', 'network'],
+      costs: { bench: 18, data: 18, clinical: 18, network: 8, lead: 12, biz: 8, program: 14 },
       perk: { name: 'Deal Maker', desc: '+1 to Business checks. Business Development brings in extra runway.' },
+    },
+    clinical: {
+      name: 'Clinical & Medical',
+      art: 'document',
+      blurb: 'Trial protocols, site visits, patient stories. You are where a drug actually meets a human being, and you know how many forms that takes.',
+      stats: { science: 2, data: 1, clinical: 4, network: 1, leadership: 1, business: 1 },
+      signature: 'clinical',
+      core: ['clinical'],
+      costs: { bench: 12, data: 14, clinical: 8, network: 12, lead: 12, biz: 16, program: 14 },
+      perk: { name: 'Bedside Manner', desc: '+1 to Clinical checks. Clinical Work moves the program forward twice as much.' },
     },
   };
 
@@ -53,7 +71,7 @@
 
   // Each class climbs its own ladder: different titles and different promotion requirements
   // (rep = reputation needed, req = minimum skills, stage = drug-program stage index; the pseudo-skill
-  // 'technical' is the better of Science and Data, and 'runway' is the company's cash runway).
+  // 'technical' is the best of Science, Data and Clinical, and 'runway' is the company's cash runway).
   // Every ladder has the same length, so an event's min/max rank works for all classes, and every
   // ladder ends at the same CEO rung, so anyone can win.
   const CEO = {
@@ -113,6 +131,24 @@
         blurb: 'You bring in the money that keeps the science alive. The scientists are grateful, mostly.' },
       { title: 'Chief Business Officer', rep: 430, req: { business: 14, network: 10, leadership: 12, runway: 55 }, stage: 3, art: 'trophy',
         blurb: 'Every partnership, financing, and acquisition runs through your office and your calendar.' },
+      CEO,
+    ],
+    // Clinical path: trial operations first; your career rides on how far the drug gets in the clinic.
+    clinical: [
+      { title: 'Clinical Research Associate', rep: 0, req: {}, stage: 0, art: 'document',
+        blurb: 'You monitor sites, chase signatures, and know every coordinator by their coffee order.' },
+      { title: 'Senior Clinical Research Associate', rep: 40, req: { clinical: 5 }, stage: 0, art: 'phone',
+        blurb: 'You train the new CRAs. You have opinions about source-document verification.' },
+      { title: 'Clinical Trial Manager', rep: 90, req: { clinical: 7 }, stage: 0, art: 'tubes',
+        blurb: 'A whole trial is yours: sites, vendors, budgets, and a spreadsheet with 40 tabs.' },
+      { title: 'Associate Director, Clinical Operations', rep: 155, req: { clinical: 8, leadership: 4 }, stage: 1, art: 'boardroom',
+        blurb: 'You run several trials and several people. Meetings are your unit of measurement.' },
+      { title: 'Director of Clinical Development', rep: 235, req: { clinical: 9, leadership: 6, science: 4 }, stage: 3, art: 'boardroom',
+        blurb: 'You design the trials now, not just run them. Endpoints keep you up at night.' },
+      { title: 'VP, Clinical Development', rep: 325, req: { clinical: 11, leadership: 9, network: 6 }, stage: 4, art: 'building',
+        blurb: 'You speak to regulators as often as you speak to your family. Both conversations involve paperwork.' },
+      { title: 'Chief Medical Officer', rep: 430, req: { clinical: 13, leadership: 12, business: 9, network: 9 }, stage: 5, art: 'trophy',
+        blurb: 'The patients, the doctors, and the FDA all have your phone number. Only one of them calls at 2 AM.' },
       CEO,
     ],
   };

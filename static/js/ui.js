@@ -24,7 +24,7 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       const s = JSON.parse(raw);
-      return s && s.v === 2 && !s.ended && C.backgrounds[s.cls] ? s : null;
+      return s && s.v === 2 && !s.ended && C.backgrounds[s.cls] ? E.migrate(s) : null;
     } catch (e) { return null; }
   }
   function clearSave() {
@@ -110,7 +110,7 @@
   }
 
   // ---------------------------------------------------------------- generic screen
-  /* screen: { art, title, paras: [{text, cls}|string], roll, effects: [string], extra: Node, choices: [...] }
+  /* screen: { art, title, paras: [{text, cls}|string], roll, effects: [string], extra: Node, compact, choices: [...] }
    * choice: { label, sub, tag, disabled, pick } */
   function show(screen) {
     if (finishTyping) finishTyping();
@@ -178,6 +178,7 @@
   function renderChoices(screen) {
     const list = $('choices');
     list.replaceChildren();
+    list.classList.toggle('compact', !!screen.compact);
     if (screen.extra) {
       const li = el('li');
       li.append(screen.extra);
@@ -326,14 +327,22 @@
     if (state.energy < E.LOW_ENERGY) paras.push({ text: 'You are running on fumes. Skill checks suffer a -2 penalty until you recover.', cls: 'note' });
     if (state.runway < 25) paras.push({ text: 'Finance keeps sending ominous calendar invites. Runway is dangerously low.', cls: 'note' });
     const bg = C.backgrounds[state.cls];
-    const perkFocus = { bench: 'science', data: 'data', biz: 'business' };
-    const opts = Object.entries(E.FOCUS).map(([key, f]) => ({
-      label: f.label,
-      tag: f.cost ? `-${f.cost} energy` : '+35 energy',
-      sub: f.desc + (perkFocus[key] === bg.signature ? ` (${bg.perk.name})` : ''),
-      pick: () => takeFocus(key),
-    }));
-    show({ art: rank.art, title: 'Plan your quarter', paras, choices: opts });
+    const perkFocus = { bench: 'science', data: 'data', clinical: 'clinical', biz: 'business' };
+    const opts = E.availableFocus(state).map((f) => {
+      const cost = f.cost ? `-${f.cost} energy` : '+35 energy';
+      const notes = [];
+      if (f.core) notes.push('your specialty: cheap');
+      if (f.needed) notes.push('needed for an upcoming promotion');
+      if (f.outside) notes.push('outside your field: costly');
+      if (perkFocus[f.key] === bg.signature) notes.push(bg.perk.name);
+      return {
+        label: f.label,
+        tag: cost,
+        sub: f.desc + (notes.length ? ` (${notes.join('; ')})` : ''),
+        pick: () => takeFocus(f.key),
+      };
+    });
+    show({ art: rank.art, title: 'Plan your quarter', paras, choices: opts, compact: true });
   }
 
   function takeFocus(key) {
