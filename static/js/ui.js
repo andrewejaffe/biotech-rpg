@@ -597,8 +597,8 @@
 
   function puzzleList() {
     const solved = solvedSet();
-    const opts = BR.puzzles.map((p, i) => ({
-      label: `${i + 1}. ${p.title}`,
+    const opts = BR.puzzles.map((p) => ({
+      label: p.title,
       tag: `${C.backgrounds[p.cls].name} - win in ${p.turns}${solved.has(p.id) ? ' - solved' : ''}`,
       sub: goalText(p) + '.',
       pick: () => puzzleBrief(p),
