@@ -9,6 +9,10 @@ create a "script" app at https://www.reddit.com/prefs/apps, then set its credent
 Usage:
 
     python tools/reddit_fetch.py URL [URL ...]
+    python tools/reddit_fetch.py saved.json [saved.json ...]
+
+No API access yet? Open a thread in your browser with ".json" added to the end of its URL (for example
+https://www.reddit.com/r/biotech/comments/qu5va6/.json), save the page, and pass the saved file instead.
 
 Each thread is saved as notes/reddit/<id>.txt (git-ignored): the post, then every comment with its score,
 indented by depth. The stories are other people's writing: use them as inspiration for original scenarios, and
@@ -77,11 +81,16 @@ def walk(children, lines, depth=0):
 def main(urls):
     if not urls:
         sys.exit(__doc__)
-    tok = token()
     OUT.mkdir(parents=True, exist_ok=True)
+    tok = None
     for url in urls:
-        tid = thread_id(url)
-        post, comments = get(f"/comments/{tid}", tok, limit=500, depth=10, sort="top")
+        if Path(url).is_file():  # a thread saved from the browser as .json
+            post, comments = json.loads(Path(url).read_text(encoding="utf-8"))
+            tid = post["data"]["children"][0]["data"]["id"]
+        else:
+            tok = tok or token()
+            tid = thread_id(url)
+            post, comments = get(f"/comments/{tid}", tok, limit=500, depth=10, sort="top")
         p = post["data"]["children"][0]["data"]
         lines = [p["title"], f"r/{p['subreddit']}  score {p['score']}  {p['num_comments']} comments", ""]
         if p.get("selftext"):
