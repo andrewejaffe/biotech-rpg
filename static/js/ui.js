@@ -599,8 +599,8 @@
     const solved = solvedSet();
     const opts = BR.puzzles.map((p) => ({
       label: p.title,
-      tag: `${C.backgrounds[p.cls].name} - win in ${p.turns}${solved.has(p.id) ? ' - solved' : ''}`,
-      sub: goalText(p) + '.',
+      tag: solved.has(p.id) ? 'solved' : '',
+      sub: `${C.backgrounds[p.cls].name} - ${goalText(p)}.`,
       pick: () => puzzleBrief(p),
     }));
     opts.push({ label: 'Back', pick: titleScreen });
