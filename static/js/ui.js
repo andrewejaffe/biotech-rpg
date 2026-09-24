@@ -86,6 +86,7 @@
       box.append(row);
     }
     box.append(el('div', 'perk', `* ${bg.perk.name}`));
+    box.append(el('div', 'sub', `Technical = your best of Science, Data, Clinical`));
 
     if (puzzle) {
       box.append(el('h3', '', 'Situational Awareness'));
@@ -101,6 +102,8 @@
           : `${r.ok ? '[x]' : '[ ]'} ${r.label} ${r.have}/${r.need}`;
         box.append(el('div', 'req ' + (r.ok ? 'ok' : 'no'), line));
       }
+      const backing = E.sponsorBonus(state);
+      if (backing) box.append(el('div', 'perk', `Sponsor backing you: Reputation +${backing}/quarter`));
     }
 
     if (state.log.length) {
@@ -173,16 +176,23 @@
     }, TYPE_STEP_MS);
   }
 
+  // 'Technical' checks use your best of Science, Data and Clinical; say which one.
+  function statName(stat) {
+    if (stat !== 'technical') return E.LABEL[stat];
+    const best = ['science', 'data', 'clinical'].reduce((a, k) => (state.stats[k] > state.stats[a] ? k : a), 'science');
+    return `Technical (your ${E.LABEL[best]})`;
+  }
+
   function renderRoll(r) {
     const box = $('rollbox');
     if (!r) { box.hidden = true; return; }
     box.hidden = false;
     box.className = r.ok ? 'win' : 'lose';
     box.replaceChildren();
-    const mods = [`${E.LABEL[r.stat]} ${r.mod >= 0 ? '+' : ''}${r.mod}`];
+    const mods = [`${statName(r.stat)} ${r.mod >= 0 ? '+' : ''}${r.mod}`];
     if (r.tired) mods.push('(exhausted: -2 included)');
     const dice = E.isDeterministic() ? 'take 10' : `d20 [${r.die}]`;
-    box.append(el('span', '', `${E.LABEL[r.stat]} check: ${dice} ${mods.join(' ')} = ${r.total} vs DC ${r.dc}  `));
+    box.append(el('span', '', `${statName(r.stat)} check: ${dice} ${mods.join(' ')} = ${r.total} vs DC ${r.dc}  `));
     const verdict = r.crit ? 'CRITICAL SUCCESS' : r.fumble ? 'CRITICAL FAIL' : r.ok ? 'SUCCESS' : 'FAILURE';
     box.append(el('span', 'verdict', verdict));
   }
@@ -328,7 +338,7 @@
   }
 
   function difficultyScreen(name, key) {
-    const opts = Object.entries(C.difficulties).map(([dkey, d]) => ({
+    const opts = Object.entries(C.difficulties).filter(([, d]) => !d.hidden).map(([dkey, d]) => ({
       label: d.label,
       tag: dkey === 'standard' ? 'recommended' : '',
       sub: d.blurb,
@@ -415,7 +425,7 @@
     paras.push(ev.text);
     const opts = ev.choices.map((c, i) => ({
       label: c.label,
-      tag: c.check ? `${E.LABEL[c.check.stat]} DC ${c.check.dc + E.TUNING.dcOffset}` : '',
+      tag: c.check ? `${statName(c.check.stat)} DC ${c.check.dc + E.TUNING.dcOffset}` : '',
       pick: () => {
         const result = E.resolveChoice(state, ev, i);
         setTurn({ step: 'result', eventId: ev.id, system, result });
@@ -465,6 +475,7 @@
     if (p.type === 'milestone') return milestoneScreen(p, () => drainPending(next));
     if (p.type === 'programFailed') return failedScreen(p, () => drainPending(next));
     if (p.type === 'newProgram') return newProgramScreen(p, () => drainPending(next));
+    if (p.type === 'sponsor') return sponsorScreen(p, () => drainPending(next));
     return promotionScreen(p, () => drainPending(next));
   }
 
@@ -536,6 +547,26 @@
         r.blurb,
       ],
       effects: ['Energy +15'],
+      choices: cont(next),
+    });
+  }
+
+  const SPONSOR_TEXT = [
+    `Your manager closes the door. "You're already doing the next job. I'm going to start saying that in rooms you're not in."`,
+    `A senior leader you barely know asks you to present at their staff meeting. Afterwards: "I didn't know we had someone like you. Let's fix that."`,
+    `Your skip-level puts your name on the talent review slide, in the box labeled "ready now".`,
+  ];
+
+  function sponsorScreen(p, next) {
+    const target = E.ladder(state.cls)[state.rank + 1];
+    show({
+      art: 'handshake',
+      title: 'Someone is in your corner',
+      paras: [
+        SPONSOR_TEXT[state.rank % SPONSOR_TEXT.length],
+        `You meet every requirement for ${target.title} except reputation. Until you get there, your sponsor adds reputation every quarter.`,
+      ],
+      effects: [`Reputation +${p.rep} per quarter until promoted`],
       choices: cont(next),
     });
   }
@@ -639,7 +670,7 @@
   }
 
   function startPuzzle(p) {
-    E.setDifficulty('standard');
+    E.setDifficulty('puzzle');
     E.setDeterministic(true);
     puzzle = p;
     state = E.puzzleStart(p);

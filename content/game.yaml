@@ -18,7 +18,7 @@ backgrounds:
       leadership: 2
       business: 1
     signature: science
-    repMult: 0.99
+    repMult: 1.02
     core:
     - bench
     costs:
@@ -46,7 +46,7 @@ backgrounds:
       leadership: 1
       business: 1
     signature: data
-    repMult: 0.972
+    repMult: 1
     core:
     - data
     costs:
@@ -73,7 +73,7 @@ backgrounds:
       leadership: 2
       business: 3
     signature: business
-    repMult: 1.078
+    repMult: 0.94
     core:
     - biz
     - network
@@ -103,7 +103,7 @@ backgrounds:
       leadership: 1
       business: 1
     signature: clinical
-    repMult: 1
+    repMult: 1.06
     core:
     - clinical
     costs:
@@ -421,23 +421,39 @@ ladders:
     stage: 6
     art: crown
     blurb: The buck stops here. So does the cash burn.
+# difficulties: tuning overrides TUNING in engine.js. repScale scales reputation gains, penaltyScale setbacks,
+#   dcOffset is added to every check, sponsor is the share of the next role's reputation gap a sponsor adds each
+#   quarter once everything else for that role is met. Calibrate with tools/simulate.js.
 difficulties:
   relaxed:
     label: Relaxed
     blurb: A forgiving climb. Careers usually reach the top in about twenty years. Good for exploring the scenarios.
     tuning:
-      repScale: 0.78
+      repScale: 0.6
       dcOffset: 0
+      sponsor: 0.07
   standard:
     label: Standard
-    blurb: The intended challenge. Most careers take nearly the full thirty years, and sloppy choices cost you the
-      corner office.
+    blurb: The intended challenge. A career to the top takes twenty-five years or more, and sloppy choices cost you
+      the corner office.
+    tuning:
+      repScale: 0.36
+      penaltyScale: 1.8
+      dcOffset: 1
+      sponsor: 0.04
+  hard:
+    label: Hard
+    blurb: For people who read every option. Checks are tougher, mistakes cost more, and the clock is unforgiving.
+    tuning:
+      repScale: 0.34
+      penaltyScale: 2.1
+      dcOffset: 2
+      sponsor: 0.04
+  # Situational Awareness puzzles were solved under these rules; keep them fixed so the puzzles stay correct.
+  puzzle:
+    label: Puzzle
+    hidden: true
     tuning:
       repScale: 0.525
       dcOffset: 1
-  hard:
-    label: Hard
-    blurb: For people who read every option. Reputation comes slowly, checks are tougher, and the clock is unforgiving.
-    tuning:
-      repScale: 0.49
-      dcOffset: 2
+      repMult: {bench: 0.99, data: 0.972, clinical: 1, business: 1.078}

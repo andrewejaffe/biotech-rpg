@@ -26,6 +26,10 @@
     penaltyScale: 1, // multiplies every reputation and program setback
     burn: 3,      // runway lost per quarter
     regen: 8,     // energy regained per quarter
+    skillEasy: 5,  // skill level from which new points stick less often (mastery is slow)...
+    skillSlope: 0.09, // ...each level above it lowers that chance by this much...
+    skillFloor: 0.25, // ...down to this floor
+    sponsor: 0,   // share of the next role's reputation gap a sponsor adds each quarter once you are otherwise ready
   };
   const TUNING_BASE = { ...TUNING };
   // Applies a difficulty preset (unknown or missing names fall back to Standard) and returns the name used.
@@ -76,6 +80,9 @@
 
   // The career ladder for a class (all ladders have the same number of rungs).
   const ladder = (cls) => C().ladders[cls];
+
+  // Per-class reputation multiplier (a preset can pin its own, as the puzzle rules do).
+  const repMult = (s) => (TUNING.repMult && TUNING.repMult[s.cls]) || C().backgrounds[s.cls].repMult || 1;
 
   // Value for checks and requirements: a skill, 'technical' (best of Science, Data, Clinical), or 'runway'.
   function skill(s, key) {
@@ -138,7 +145,7 @@
       }
       s.maxStage = next;
       s.bestStage = Math.max(s.bestStage || 0, next);
-      const bonus = Math.round(4 * next * TUNING.repScale * (C().backgrounds[s.cls].repMult || 1));
+      const bonus = Math.round(4 * next * TUNING.repScale * repMult(s));
       s.rep += bonus;
       const funding = MILESTONE_RUNWAY[next] || 0;
       s.runway = clamp(s.runway + funding, 0, 100);
@@ -171,7 +178,17 @@
       if (!fx[k]) continue;
       if (opts.fromEvent && fx[k] > 0 && !deterministic && rand() >= EVENT_SKILL_CHANCE) continue;
       const before = s.stats[k] || 0;
-      s.stats[k] = clamp(before + fx[k], 0, SKILL_CAP);
+      let gain = fx[k];
+      // Mastery comes slowly: above SKILL_EASY each point sticks less often (never in puzzles, which have no luck).
+      if (gain > 0 && !deterministic) {
+        let kept = 0;
+        for (let i = 0; i < gain; i++) {
+          const level = before + kept;
+          if (level < TUNING.skillEasy || rand() < Math.max(TUNING.skillFloor, 1 - (level - TUNING.skillEasy + 1) * TUNING.skillSlope)) kept++;
+        }
+        gain = kept;
+      }
+      s.stats[k] = clamp(before + gain, 0, SKILL_CAP);
       bump(LABEL[k], before, s.stats[k]);
     }
     if (fx.hop) {
@@ -188,7 +205,7 @@
       // Positive gains are scaled by difficulty and by class; fractions round up at random so the scale is smooth.
       let gain = fx.rep;
       if (gain > 0) {
-        const scaled = gain * TUNING.repScale * (C().backgrounds[s.cls].repMult || 1);
+        const scaled = gain * TUNING.repScale * repMult(s);
         gain = deterministic ? Math.round(scaled) : Math.floor(scaled) + (rand() < scaled - Math.floor(scaled) ? 1 : 0);
       } else {
         gain = Math.round(gain * TUNING.penaltyScale); // setbacks hurt more (or less) on harder settings
@@ -468,6 +485,17 @@
     return list;
   }
 
+  // Reputation a sponsor adds each quarter: a share of the gap between this role's and the next role's
+  // reputation bar, but only while every other requirement for the next role is met. Not in puzzles.
+  function sponsorBonus(s) {
+    const lad = ladder(s.cls);
+    const next = lad[s.rank + 1];
+    if (!next || s.puzzle || !TUNING.sponsor) return 0;
+    const reqs = requirements(s);
+    if (reqs[0].ok || !reqs.slice(1).every((r) => r.ok)) return 0;
+    return Math.max(1, Math.round((next.rep - lad[s.rank].rep) * TUNING.sponsor));
+  }
+
   // ---------------------------------------------------------------- end of quarter
   function score(s) {
     const skills = SKILLS.reduce((sum, k) => sum + s.stats[k], 0);
@@ -547,6 +575,14 @@
     if (s.failedAt || s.program >= 100) startNextProgram(s);
     if (!res.forced && s.runway <= 0) res.forced = { type: 'layoff', event: C().systemEvents.layoff };
 
+    // Sponsorship: once you meet everything for the next role except reputation, someone senior starts making
+    // the case for you, so the last stretch of reputation comes faster.
+    const backing = sponsorBonus(s);
+    if (backing) {
+      if (s.sponsoredAt !== s.rank) { s.sponsoredAt = s.rank; s.pending.push({ type: 'sponsor', rep: backing }); }
+      s.rep += backing;
+    }
+
     // Promotion if every requirement is met and you have spent two quarters in the role
     if (s.rank < ladder(s.cls).length - 1 && s.quarter - s.rankSince >= 2 && requirements(s).every((r) => r.ok)) {
       s.rank += 1;
@@ -617,7 +653,7 @@
     setDeterministic(on) { deterministic = !!on; },
     isDeterministic: () => deterministic,
     puzzleStart, puzzleTurn, puzzleStatus, puzzleStep, goalMet, stageReached, riskyChoice,
-    newGame, migrate, applyFx, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
+    newGame, migrate, applyFx, sponsorBonus, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor, gateOdds,
   };
   BR.engine.setDifficulty('standard');

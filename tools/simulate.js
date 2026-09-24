@@ -173,7 +173,7 @@ function stageMixReport() {
 function presetReport(runs) {
   const { content: C, engine: E } = globalThis.BR;
   const lines = ['difficulty presets: CEO rate (median winning quarter), all classes:'];
-  for (const dkey of Object.keys(C.difficulties)) {
+  for (const dkey of Object.keys(C.difficulties).filter((k) => !C.difficulties[k].hidden)) {
     E.setDifficulty(dkey);
     const cells = [];
     for (const bot of ['expert', 'average', 'random']) {

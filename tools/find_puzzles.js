@@ -31,7 +31,7 @@ function stateKey(s) {
 function solvePuzzle(p, n, budget) {
   const E = globalThis.BR.engine;
   E.setDeterministic(true);
-  E.setDifficulty('standard');
+  E.setDifficulty('puzzle');
   const lost = new Set();
   let nodes = 0;
   const limit = budget || 400000;
@@ -68,7 +68,7 @@ function puzzleStats(p, samples) {
     if (line) { minTurns = n; solution = line; break; }
   }
   E.setDeterministic(true);
-  E.setDifficulty('standard');
+  E.setDifficulty('puzzle');
   const pr = seeded(12345);
   let wins = 0;
   for (let i = 0; i < (samples || 400); i++) {
@@ -107,7 +107,7 @@ function puzzleStats(p, samples) {
 function baselineWins(p, policy) {
   const E = globalThis.BR.engine;
   E.setDeterministic(true);
-  E.setDifficulty('standard');
+  E.setDifficulty('puzzle');
   try {
     const s = E.puzzleStart(p);
     let st = { result: 'ongoing' };
@@ -149,7 +149,7 @@ function puzzleCandidates(opts) {
     for (let k = o.seedStart; k < o.seedStart + o.seeds; k++) {
       const seed = 5000 + k * 97 + cls.length;
       E.setDeterministic(false);
-      E.setDifficulty('standard');
+      E.setDifficulty('puzzle');
       E.setRng(seeded(seed));
       const s = E.newGame('You', cls, 'standard');
       const snaps = [];
@@ -203,7 +203,7 @@ function evaluateCandidate(cand, opts) {
 function tracePuzzle(p, line) {
   const { engine: E, content: C } = globalThis.BR;
   E.setDeterministic(true);
-  E.setDifficulty('standard');
+  E.setDifficulty('puzzle');
   const s = E.puzzleStart(p);
   const brief = () => `E${s.energy} rep${s.rep} rw${s.runway} prog${s.program}(st${s.maxStage}) rank${s.rank} ` +
     E.SKILLS.map((k) => k.slice(0, 3) + s.stats[k]).join(' ') + ' | next: ' +
@@ -231,7 +231,7 @@ function verifyPuzzles() {
     const missing = p.script.filter((id) => !C.events.some((e) => e.id === id));
     if (missing.length) { problems.push(`${p.id}: unknown events ${missing.join(', ')}`); continue; }
     E.setDeterministic(true);
-    E.setDifficulty('standard');
+    E.setDifficulty('puzzle');
     const s = E.puzzleStart(p);
     let st = { result: 'ongoing' };
     for (const [f, c] of p.solution) {
