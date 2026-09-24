@@ -112,7 +112,8 @@ function validateContent() {
     if (e.track && !['bench', 'data', 'clinical', 'business'].includes(e.track)) errs.push(`${w}: bad track`);
     if (e.phase && !C.phases[e.phase]) errs.push(`${w}: unknown phase "${e.phase}"`);
     if (!e.choices || e.choices.length < 2) errs.push(`${w}: needs 2+ choices`);
-    if (e.cond) for (const m of String(e.cond).matchAll(/after\(s, '(\w+)'/g)) readFlags.add(m[1]);
+    const walk = (n) => { if (!n) return; if (n.after) readFlags.add(n.after[0]); (n.all || []).concat(n.any || []).forEach(walk); };
+    walk(e.when);
     (e.choices || []).forEach((c, i) => {
       const cw = `${w}[${i}]`;
       if (!c.label) errs.push(`${cw}: no label`);
@@ -193,8 +194,6 @@ function runSimulation(runs, log) {
   const { engine: E, content: C } = globalThis.BR;
   const out = [];
   const problems = validateContent();
-  const unknownTags = (globalThis.BR.content.unknownPhaseTags || []);
-  if (unknownTags.length) problems.push(`phase tags that match no event: ${unknownTags.join(', ')}`);
   out.push(problems.length ? 'CONTENT PROBLEMS:\n  ' + problems.join('\n  ') : `content OK (${C.events.length} events)`);
   out.push(poolReport());
   out.push(stageMixReport());
@@ -229,8 +228,9 @@ if (typeof module !== 'undefined' && require.main === module) {
   const path = require('path');
   const fs = require('fs');
   const vm = require('vm');
-  for (const f of ['art', 'content', 'events_extra', 'events_extra2', 'events_clinical', 'events_portfolio', 'events_pipeline', 'engine']) {
-    vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', 'js', f + '.js'), 'utf8'), { filename: f });
+  require('child_process').execFileSync('python', [path.join(__dirname, '..', 'content_build.py')], { stdio: 'inherit' });
+  for (const f of ['js/art', 'gen/content', 'js/content', 'js/engine']) {
+    vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'static', f + '.js'), 'utf8'), { filename: f });
   }
   runSimulation(parseInt(process.argv[2] || '200', 10), console.log);
 } else {

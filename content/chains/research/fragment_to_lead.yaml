@@ -1,0 +1,120 @@
+# Chain: A Tiny, Weak, Promising Fragment
+# Starts with "fragment_screen"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: fragment_screen
+  title: "A Tiny, Weak, Promising Fragment"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: discovery
+  ranks: [0, 3]
+  weight: 0.9
+  text: >-
+    A fragment screen has turned up a small molecule that binds your target weakly but in a very
+    interesting place. It has a molecular weight of 180, a potency of "about a millimolar", and a
+    crystal structure that makes structural biologists misty-eyed.
+  choices:
+    - label: "Start growing it into a lead series"
+      result:
+        text: >-
+          The chemists sketch six directions on the whiteboard. One of them is a dragon.
+        effects: {energy: -8, science: 1, flag: frag}
+    - label: "Get a second structure first to be sure"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          A second structure confirms the binding mode beautifully. The chemists smile without
+          reservation.
+        effects: {science: 1, rep: 4, flag: frag}
+      failure:
+        text: >-
+          The second structure shows a slightly different mode. Now you have two models and one
+          headache.
+        effects: {energy: -6, flag: frag}
+    - label: "Wait for more hits"
+      result:
+        text: >-
+          A patient move. The fragments are patient, too.
+        effects: {}
+
+- id: fragment_grow
+  title: "Fragment to Lead"
+  art: flask
+  phase: discovery
+  ranks: [0, 5]
+  weight: 8
+  once: true
+  when: {after: [frag, 2]}
+  text: >-
+    The chemists have grown the fragment into a real molecule. Potency has gone from a millimolar to
+    a nanomolar. Someone has drawn a small tombstone for the old hit and left flowers.
+  choices:
+    - label: "Profile it thoroughly across selectivity and ADME"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          The profile is clean: selective, stable, and soluble. It is the start of a very good
+          series.
+        effects: {program: 4, science: 1, rep: 6, flag: lead_strong, unflag: frag}
+      failure:
+        text: >-
+          Selectivity is fine, but there are two ADME concerns to fix. Not a disaster, a to-do list.
+        effects: {program: 1, energy: -8, flag: lead_weak, unflag: frag}
+    - label: "Use data to prioritize the best sub-series"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your multi-parameter score picks the right series on the first try. The chemists blink
+          twice.
+        effects: {program: 3, data: 1, rep: 5, flag: lead_strong, unflag: frag}
+      failure:
+        text: >-
+          The scoring picks a series with a fatal flaw. It is still a very nice score.
+        effects: {program: 0, energy: -6, flag: lead_weak, unflag: frag}
+    - label: "Push potency further before profiling"
+      result:
+        text: >-
+          Potency goes up. So does surprise.
+        effects: {program: 2, flag: lead_weak, unflag: frag}
+
+- id: lead_series_pick
+  title: "Which Series Wins?"
+  art: boardroom
+  phase: preclinical
+  ranks: [1, 6]
+  weight: 8
+  once: true
+  when: {any: [{after: [lead_strong, 3]}, {after: [lead_weak, 3]}]}
+  text: >-
+    The project team must choose one series to take into candidate selection. There are two
+    contenders and a room full of strong opinions. One is potent, one is safe, and one chemist has
+    brought a chart with a laser pointer.
+  choices:
+    - label: "Present the data clearly and drive to a decision"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The room aligns behind one series. The decision is crisp, the laser pointer is retired,
+          and everyone gets out early.
+        effects: {program: 5, rep: 9, leadership: 1, unflag: [lead_strong, lead_weak]}
+      failure:
+        text: >-
+          The decision is made and half the room is unhappy. Progress, with side effects.
+        effects: {program: 3, rep: 2, energy: -8, unflag: [lead_strong, lead_weak]}
+    - label: "Test both in one more decisive experiment"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A head-to-head PK/efficacy study picks the winner. It's beautiful, it's decisive, and it
+          costs a small fortune.
+        effects: {program: 5, science: 1, rep: 7, runway: -4, unflag: [lead_strong, lead_weak]}
+      failure:
+        text: >-
+          The head-to-head study is a tie. You now have two problems and a bill.
+        effects: {program: 1, runway: -4, unflag: [lead_strong, lead_weak]}
+    - label: "Advance both and decide later"
+      result:
+        text: >-
+          Everyone is happy. The budget is not.
+        effects: {program: 2, runway: -6, unflag: [lead_strong, lead_weak]}

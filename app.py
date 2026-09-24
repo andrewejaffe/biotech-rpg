@@ -2,6 +2,8 @@ import os
 
 from flask import Flask, render_template, url_for
 
+import content_build
+
 app = Flask(__name__)
 
 # Static files are referenced with a version tag (their modification time), so browsers can cache them
@@ -18,8 +20,13 @@ def asset_urls():
     return {"asset": asset}
 
 
+# The content bundle is built from content/*.yaml at startup, and rebuilt when a content file changes.
+content_build.ensure_built()
+
+
 @app.route("/")
 def index():
+    content_build.ensure_built()
     return render_template("index.html")
 
 

@@ -1,0 +1,594 @@
+# Company events
+# Company-level moments that reach every class: board, investors, markets, reorgs, layoffs.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: budget_cut
+  title: "Budget Cut"
+  art: money
+  ranks: [2, 5]
+  text: >-
+    Finance announces a 15% cut across R&D. Your team's headcount plan is now fiction. Meetings have
+    been scheduled with "Reprioritization" in the title.
+  choices:
+    - label: "Reprioritize ruthlessly and cut the weakest project"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          You cut a beloved but stalled project and reallocate the money. The program moves faster.
+        effects: {program: 3, business: 1, rep: 4}
+      failure:
+        text: >-
+          The wrong project gets cut. Someone eventually notices.
+        effects: {program: -2, rep: -3}
+    - label: "Fight for the budget with senior leadership"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A friendly VP backs you. Your budget is intact.
+        effects: {runway: 4, rep: 5, network: 1}
+      failure:
+        text: >-
+          You burn political capital and still lose.
+        effects: {rep: -4, energy: -8}
+    - label: "Let go of a contractor and keep moving"
+      result:
+        text: >-
+          It is the right call for the budget and a terrible feeling for the humans involved.
+        effects: {runway: 5, leadership: 1, energy: -8}
+
+- id: reorg
+  title: "Reorg!"
+  art: boardroom
+  ranks: [2, 6]
+  text: >-
+    An all-hands is called. Slides show a new org chart. Your boss is now reporting to someone you
+    have never met. There is a lot of talk about "synergy".
+  choices:
+    - label: "Get ahead of it and meet the new leaders"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A coffee with the new head of R&D turns into a solid working relationship.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          They never reply. You wonder what they say about you.
+        effects: {rep: -1, energy: -4}
+    - label: "Keep your team calm and shipping"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Your team stays focused while others flail. Leadership notices.
+        effects: {rep: 6, leadership: 1, program: 2}
+      failure:
+        text: >-
+          Morale dips and two people update their LinkedIn.
+        effects: {rep: -2, program: -1}
+    - label: "Keep your head down and hope it blows over"
+      result:
+        text: >-
+          It blows over. Eventually.
+        effects: {energy: 2}
+
+- id: board
+  title: "Board Meeting"
+  art: boardroom
+  ranks: [4, 7]
+  text: >-
+    Quarterly board meeting. Your pipeline slide is on page 27. Somebody has just asked, "Why is
+    this taking so long?"
+  choices:
+    - label: "Give a crisp, data-driven presentation"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          You stick the landing. The Chair says "excellent" twice, which for them is a standing
+          ovation.
+        effects: {rep: 10, business: 1, runway: 5}
+      failure:
+        text: >-
+          The numbers do not tie to the last deck. Awkward silence and follow-up questions.
+        effects: {rep: -4, energy: -8}
+    - label: "Tell the story of the science and the patients"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          The room goes quiet. The board sees the vision.
+        effects: {rep: 9, leadership: 1, program: 2}
+      failure:
+        text: >-
+          One director checks their watch. It does not go well.
+        effects: {rep: -2, energy: -6}
+    - label: "Delegate the presentation to your best direct report"
+      result:
+        text: >-
+          They shine. The board remembers their name and, mostly, yours.
+        effects: {rep: 4, leadership: 1, energy: 4}
+
+- id: fundraise
+  title: "The Roadshow"
+  art: plane
+  ranks: [4, 7]
+  text: >-
+    Runway is looking thin. It's time for a financing roadshow: 25 meetings in 10 days, each with a
+    partner who will ask why your target isn't crowded (or is).
+  choices:
+    - label: "Pitch relentlessly across every fund"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          A lead investor commits, others follow. You close the round with a decent valuation.
+        effects: {runway: 40, rep: 10, business: 1, energy: -18}
+      failure:
+        text: >-
+          Several passes, one soft interest. You limp back with a small bridge.
+        effects: {runway: 12, energy: -18, rep: -1}
+    - label: "Lean on your network for warm intros"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          Warm intros make all the difference. Two term sheets land in one week.
+        effects: {runway: 35, network: 1, rep: 8, energy: -10}
+      failure:
+        text: >-
+          A friend's friend takes a call... and passes.
+        effects: {runway: 8, energy: -10}
+    - label: "Cut burn and stretch the runway instead"
+      result:
+        text: >-
+          A quiet quarter of belt-tightening. The team notices.
+        effects: {runway: 10, program: -2, rep: -2}
+
+- id: acquisition
+  title: "Big Pharma Comes Calling"
+  art: handshake
+  ranks: [5, 7]
+  once: true
+  text: >-
+    A large pharma company wants to acquire the program. The offer is generous, but you'd lose
+    independence. Or you can walk away and try to go all the way alone.
+  choices:
+    - label: "Accept the deal"
+      result:
+        text: >-
+          The cash lands. You stay on as head of the program inside the acquirer. It's safer, but
+          less swashbuckling.
+        effects: {runway: 100, rep: 15, business: 1, program: 4, hop: 0}
+    - label: "Negotiate a better price"
+      check: {skill: business, dc: 18}
+      success:
+        text: >-
+          They come back with another 30%. The board is delighted.
+        effects: {runway: 100, rep: 22, business: 2, program: 4}
+      failure:
+        text: >-
+          They walk. The board is unhappy.
+        effects: {rep: -10, runway: -8}
+    - label: "Decline and keep building"
+      result:
+        text: >-
+          You bet on yourself. Your team cheers; your CFO sweats.
+        effects: {rep: 5, leadership: 1, runway: -8}
+
+- id: competitor
+  title: "A Competitor Appears"
+  art: chart
+  ranks: [3, 7]
+  text: >-
+    A well-funded rival announced a nearly identical mechanism. Their press release used the word
+    "first". It's on the front page of every trade newsletter.
+  choices:
+    - label: "Accelerate to stay ahead"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The team rallies, and you hit the next milestone two months early.
+        effects: {program: 6, rep: 5, energy: -14}
+      failure:
+        text: >-
+          The rush causes mistakes. Quality suffers.
+        effects: {program: 1, rep: -3, energy: -14}
+    - label: "Differentiate with a better target profile"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          A cleverly designed biomarker strategy makes your asset look better on paper and in the
+          clinic.
+        effects: {program: 4, science: 1, rep: 6}
+      failure:
+        text: >-
+          Your differentiation is real, but expensive to prove.
+        effects: {runway: -6, program: 1}
+    - label: "Try to partner with the competitor"
+      result:
+        text: >-
+          An awkward but productive conversation. You leave with an NDA and a hint of hope.
+        effects: {network: 1, business: 1, rep: 2}
+
+- id: rif
+  title: "Reduction in Force"
+  art: handout
+  ranks: [4, 7]
+  text: >-
+    The CFO has run the numbers. To reach the next milestone the company must cut 20% of headcount.
+    You get to influence who is on the list.
+  choices:
+    - label: "Handle it with transparency and care"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You deliver hard news respectfully. Those staying trust you; those leaving write
+          recommendations.
+        effects: {leadership: 2, rep: 6, runway: 12, energy: -14}
+      failure:
+        text: >-
+          Rumors leak before you finish. Trust is shaken.
+        effects: {runway: 12, rep: -4, energy: -14}
+    - label: "Push back and cut executive pay first"
+      result:
+        text: >-
+          A bold move. Some cheer; some roll their eyes.
+        effects: {rep: 4, runway: 6, leadership: 1, business: 0}
+    - label: "Let HR run it"
+      result:
+        text: >-
+          Cold but efficient. Nobody thanks you.
+        effects: {runway: 12, rep: -3}
+
+- id: activist
+  title: "Activist Investor"
+  art: money
+  ranks: [6, 7]
+  text: >-
+    An activist fund has taken a 6% stake in the company and released an open letter calling for a
+    "strategic review." They want a sale, a pivot, or your job.
+  choices:
+    - label: "Publicly defend the strategy with data"
+      check: {skill: business, dc: 19}
+      success:
+        text: >-
+          Shareholders side with you. The activist's letter ages like milk.
+        effects: {rep: 14, business: 2, runway: 10}
+      failure:
+        text: >-
+          The stock drops and the pressure builds.
+        effects: {rep: -8, runway: -10}
+    - label: "Negotiate a board seat and a truce"
+      check: {skill: network, dc: 18}
+      success:
+        text: >-
+          A seat and a smile. The activist quiets down, mostly.
+        effects: {rep: 9, network: 1, energy: -8}
+      failure:
+        text: >-
+          They take the seat, and the room gets tense.
+        effects: {rep: -2, energy: -8}
+    - label: "Ignore the letter"
+      result:
+        text: >-
+          A brave choice and a foolish one. The rumor mill has a field day.
+        effects: {rep: -6, energy: -4}
+
+- id: leak
+  title: "The Story in the Trade Press"
+  art: document
+  ranks: [5, 7]
+  text: >-
+    A trade publication reports, citing "people familiar with the matter", that your trial has been
+    paused. It is half true: one site paused enrollment after a staffing change. The stock is down
+    12% before lunch and the phones are ringing.
+  choices:
+    - label: "Issue a clear, factual statement quickly"
+      check: {skill: leadership, dc: 17}
+      success:
+        text: >-
+          A short statement explains what happened at the one site. The stock recovers most of the
+          drop by the close.
+        effects: {rep: 9, leadership: 1}
+      failure:
+        text: >-
+          The statement is accurate but late, and the story has already spread.
+        effects: {rep: -5, energy: -10}
+    - label: "Investigate how internal information got out"
+      result:
+        text: >-
+          You find that a vendor email was forwarded too widely. Access is tightened. Some
+          colleagues feel suspected.
+        effects: {rep: -1, energy: -10}
+    - label: "Let investor relations handle it"
+      result:
+        text: >-
+          A standard statement goes out. It is fine, and it costs a day of confusion.
+        effects: {runway: -3}
+
+- id: series_a_ghost
+  title: "Seen 47 Times"
+  art: phone
+  ranks: [2, 5]
+  text: >-
+    An investor loved your pitch: "Send the data room ASAP!" Three weeks of silence later, they have
+    opened your email 47 times without replying.
+  choices:
+    - label: "Nudge them through a mutual contact"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Your contact gently texts them. A reply arrives within the hour: "Sorry, been slammed!
+          Let's talk."
+        effects: {runway: 12, network: 1, rep: 4}
+      failure:
+        text: >-
+          Your contact says, "Oh, they do that with everyone." Great.
+        effects: {energy: -4}
+    - label: "Reframe the pitch around one killer data point"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A short, sharp follow-up gets a fast yes. Sometimes brevity is a term sheet.
+        effects: {runway: 15, business: 1, rep: 4}
+      failure:
+        text: >-
+          Your killer data point lands with a thud.
+        effects: {rep: -1, energy: -4}
+    - label: "Move on and find other investors"
+      result:
+        text: >-
+          Your time is precious. Somewhere out there, another investor is waiting to ghost you.
+        effects: {runway: 3, energy: -4}
+
+- id: down_round
+  title: "A Fresh Start"
+  art: money
+  ranks: [4, 7]
+  text: >-
+    The financing closes at half the previous valuation. The term sheet calls it a "reset". Your
+    team calls it something else, and they use a lot of exclamation points.
+  choices:
+    - label: "Rally the team around a leaner, sharper plan"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You give the speech of your life. People stay. The plan is sharper and morale weirdly
+          rises.
+        effects: {runway: 20, rep: 8, leadership: 1}
+      failure:
+        text: >-
+          The speech is fine. Two engineers polish their résumés.
+        effects: {runway: 20, rep: -2, energy: -8}
+    - label: "Renegotiate terms with the new investors"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          You claw back board protections and a sweet anti-dilution clause. The CFO weeps with joy.
+        effects: {runway: 22, rep: 6, business: 1}
+      failure:
+        text: >-
+          The investors do not budge. You have a strong sense of your negotiating range.
+        effects: {runway: 18, rep: -2}
+    - label: "Accept and keep going"
+      result:
+        text: >-
+          You take the money and get back to work. The valuation is a number. Your program is a
+          mission.
+        effects: {runway: 18, rep: 0, energy: -4}
+
+- id: pandemic_pivot
+  title: "Pivot!"
+  art: flask
+  ranks: [2, 7]
+  weight: 0.5
+  once: true
+  text: >-
+    A novel virus is in the news. Half the company wants to pivot to it. The other half already has.
+    Your inbox is full of "quick asks" with deadlines that were yesterday.
+  choices:
+    - label: "Repurpose your platform toward the virus"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Your platform pivots beautifully. In eight weeks you have preclinical data. The press
+          calls it "nimble".
+        effects: {program: 5, rep: 10, runway: 8, science: 1}
+      failure:
+        text: >-
+          The pivot is real but crowded. You get a paper out of it and a lot of exhaustion.
+        effects: {rep: 3, energy: -14, program: -1}
+    - label: "Chase emergency grant funding"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A government grant lands. Cash flows in. So do a lot of reports.
+        effects: {runway: 22, rep: 5, business: 1}
+      failure:
+        text: >-
+          Everyone else applied too. Your application makes a nice paperweight.
+        effects: {energy: -6}
+    - label: "Stay the course"
+      result:
+        text: >-
+          You keep your head down and your program alive. In hindsight it was the boring, right
+          thing to do.
+        effects: {rep: 2, program: 2}
+
+- id: market_crash
+  title: "Red Sea"
+  art: chart
+  ranks: [3, 7]
+  weight: 0.5
+  once: true
+  text: >-
+    The biotech index drops 40% in three weeks. Investors stop returning calls. A competitor
+    announces layoffs and a "reorganization to unlock value".
+  choices:
+    - label: "Cut burn and present a lean, credible plan"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Your plan is calm, clear, and fundable. In a market of panic, you look like the adult.
+        effects: {runway: 22, rep: 9, business: 1}
+      failure:
+        text: >-
+          The plan is right but the timing is ugly. You extend the runway, at a cost.
+        effects: {runway: 10, rep: 0, program: -2}
+    - label: "Rally the team and protect the core program"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Everyone digs in. The program stays on schedule. People remember who held the line.
+        effects: {rep: 9, leadership: 1, program: 2}
+      failure:
+        text: >-
+          You hold the team, but two key people leave.
+        effects: {rep: 1, program: -2}
+    - label: "Wait it out"
+      result:
+        text: >-
+          Markets recover. Your runway does not, quite.
+        effects: {runway: -8, rep: -2}
+
+- id: succession_plan
+  title: "Who Follows the Founder?"
+  art: crown
+  ranks: [5, 7]
+  once: true
+  text: >-
+    The current CEO quietly mentions they will retire "in a few years". The board looks around the
+    room. Several people study the table. You study the table extra carefully, like it might be on
+    the test.
+  choices:
+    - label: "Prepare a candid succession plan and volunteer"
+      check: {skill: leadership, dc: 17}
+      success:
+        text: >-
+          The board is impressed by your poise and specifics. You are on the shortlist, which is a
+          big, heavy sentence.
+        effects: {rep: 12, leadership: 1, business: 1}
+      failure:
+        text: >-
+          The board says "Interesting" and "We'll get back to you". Their eyes are elsewhere.
+        effects: {rep: 2, energy: -6}
+    - label: "Build support quietly with the directors"
+      check: {skill: network, dc: 16}
+      success:
+        text: >-
+          Coffees, calls, and a few well-timed lunches. By the time the topic surfaces, you have
+          supporters.
+        effects: {rep: 10, network: 1}
+      failure:
+        text: >-
+          A director casually mentions "ambition". It is not a compliment.
+        effects: {rep: -3}
+    - label: "Focus on your work and let the chips fall"
+      result:
+        text: >-
+          Some call it humility; some call it a missed opportunity. You call it Tuesday.
+        effects: {energy: 6, rep: 1}
+
+- id: board_retreat
+  title: "The Board Strategy Session"
+  art: building
+  ranks: [5, 7]
+  text: >-
+    The board's annual strategy session runs a full day at an off-site venue. The agenda has four
+    topics and time for about two. One director keeps returning to capital allocation; another wants
+    to talk about the competitive landscape; the chair wants a decision on the next program.
+  choices:
+    - label: "Use the breaks to understand each director's real concern"
+      check: {skill: network, dc: 16}
+      success:
+        text: >-
+          Coffee-break conversations reveal what each director needs. By dinner you have support for
+          the plan.
+        effects: {rep: 10, network: 1, leadership: 1}
+      failure:
+        text: >-
+          The breaks are short and crowded. You learn less than you hoped.
+        effects: {rep: 2, energy: 4}
+    - label: "Lead the strategy session to a decision"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          You frame the choice with three options and clear trade-offs. The board decides before
+          lunch.
+        effects: {rep: 10, leadership: 1, business: 1}
+      failure:
+        text: >-
+          The discussion runs long and the decision is deferred to the next meeting.
+        effects: {rep: 1, energy: -8}
+    - label: "Let the CEO run it and take notes"
+      result:
+        text: >-
+          A quiet day for you. The board notices you said very little.
+        effects: {energy: 14, rep: -1}
+
+- id: investor_pivot
+  title: "Investors Want a Pivot"
+  art: money
+  ranks: [4, 7]
+  text: >-
+    A large investor suggests the company pivot to "the obesity thing". They say it in the tone
+    you'd use to suggest a shortcut through a swamp. Half the board perks up.
+  choices:
+    - label: "Make a data-driven case for staying on course"
+      check: {skill: technical, dc: 16}
+      success:
+        text: >-
+          Your evidence is airtight and your tone is calm. The investor says, "Fair enough. Carry
+          on." You have never felt taller.
+        effects: {rep: 9, program: 2, science: 1}
+      failure:
+        text: >-
+          The investor is unconvinced. The board says "Let's revisit next quarter."
+        effects: {rep: -1, energy: -8}
+    - label: "Propose a small exploratory side-program"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A tidy side-program gets funded and keeps everyone happy. The main program stays on track.
+        effects: {runway: 10, rep: 6, business: 1}
+      failure:
+        text: >-
+          The side-program eats resources and attention. The main program slows.
+        effects: {program: -2, rep: -1}
+    - label: "Pivot"
+      result:
+        text: >-
+          The pivot is bold and the team is dizzy. There is a new whiteboard and a new mission
+          statement.
+        effects: {program: -6, runway: 12, rep: 2}
+
+- id: hiring_frenzy
+  title: "Twenty Open Requisitions"
+  art: building
+  ranks: [3, 6]
+  text: >-
+    The company has approved twenty new hires. The recruiting team has a spreadsheet and a look of
+    quiet panic. Every hiring manager says their role is "the most urgent".
+  choices:
+    - label: "Design a fair prioritization framework"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Your framework ranks roles by impact and readiness. Nobody loves it, everybody respects
+          it.
+        effects: {rep: 6, business: 1, program: 2}
+      failure:
+        text: >-
+          The framework has 14 criteria. Nobody understands criterion 9.
+        effects: {energy: -6}
+    - label: "Personally interview the top ten candidates"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You are rigorous and warm. The team you hire is exceptional.
+        effects: {program: 3, leadership: 1, rep: 5, energy: -10}
+      failure:
+        text: >-
+          You make two wrong calls. One of them will be memorable.
+        effects: {program: -1, energy: -10}
+    - label: "Let the hiring managers negotiate among themselves"
+      result:
+        text: >-
+          A brief, energetic, and loud discussion. By lunch there is a truce and a shared
+          spreadsheet.
+        effects: {rep: 1, energy: 2}

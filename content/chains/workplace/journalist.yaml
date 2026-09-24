@@ -1,0 +1,72 @@
+# Chain: Off the Record (Mostly)
+# Starts with "journalist_interview"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: journalist_interview
+  title: "Off the Record (Mostly)"
+  art: phone
+  ranks: [3, 6]
+  weight: 0.9
+  text: >-
+    A biotech journalist wants a quote for a story about your area. She is known for being either
+    brutal or brilliant. Reports vary.
+  choices:
+    - label: "Give a candid, careful interview"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          She writes a thoughtful piece and cites you as "a straight shooter". She sends you a nice
+          note.
+        effects: {rep: 7, network: 1, flag: press_friend}
+      failure:
+        text: >-
+          One out-of-context quote makes you sound like you dislike patients. It was a joke about
+          trial enrollment.
+        effects: {rep: -4, energy: -4}
+    - label: "Refer her to PR"
+      result:
+        text: >-
+          PR delivers a statement so smooth it reflects light. No one remembers it.
+        effects: {rep: 0}
+    - label: "Give a spicy quote about competitors"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The quote is a hit. People email you to say "Nice." You make a mental note to be nicer.
+        effects: {rep: 6, network: 1, flag: press_friend}
+      failure:
+        text: >-
+          The competitor's CEO reads it. So does yours.
+        effects: {rep: -6}
+
+- id: front_page
+  title: "Front Page"
+  art: document
+  ranks: [4, 7]
+  weight: 7
+  once: true
+  when: {after: [press_friend, 3]}
+  text: >-
+    The journalist's big feature is out. Your company is on the front page of the trade site. She
+    quotes you three times. The headline is a pun.
+  choices:
+    - label: "Follow up with a thank-you and offer her the next scoop"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          She becomes a long-term contact. Your company is suddenly "one to watch".
+        effects: {rep: 10, runway: 6, network: 1, unflag: press_friend}
+      failure:
+        text: >-
+          She is polite, busy, and says she'll "keep it in mind."
+        effects: {rep: 3, unflag: press_friend}
+    - label: "Share it on social media with a modest caption"
+      result:
+        text: >-
+          Your post gets 400 likes, mostly from your mom and the company Slack.
+        effects: {rep: 6, network: 1, unflag: press_friend}
+    - label: "Let it sit and stay focused"
+      result:
+        text: >-
+          A calm choice. Your CEO is annoyed you did not amplify it.
+        effects: {rep: 2, energy: 4, unflag: press_friend}

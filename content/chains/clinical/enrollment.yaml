@@ -1,0 +1,161 @@
+# Chain: Zero Patients
+# Starts with "enrollment_drought"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: enrollment_drought
+  title: "Zero Patients"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [0, 3]
+  weight: 0.9
+  text: >-
+    Your trial has enrolled exactly zero patients in six weeks. The site coordinator sends weekly
+    updates that read "Still looking!" with an increasingly worried emoji.
+  choices:
+    - label: "Visit the site and find out what is really going on"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          One screening question quietly disqualifies 90% of patients. You spot it in ten minutes.
+          The coordinator looks at you like a saint in a fleece vest.
+        effects: {clinical: 1, rep: 5, flag: enroll_a}
+      failure:
+        text: >-
+          You sit through three meetings and learn the coordinator's name is not "Debbie", as you
+          had assumed for six weeks.
+        effects: {energy: -10, flag: enroll_a}
+    - label: "Call the PI and rally the team"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          The PI has been busy but not uninterested. One motivating call later, three patients are
+          booked.
+        effects: {leadership: 1, rep: 4, flag: enroll_a}
+      failure:
+        text: >-
+          The PI says "Enrollment is a marathon." You point out it is week six of a two-week sprint.
+        effects: {energy: -6, flag: enroll_a}
+    - label: "Amend the eligibility criteria"
+      result:
+        text: >-
+          An amendment is the fastest fix and the slowest process. Regulatory affairs sends you a
+          look.
+        effects: {program: -1, energy: -6, flag: enroll_a}
+
+- id: enrollment_surge
+  title: "Sixty Referrals in a Week"
+  art: document
+  phase: clinical
+  ranks: [1, 4]
+  weight: 8
+  once: true
+  when: {after: [enroll_a, 2]}
+  text: >-
+    A local news story about the trial brings sixty patient referrals to the site in one week. The
+    site can screen about five a week, the coordinator is already working late, and every referral
+    deserves a call back.
+  choices:
+    - label: "Add temporary support: a second coordinator and a pre-screening line"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A pre-screening script and a temporary coordinator clear the backlog in three weeks, and
+          the site enrolls its best month ever.
+        effects: {clinical: 1, rep: 5, flag: site_star, unflag: enroll_a}
+      failure:
+        text: >-
+          Support arrives late, and some patients wait weeks for a call.
+        effects: {energy: -8, flag: site_swamped, unflag: enroll_a}
+    - label: "Route some referrals to nearby sites"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Two other sites take the overflow. Everyone gets a call within a week.
+        effects: {network: 1, rep: 4, flag: site_star, unflag: enroll_a}
+      failure:
+        text: >-
+          The other sites are full too. The backlog stays.
+        effects: {energy: -4, flag: site_swamped, unflag: enroll_a}
+    - label: "Let the site work through it at its own pace"
+      result:
+        text: >-
+          They do their best. The paperwork suffers.
+        effects: {rep: -1, flag: site_swamped, unflag: enroll_a}
+
+- id: site_of_the_year
+  title: "Site of the Year"
+  art: trophy
+  phase: clinical
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [site_star, 3]}
+  text: >-
+    The site has become your best in the trial. Its data are so clean that the data manager sent
+    flowers. The PI would like to present at a conference, and the coordinator would like a raise.
+  choices:
+    - label: "Invite the PI and coordinator to present with you"
+      result:
+        text: >-
+          They give a warm, funny talk. Half the audience wants to join the trial. The other half
+          wants to join the site.
+        effects: {rep: 8, network: 1, unflag: site_star}
+    - label: "Use the site's playbook as a template for the others"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          The playbook lifts all the sites. Enrollment climbs and queries fall. You become the
+          person with "the playbook".
+        effects: {rep: 9, leadership: 1, program: 3, unflag: site_star}
+      failure:
+        text: >-
+          Other sites say "That won't work for us." Each of them makes a slightly worse playbook of
+          their own.
+        effects: {rep: 2, energy: -6, unflag: site_star}
+    - label: "Send a heartfelt thank-you and a very good cake"
+      result:
+        text: >-
+          The cake arrives. The site sends a photo. It is hung on the wall of the data manager's
+          office.
+        effects: {rep: 4, energy: 4, unflag: site_star}
+
+- id: site_audit_scare
+  title: "The Site Audit"
+  art: document
+  phase: clinical
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [site_swamped, 3]}
+  text: >-
+    An audit of the overloaded site finds signatures on the wrong lines, a fridge log with "fine?"
+    handwritten in the margin, and the world's most anxious coordinator.
+  choices:
+    - label: "Lead a rapid, respectful remediation"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          You and the coordinator rebuild the paper trail in a week. The auditor writes, "Corrected.
+          Impressive."
+        effects: {rep: 8, clinical: 1, unflag: site_swamped}
+      failure:
+        text: >-
+          The remediation fixes most of it. A follow-up visit is scheduled.
+        effects: {rep: 1, energy: -10, unflag: site_swamped}
+    - label: "Bring in a specialist monitor and pay for the help"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          The specialist is efficient and expensive. The site is compliant by Friday.
+        effects: {rep: 5, runway: -4, business: 1, unflag: site_swamped}
+      failure:
+        text: >-
+          The specialist is expensive and unavailable until next month.
+        effects: {runway: -4, energy: -4, unflag: site_swamped}
+    - label: "Ask for an extension and hope"
+      result:
+        text: >-
+          The extension is granted, with the kind of politeness that could freeze a river.
+        effects: {rep: -3, unflag: site_swamped}

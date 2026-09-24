@@ -1,0 +1,124 @@
+# Chain: Database Lock
+# Starts with "db_lock"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: db_lock
+  title: "Database Lock"
+  art: document
+  track: data
+  unlock: 7
+  phase: clinical
+  ranks: [1, 6]
+  when: {program_at_least: 45}
+  text: >-
+    Database lock is in two weeks. There are 1,400 open data queries, three sites that have not
+    responded since spring, and a statistical analysis plan that was last updated before the
+    protocol amendment.
+  choices:
+    - label: "Run a disciplined query-resolution sprint"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Daily triage, site calls and a shared tracker bring the open queries under 20. The
+          database locks on time and clean.
+        effects: {data: 1, rep: 7, flag: lock_clean}
+      failure:
+        text: >-
+          The database locks with 60 open queries documented as unresolved. Not ideal, but
+          defensible.
+        effects: {energy: -10, flag: lock_messy}
+    - label: "Escalate the silent sites through the clinical team"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The clinical lead calls the investigators personally. The data arrive within a week.
+        effects: {network: 1, rep: 5, flag: lock_clean}
+      failure:
+        text: >-
+          Two sites respond, one does not. Its data are locked as-is.
+        effects: {energy: -6, flag: lock_messy}
+    - label: "Lock on schedule and fix issues after"
+      result:
+        text: >-
+          The timeline holds. The unresolved issues will show up in the analysis.
+        effects: {rep: -1, flag: lock_messy}
+
+- id: topline_day
+  title: "Topline Day"
+  art: chart
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {any: [{after: [lock_clean, 1]}, {after: [lock_messy, 1]}]}
+  text: >-
+    The unblinded data land on the secure server at 7 AM. You have six hours to produce the topline
+    tables before the executive team meets. The programs you wrote months ago are about to run on
+    real data for the first time.
+  choices:
+    - label: "Run the pre-specified analysis exactly as written"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Every table runs on the first try and matches the independent double programming. The
+          meeting starts on time.
+        effects: {data: 1, rep: 8, unflag: [lock_clean, lock_messy]}
+      failure:
+        text: >-
+          One table fails on a variable name that changed. You fix it in 40 minutes with your heart
+          in your throat.
+        effects: {rep: 3, energy: -8, unflag: [lock_clean, lock_messy]}
+    - label: "Brief the executives on what the numbers can and cannot say"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your careful framing prevents two over-interpretations and one press-release disaster.
+        effects: {leadership: 1, rep: 7, unflag: [lock_clean, lock_messy]}
+      failure:
+        text: >-
+          The CEO hears only the number they wanted. You spend the afternoon walking it back.
+        effects: {energy: -8, unflag: [lock_clean, lock_messy]}
+    - label: "Send the tables and let the clinicians interpret"
+      result:
+        text: >-
+          The tables are right. The interpretation is somebody else's problem, until it is yours.
+        effects: {rep: 1, unflag: [lock_clean, lock_messy]}
+
+- id: site_outlier
+  title: "Site 114"
+  art: chart
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {after: [lock_messy, 2]}
+  text: >-
+    A post-hoc check shows that one site, Site 114, has an implausibly large treatment effect and
+    almost no variability. Remove it and the result shrinks noticeably. Nobody wants to say the word
+    "fabrication" out loud.
+  choices:
+    - label: "Run a formal data-integrity analysis and report it to quality"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Your analysis is careful and specific. An audit confirms problems at the site; the
+          sensitivity analysis goes into the submission and the regulators appreciate the candor.
+        effects: {rep: 10, data: 1}
+      failure:
+        text: >-
+          The analysis is inconclusive. The audit is scheduled, and you wait.
+        effects: {rep: 3, energy: -8}
+    - label: "Ask the clinical operations team what they know"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          The monitor had flagged the site months ago and nobody followed up. Now they do.
+        effects: {clinical: 1, rep: 6}
+      failure:
+        text: >-
+          Clinical operations is defensive. The question goes up the chain without you.
+        effects: {energy: -6}
+    - label: "Leave the site in: the analysis plan did not exclude it"
+      result:
+        text: >-
+          Technically correct. The regulator's own analysis finds it anyway, and asks why you did
+          not.
+        effects: {rep: -8, integrity: 1}

@@ -1,0 +1,104 @@
+# Chain: Quick Question (Not a Sales Pitch)
+# Starts with "cold_email"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: cold_email
+  title: "Quick Question (Not a Sales Pitch)"
+  art: phone
+  track: business
+  unlock: 6
+  ranks: [0, 3]
+  weight: 0.9
+  text: >-
+    You write a cold email to a legendary biotech CEO. You edit it eleven times. The subject line is
+    "Quick question (not a sales pitch)". You press send and immediately want to move to another
+    country.
+  choices:
+    - label: "Send it as is"
+      result:
+        text: >-
+          The email goes out into the void. The void is quiet, then not.
+        effects: {energy: -2, flag: cold_a}
+    - label: "Add a warm, real connection line first"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A shared connection, a specific compliment, and a real question. The email is a small
+          masterpiece.
+        effects: {network: 1, rep: 2, flag: cold_a}
+      failure:
+        text: >-
+          Your "warm connection" was slightly overstated. You send anyway and hope nobody checks.
+        effects: {flag: cold_a}
+    - label: "Delete it and go for a walk"
+      result:
+        text: >-
+          A wise, cowardly choice. The email remains a draft forever.
+        effects: {energy: 6}
+
+- id: cold_reply
+  title: "Fifteen Minutes on Thursday"
+  art: phone
+  ranks: [1, 4]
+  weight: 8
+  once: true
+  when: {after: [cold_a, 2]}
+  text: >-
+    To your surprise, the CEO replies: "Happy to talk. 15 minutes, Thursday 7:30am." You have a
+    quarter of an hour with someone whose career you have studied.
+  choices:
+    - label: "Prepare three specific questions"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          The CEO answers all three and adds, "Good questions." The call runs 25 minutes.
+        effects: {rep: 7, network: 2, flag: cold_call, unflag: cold_a}
+      failure:
+        text: >-
+          The answers are short and the call ends on time.
+        effects: {rep: 3, network: 1, flag: cold_call, unflag: cold_a}
+    - label: "Ask about the biggest mistake of their career"
+      result:
+        text: >-
+          A pause, then a candid story and a real lesson. You write it down afterward.
+        effects: {rep: 6, leadership: 1, flag: cold_call, unflag: cold_a}
+    - label: "Keep it conversational"
+      result:
+        text: >-
+          A pleasant chat. You wish you had asked more.
+        effects: {rep: 2, energy: -4, flag: cold_call, unflag: cold_a}
+
+- id: cold_offer
+  title: "A Small Advisory Role"
+  art: handshake
+  ranks: [2, 5]
+  weight: 8
+  once: true
+  when: {after: [cold_call, 3]}
+  text: >-
+    The CEO you called asks whether you would advise one of their portfolio companies: a few hours a
+    month, paid in stock options. Your employer's conflict-of-interest policy requires written
+    approval for outside roles.
+  choices:
+    - label: "Get conflict-of-interest approval, then negotiate sensible terms"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Approval comes through, and you agree a clear scope, vesting and term. A useful role and a
+          new vantage point.
+        effects: {rep: 8, business: 1, network: 1, runway: 2, unflag: cold_call}
+      failure:
+        text: >-
+          Approval takes six weeks and the terms get thinner, but it goes ahead.
+        effects: {rep: 4, unflag: cold_call}
+    - label: "Accept and sort out the approval later"
+      result:
+        text: >-
+          Compliance finds out from the company's website. You get approval retroactively, and a
+          stern note.
+        effects: {rep: 2, network: 2, unflag: cold_call}
+    - label: "Decline politely"
+      result:
+        text: >-
+          You are honest about your bandwidth. The CEO says to come back in a year.
+        effects: {rep: 2, energy: 4, unflag: cold_call}

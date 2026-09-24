@@ -1,0 +1,1156 @@
+# Business events
+# Deals, licensing, financing mechanics, pricing, commercial strategy. Business-track.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: cro
+  title: "Choosing a CRO"
+  art: money
+  track: business
+  unlock: 6
+  phase: preclinical
+  ranks: [2, 5]
+  text: >-
+    The program needs a contract research organization for its next round of studies. Three
+    proposals sit on your desk: bargain, premium, or do it in-house.
+  choices:
+    - label: "Go with the low-cost CRO and manage them tightly"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Careful oversight pays off. You save cash and the data are solid.
+        effects: {runway: 8, program: 3, business: 1, rep: 3}
+      failure:
+        text: >-
+          Delays and sloppy data. You spend the quarter chasing emails.
+        effects: {runway: -4, program: -1, energy: -10, rep: -2}
+    - label: "Pay for the premium CRO"
+      result:
+        text: >-
+          Beautiful reports, on time, at a price that makes finance wince.
+        effects: {runway: -8, program: 5, rep: 3}
+    - label: "Run it in-house with your own team"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your team steps up. Morale and results both go up.
+        effects: {program: 4, leadership: 1, rep: 4, energy: -10}
+      failure:
+        text: >-
+          The team is overloaded, and the results are late.
+        effects: {program: 1, energy: -14, rep: -1}
+
+- id: patent
+  title: "Patent Race"
+  art: document
+  track: business
+  unlock: 6
+  ranks: [1, 5]
+  text: >-
+    A competitor is presenting at a conference next month. You have a novel method that may be
+    patentable, but the filing takes real effort and legal fees.
+  choices:
+    - label: "Fast-track a provisional patent"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          You file just in time. The IP position is strong, and finance is thrilled.
+        effects: {rep: 6, runway: 3, business: 1}
+      failure:
+        text: >-
+          The filing has gaps. IP counsel is not happy.
+        effects: {rep: -1, energy: -10}
+    - label: "Publish first, patent never"
+      result:
+        text: >-
+          A nice paper and a big citation count, but no moat.
+        effects: {rep: 4, science: 1, runway: -2}
+    - label: "Hand it off to legal and move on"
+      result:
+        text: >-
+          It goes into the queue. Something will happen, eventually.
+        effects: {rep: 1}
+
+- id: deck_bloat
+  title: "Forty-Seven Slides"
+  art: boardroom
+  track: business
+  unlock: 6
+  ranks: [0, 2]
+  text: >-
+    You have been asked to turn the company deck into an investor pitch. It currently has 47 slides,
+    three fonts, and a clip-art beaker.
+  choices:
+    - label: "Cut it to 12 slides with one clear story"
+      check: {skill: business, dc: 11}
+      success:
+        text: >-
+          The new deck is crisp and clear. The CEO reads it and says, "Who made this?" You say,
+          "Me." They say, "Huh."
+        effects: {rep: 6, business: 1}
+      failure:
+        text: >-
+          The scientists revolt over deleting Slide 31: "Detailed Western Blot Protocol". You
+          reinstate it.
+        effects: {rep: -1, energy: -6}
+    - label: "Ask a scientist to check the science before it goes out"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          They fix three embarrassing errors and one horrifying one. You buy them lunch for life.
+        effects: {network: 1, rep: 4}
+      failure:
+        text: >-
+          They are traveling. The deck goes out unreviewed. Nothing bad happens (yet).
+        effects: {rep: 0}
+    - label: "Add animations"
+      result:
+        text: >-
+          The animations spin, swoosh, and lag the projector. Someone asks if it's a screensaver.
+        effects: {rep: -2}
+
+- id: conference_booth
+  title: "The Booth"
+  art: plane
+  track: business
+  unlock: 6
+  ranks: [0, 3]
+  text: >-
+    Your company has a booth at a big conference. There are 4,000 branded pens, a tired pop-up
+    banner, and, you notice at 7:45 AM, a pipeline chart that still shows the program discontinued
+    last quarter.
+  choices:
+    - label: "Work the booth and talk to everyone who stops"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Sixty conversations and three real follow-ups. One becomes a partnering discussion.
+        effects: {network: 2, rep: 4, runway: 2}
+      failure:
+        text: >-
+          Foot traffic is thin. Someone takes a handful of pens and leaves.
+        effects: {network: 1, energy: -6}
+    - label: "Book meetings with target partners in advance"
+      check: {skill: business, dc: 11}
+      success:
+        text: >-
+          Six pre-booked meetings in the partnering area. Two lead to confidentiality agreements.
+        effects: {business: 1, rep: 5, runway: 3}
+      failure:
+        text: >-
+          Half the meetings are cancelled at short notice.
+        effects: {rep: -1, energy: -4}
+    - label: "Tape over the old program and hand out pens"
+      result:
+        text: >-
+          The tape holds all day. Two visitors ask what is under it.
+        effects: {rep: 1, network: 1}
+
+- id: nda_maze
+  title: "The Mutual NDA"
+  art: document
+  track: business
+  unlock: 6
+  ranks: [0, 4]
+  text: >-
+    A potential partner sends a 19-page "mutual" NDA. Legal is on vacation. Section 9 appears to
+    give them the rights to your firstborn.
+  choices:
+    - label: "Redline it yourself"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          You slash and mark up the doc. The partner accepts almost every change. You are, briefly,
+          a lawyer.
+        effects: {business: 1, rep: 5}
+      failure:
+        text: >-
+          Your edits create a clause nobody understands. Legal returns and is delighted and
+          horrified.
+        effects: {rep: -2, energy: -6}
+    - label: "Get a friend in legal to skim it"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          "Delete Section 9 and sign." Three minutes, one favor owed.
+        effects: {network: 1, rep: 3}
+      failure:
+        text: >-
+          The friend is not answering. The partner is.
+        effects: {energy: -4}
+    - label: "Sign it and hope for the best"
+      result:
+        text: >-
+          Nothing happens. Nothing ever happens. Until one day, it does.
+        effects: {rep: -1}
+
+- id: market_sizing
+  title: "The $40 Billion Slide"
+  art: chart
+  track: business
+  unlock: 6
+  ranks: [0, 4]
+  text: >-
+    The pitch deck says the market is $40 billion. You check the math: it assumes every patient with
+    the condition gets your drug at full price for life. The subgroup your drug is actually being
+    developed for is about 8% of them.
+  choices:
+    - label: "Rebuild it bottom-up from the addressable patients"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          The real number is about $900 million a year. It is credible, defensible, and investors
+          stop discounting the whole deck.
+        effects: {rep: 6, business: 1, runway: 2}
+      failure:
+        text: >-
+          The bottom-up model has a lot of assumptions, but it is honest. Partners accept it.
+        effects: {rep: 1, energy: -8}
+    - label: "Leave the big number and hope nobody checks"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Nobody checks this time. You know someone will eventually.
+        effects: {rep: 3, runway: 3}
+      failure:
+        text: >-
+          An investor asks how many patients actually have the biomarker. The meeting does not
+          recover.
+        effects: {rep: -10, integrity: 1}
+    - label: "Replace the number with a qualitative \"large unmet need\" slide"
+      result:
+        text: >-
+          Vague but not wrong. Investors ask for the number anyway.
+        effects: {rep: -1, energy: 2}
+
+- id: licensing_talk
+  title: "Tech Transfer"
+  art: handshake
+  track: business
+  unlock: 7
+  phase: early
+  ranks: [2, 5]
+  text: >-
+    A university tech transfer office holds a promising patent. They also hold every bargaining chip
+    you can think of and a 30-page term sheet. The lead negotiator is disturbingly cheerful.
+  choices:
+    - label: "Negotiate a smart, staged license"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Milestone payments in place of up-front cash. Both sides feel like they won.
+        effects: {program: 3, business: 1, rep: 6, runway: 3}
+      failure:
+        text: >-
+          The deal closes, but the royalty stack makes your CFO faint quietly.
+        effects: {program: 2, runway: -6}
+    - label: "Leverage the professor's enthusiasm"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The inventor lobbies their own office on your behalf. Terms get friendlier.
+        effects: {network: 1, rep: 5, program: 2}
+      failure:
+        text: >-
+          The professor turns out to also be talking to your competitor.
+        effects: {rep: -2, energy: -6}
+    - label: "Walk away and design around the patent"
+      result:
+        text: >-
+          Twelve months and a lot of legal advice later, you have a "different" approach.
+        effects: {energy: -8, runway: -3, science: 0}
+
+- id: payer_meeting
+  title: "The Payer Meeting"
+  art: boardroom
+  track: business
+  unlock: 8
+  phase: late
+  ranks: [3, 6]
+  text: >-
+    A payer's medical director asks what your drug will cost, why, and whether it works better than
+    a $4 generic. She has notes. The notes have tabs.
+  choices:
+    - label: "Build the value story with health-economics data"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Your cost-effectiveness model is bulletproof. The payer nods. It is the most beautiful nod
+          you have ever seen.
+        effects: {rep: 8, business: 1, runway: 4}
+      failure:
+        text: >-
+          The model has a hole. She finds it in eleven seconds.
+        effects: {rep: -3, energy: -8}
+    - label: "Lead with the clinical differentiation"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          The data speak for themselves. She quietly writes "innovative" in her notes.
+        effects: {rep: 7, program: 2}
+      failure:
+        text: >-
+          The differences look smaller on paper than in your slides.
+        effects: {rep: -2}
+    - label: "Say \"we'll get back to you\" and change the subject to the weather"
+      result:
+        text: >-
+          She lets it go. Somehow.
+        effects: {rep: -1, energy: 2}
+
+- id: cap_table
+  title: "The Promised Options"
+  art: document
+  track: business
+  unlock: 8
+  ranks: [3, 6]
+  text: >-
+    While cleaning up the cap table before a financing, you find that a former advisor was promised
+    0.5% of the company in a 2019 email from a founder. The grant was never approved by the board.
+    The advisor has found out about the financing and would like their options, please.
+  choices:
+    - label: "Work out a fair settlement with counsel and the board"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A properly approved, smaller grant with a release of claims. The financing closes on time
+          with a clean cap table.
+        effects: {business: 1, rep: 6, runway: 2}
+      failure:
+        text: >-
+          The advisor hires a lawyer. The settlement costs more and takes a month.
+        effects: {rep: -1, energy: -10}
+    - label: "Ask the founder and early employees what was really agreed"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Two people remember the same terms. The facts are clear, and the fix is straightforward.
+        effects: {network: 1, rep: 4}
+      failure:
+        text: >-
+          Everyone remembers something different. The fix will be a negotiation.
+        effects: {energy: -4}
+    - label: "Leave it for the lawyers after the round closes"
+      result:
+        text: >-
+          The new investors' counsel finds it in diligence and asks why it was not disclosed.
+        effects: {rep: -2, runway: -2}
+
+- id: earnout_poker
+  title: "Earn-Out Poker"
+  art: handshake
+  track: business
+  unlock: 10
+  ranks: [5, 7]
+  text: >-
+    An acquirer is offering a big number, half of which is an earn-out tied to milestones you do not
+    entirely control. Their lawyers are very friendly. Their lawyers are always friendly.
+  choices:
+    - label: "Negotiate tighter milestones and a floor payment"
+      check: {skill: business, dc: 18}
+      success:
+        text: >-
+          You turn "hope" into "contract". The board applauds. The acquirer's lawyers stop smiling.
+        effects: {runway: 40, rep: 15, business: 2}
+      failure:
+        text: >-
+          They hold firm on the structure and pay you a small bonus for being pleasant.
+        effects: {runway: 15, rep: 3}
+    - label: "Bring in a star advisor to lead the talks"
+      check: {skill: network, dc: 17}
+      success:
+        text: >-
+          The advisor turns the conversation into a masterclass. You take notes.
+        effects: {runway: 30, rep: 10, network: 1}
+      failure:
+        text: >-
+          The advisor takes a 3% fee for nothing. Oops.
+        effects: {runway: -4, rep: -2}
+    - label: "Take the deal as offered"
+      result:
+        text: >-
+          Fast and simple. In three years, you find out how the earn-out worked.
+        effects: {runway: 20, rep: 4}
+
+- id: partnership_summit
+  title: "The Partnership Summit"
+  art: handshake
+  track: business
+  unlock: 7
+  ranks: [3, 6]
+  text: >-
+    A big pharma is hosting a partnership summit. You have fifteen minutes with a head of business
+    development, a coffee, and a pitch that is 95% ready. The head of BD says "Tell me your best
+    idea, in one sentence."
+  choices:
+    - label: "Deliver a sharp one-sentence pitch"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The head of BD says, "Send me the deck." You send a good deck. A term sheet follows in six
+          weeks.
+        effects: {runway: 15, rep: 7, business: 1}
+      failure:
+        text: >-
+          Your sentence has two commas and a semicolon. The head of BD says, "Interesting." It's not
+          a compliment.
+        effects: {rep: 1, energy: -4}
+    - label: "Turn it into a conversation about their pipeline"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A shared problem, a shared laugh, and a shared next step. The partnership grows
+          organically.
+        effects: {network: 2, rep: 6, runway: 8}
+      failure:
+        text: >-
+          They talk about their pipeline for fourteen minutes. You nod for fourteen minutes.
+        effects: {network: 1}
+    - label: "Give them the whole deck"
+      result:
+        text: >-
+          The head of BD scrolls for a while and says, "This is a lot." It is.
+        effects: {rep: -2, energy: -2}
+
+- id: biosimilar_threat
+  title: "The Biosimilar Filing"
+  art: chart
+  track: business
+  unlock: 9
+  phase: late
+  ranks: [4, 7]
+  when: {marketed: true}
+  text: >-
+    A competitor has filed for approval of a biosimilar to your marketed biologic. Launch is still
+    years away, but analysts are already modeling a steep price decline. The board wants a plan by
+    the next meeting.
+  choices:
+    - label: "Build a lifecycle strategy: new formulation, new indications, patient support"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          A subcutaneous formulation and a second indication give physicians reasons to stay. The
+          franchise holds up better than analysts expected.
+        effects: {runway: 15, rep: 9, business: 1}
+      failure:
+        text: >-
+          The plan is sound but expensive to execute.
+        effects: {runway: -4, rep: 2}
+    - label: "Explore a patent settlement that sets a later entry date"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          A settlement sets an entry date two years out. Counsel is pleased.
+        effects: {runway: 12, rep: 8, network: 1}
+      failure:
+        text: >-
+          The competitor declines to settle. Litigation continues.
+        effects: {runway: -6, energy: -8}
+    - label: "Plan to compete on price when they launch"
+      result:
+        text: >-
+          Price cuts protect volume and hurt revenue.
+        effects: {runway: -8, rep: -1}
+
+- id: ip_litigation
+  title: "We See You in Court"
+  art: document
+  track: business
+  unlock: 9
+  ranks: [4, 7]
+  text: >-
+    A competitor sues, claiming your platform infringes their patent. The suit is four inches thick.
+    The competitor's CEO is quoted in three outlets using the phrase "innovation theft".
+  choices:
+    - label: "Build a strong defense and file a counter-claim"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          Your counter-claim is a surprise. The competitor's tone shifts from "theft" to
+          "misunderstanding".
+        effects: {rep: 9, business: 1, runway: -4}
+      failure:
+        text: >-
+          The defense is solid but costly. You are in for a long ride.
+        effects: {runway: -10, rep: 2, energy: -8}
+    - label: "Explore an early cross-license"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          A fair cross-license is signed. Both sides claim victory and the lawyers get a boat.
+        effects: {rep: 7, runway: -2, network: 1}
+      failure:
+        text: >-
+          The competitor wants too much. The talks collapse.
+        effects: {energy: -6}
+    - label: "Fight it out in the press"
+      result:
+        text: >-
+          Media cycles are fun and fleeting. Your general counsel takes up drinking (tea).
+        effects: {rep: -4, energy: -6}
+
+- id: pricing_committee
+  title: "Pricing Committee"
+  art: money
+  track: business
+  unlock: 10
+  phase: launch
+  ranks: [5, 7]
+  when: {program_at_least: 60}
+  text: >-
+    The pricing committee meets to set the launch price. One faction wants "premium". Another wants
+    "access". A third wants "whatever the model says". A fourth wants pizza.
+  choices:
+    - label: "Propose a tiered access-and-price strategy"
+      check: {skill: business, dc: 17}
+      success:
+        text: >-
+          Your strategy pairs a fair list price with strong patient assistance. Payers, patients and
+          shareholders all give you a cautious thumbs up.
+        effects: {runway: 20, rep: 12, business: 1}
+      failure:
+        text: >-
+          The strategy is thoughtful but complex. Two committee members miss the point entirely.
+        effects: {runway: 8, rep: 2}
+    - label: "Facilitate a consensus that the whole team can own"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          It takes four hours, three whiteboards, and a lot of pizza. You reach a clear, defensible
+          decision.
+        effects: {rep: 9, leadership: 1, runway: 10}
+      failure:
+        text: >-
+          The consensus is a compromise nobody loves. You can live with it.
+        effects: {rep: 2, runway: 6}
+    - label: "Go premium and let the market decide"
+      result:
+        text: >-
+          The list price is high and controversial. Headlines are not kind.
+        effects: {runway: 22, rep: -8}
+
+- id: investor_day
+  title: "Investor Day"
+  art: boardroom
+  track: business
+  unlock: 9
+  ranks: [4, 7]
+  text: >-
+    Investor Day is in three weeks. Every slide has been rewritten four times. The CFO wants "more
+    numbers". The CSO wants "more science". The intern wants "a better font". The intern is right.
+  choices:
+    - label: "Craft a clear narrative that ties it all together"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          The presentation is a masterclass in clarity. The stock ticks up and analysts publish
+          three friendly notes.
+        effects: {runway: 15, rep: 10, business: 1}
+      failure:
+        text: >-
+          The story is good but not great. The Q&A is where you earn your salary.
+        effects: {runway: 5, rep: 3, energy: -8}
+    - label: "Coach the team for the live Q&A"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Your team handles every tough question with poise. An analyst says, "I wish all Q&As were
+          this good."
+        effects: {rep: 9, leadership: 1, runway: 6}
+      failure:
+        text: >-
+          One spokesperson goes off-script. The Q&A is memorable for reasons.
+        effects: {rep: -3}
+    - label: "Let the CEO speak and stay out of the way"
+      result:
+        text: >-
+          The CEO shines. You bask in the reflected light and your calendar clears.
+        effects: {rep: 3, energy: 6}
+
+- id: site_budget_negotiation
+  title: "The Per-Patient Cost"
+  art: money
+  track: business
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  text: >-
+    A clinical site wants $18,000 per patient. Your budget is $9,000. Both sides agree the true cost
+    is somewhere near $12,000 and neither side is willing to say it out loud. The site's business
+    manager has the demeanor of a monk and the spreadsheet of a wizard.
+  choices:
+    - label: "Negotiate a fair, transparent fee schedule"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          You agree on $12,500 with a small bonus for enrollment speed. Both sides feel respected,
+          and slightly amazed.
+        effects: {runway: 2, rep: 6, business: 1, program: 1}
+      failure:
+        text: >-
+          The site agrees to $14,000 and a strange extra clause about parking. You take it.
+        effects: {runway: -4, rep: 2}
+    - label: "Find common ground through a personal call"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A friendly call reveals the site's real pain point: slow payments. You agree to faster
+          payments in exchange for a lower rate.
+        effects: {runway: 3, rep: 5, network: 1}
+      failure:
+        text: >-
+          The call is friendly and produces nothing but a very nice recipe.
+        effects: {energy: -2}
+    - label: "Pay the asking price"
+      result:
+        text: >-
+          The site is thrilled. Your CFO is quiet in the way of a person who is doing arithmetic.
+        effects: {runway: -8, rep: 2}
+
+- id: recruitment_vendor
+  title: "The Patient Recruitment Vendor"
+  art: phone
+  track: business
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  text: >-
+    A vendor promises to double patient enrollment with "targeted digital outreach". Their deck has
+    a lot of arrows and one testimonial from a person with the job title "Growth Ninja". The price
+    is generous. So is the marketing.
+  choices:
+    - label: "Insist on a pilot with clear, measurable results"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The pilot doubles referrals at one site. You scale carefully. The vendor is a rare good
+          one.
+        effects: {program: 4, rep: 7, business: 1, runway: -3}
+      failure:
+        text: >-
+          The pilot generates lots of clicks and one patient. The vendor calls that "engagement".
+        effects: {runway: -4, rep: 1}
+    - label: "Vet the vendor through your network before signing"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A colleague says "Avoid them" in four words. A different colleague suggests a better
+          vendor. You save the quarter.
+        effects: {network: 1, rep: 5, program: 2}
+      failure:
+        text: >-
+          Everyone has heard of them. Nobody has a real opinion.
+        effects: {rep: 0, energy: -4}
+    - label: "Sign the contract"
+      result:
+        text: >-
+          The contract has a clause about "creative assets". You later discover these are 40 stock
+          photos of the same smiling person.
+        effects: {runway: -8, rep: -2}
+
+- id: reimbursement_workshop
+  title: "The Reimbursement Workshop"
+  art: money
+  track: business
+  unlock: 8
+  phase: late
+  ranks: [3, 6]
+  text: >-
+    A three-day workshop on reimbursement strategy. You learn a new vocabulary (payer mix, formulary
+    tiers, step edits) and one useful truth: nobody at a payer has ever been impressed by the word
+    "innovative".
+  choices:
+    - label: "Take detailed notes and build a strategy afterward"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Your post-workshop strategy is the best document anyone has seen in months. It lands you a
+          promotion, in spirit.
+        effects: {business: 1, rep: 7, runway: 3}
+      failure:
+        text: >-
+          Your notes are excellent. Your strategy is slightly less so.
+        effects: {business: 1, rep: 2}
+    - label: "Network with the payer experts at the reception"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Between the pretzel bowl and the open bar, you make three real contacts. One will save you
+          months.
+        effects: {network: 2, rep: 6}
+      failure:
+        text: >-
+          The reception is full of consultants. It is like being at a family reunion for people who
+          charge hourly.
+        effects: {network: 1}
+    - label: "Skip the last day and see the city"
+      result:
+        text: >-
+          A mistake, or a glorious idea. You return refreshed and only vaguely apologetic.
+        effects: {energy: 10, rep: -1}
+
+- id: conference_sponsorship
+  title: "The Sponsorship Ask"
+  art: plane
+  track: business
+  unlock: 7
+  ranks: [2, 6]
+  text: >-
+    A big medical conference wants you to sponsor a "networking lounge". It costs $60,000. It comes
+    with a banner, a coffee station, and a small plaque that reads "Innovation Partner". The
+    organizer smiles like a game show host.
+  choices:
+    - label: "Negotiate a smaller, better-targeted sponsorship"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          You agree on a $20,000 package with a speaking slot and a lead list. Excellent value.
+        effects: {runway: -3, rep: 7, business: 1, network: 1}
+      failure:
+        text: >-
+          The organizer offers a "discount" that is basically the same price with more banners.
+        effects: {runway: -6, rep: 1}
+    - label: "Skip the sponsorship and invest in a great booth conversation instead"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A few high-quality conversations beat a big banner. Two partners follow up within a week.
+        effects: {network: 2, rep: 6, runway: 2}
+      failure:
+        text: >-
+          No one visits the booth. The pretzels are excellent.
+        effects: {energy: -4}
+    - label: "Sign it and get the plaque"
+      result:
+        text: >-
+          The plaque is on the wall. The lounge is on the map. Your CFO says nothing, loudly.
+        effects: {runway: -10, rep: 2}
+
+- id: crossover_round
+  title: "The Crossover Round"
+  art: money
+  track: business
+  unlock: 7
+  phase: translation
+  ranks: [2, 6]
+  text: >-
+    With the IND nearly ready, public-market investors are willing to invest privately before an
+    IPO. They ask detailed questions about the Phase 1 design, the competitive landscape, and your
+    cash runway through Phase 2.
+  choices:
+    - label: "Build a tight investor story around clinical milestones"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The round is oversubscribed. Cash now lasts through the Phase 2 readout.
+        effects: {runway: 25, business: 1, rep: 8}
+      failure:
+        text: >-
+          The round closes, smaller than hoped, and at a modest valuation.
+        effects: {runway: 12, rep: 2}
+    - label: "Bring the clinical lead to the investor meetings"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          The clinical lead's clear answers about trial design win over two skeptical funds.
+        effects: {runway: 20, clinical: 1, rep: 6}
+      failure:
+        text: >-
+          The clinical lead is thorough and long-winded. The investors glaze over.
+        effects: {runway: 8, energy: -4}
+    - label: "Wait for the Phase 1 data before raising"
+      result:
+        text: >-
+          A higher valuation later, if the data are good. A tighter budget now, regardless.
+        effects: {runway: -2}
+
+- id: cmo_contract
+  title: "The Manufacturing Contract"
+  art: building
+  track: business
+  unlock: 7
+  phase: translation
+  ranks: [2, 6]
+  text: >-
+    You need a contract manufacturer for clinical supply. The best one has a year-long waiting list.
+    The available one had a regulatory warning letter last year. A third offers a slot in six
+    months, at a price that includes the word "premium".
+  choices:
+    - label: "Negotiate the premium slot with milestone-based payments"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Payments tied to delivered batches make the premium bearable. Supply arrives on time.
+        effects: {business: 1, rep: 5, program: 2, runway: -4}
+      failure:
+        text: >-
+          The price barely moves. You pay it.
+        effects: {runway: -7, program: 1}
+    - label: "Audit the available manufacturer to see whether it has fixed its problems"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your audit finds that the warning-letter issues are fixed and verified. You sign, saving
+          months.
+        effects: {science: 1, rep: 5, program: 3}
+      failure:
+        text: >-
+          The audit finds lingering problems. You walk away.
+        effects: {energy: -6}
+    - label: "Join the waiting list at the best manufacturer"
+      result:
+        text: >-
+          Excellent quality, one year from now.
+        effects: {program: -2}
+
+- id: comps_table
+  title: "The Comparables Table"
+  art: chart
+  track: business
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    Your manager needs a table of comparable deals for a board meeting: upfront payments, milestones
+    and royalties for similar programs over the last five years. Half the deals have undisclosed
+    terms. The meeting is in three days.
+  choices:
+    - label: "Build it from filings, press releases and a paid database"
+      check: {skill: business, dc: 11}
+      success:
+        text: >-
+          A clean, sourced table with clear notes on what is estimated. The board uses it to set a
+          floor price.
+        effects: {business: 1, rep: 5}
+      failure:
+        text: >-
+          The table is thorough, but two of the comparables turn out to be poor matches.
+        effects: {energy: -6, rep: 1}
+    - label: "Call contacts at banks for the undisclosed terms"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Two bankers share rough ranges off the record. The table is much more useful.
+        effects: {network: 1, rep: 4}
+      failure:
+        text: >-
+          Nobody shares anything. You use ranges from public data.
+        effects: {energy: -4}
+    - label: "Use last year's table and update what you can"
+      result:
+        text: >-
+          It is fine, mostly. One deal in the table has since been terminated.
+        effects: {rep: -1}
+
+- id: launch_sequence
+  title: "Which Countries First?"
+  art: plane
+  track: business
+  unlock: 9
+  phase: launch
+  ranks: [4, 7]
+  when: {program_at_least: 80}
+  text: >-
+    Approval is expected soon in the US and Europe. Each country sets its price differently, and
+    launching in a low-price country first can pull down prices elsewhere through reference pricing.
+    The commercial team has a spreadsheet with 31 tabs.
+  choices:
+    - label: "Sequence the launches to protect pricing"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A careful sequence protects the price in key markets while patients in most countries get
+          access within two years.
+        effects: {business: 1, rep: 8, runway: 10}
+      failure:
+        text: >-
+          The sequence works, but two countries delay reimbursement longer than planned.
+        effects: {runway: 4, rep: 2}
+    - label: "Partner with a regional company for smaller markets"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A regional partner takes on twenty smaller markets for a share of revenue. Access widens
+          fast.
+        effects: {network: 1, rep: 7, runway: 6}
+      failure:
+        text: >-
+          The partner is slow to file. Access in those markets lags.
+        effects: {runway: 2}
+    - label: "Launch everywhere at once"
+      result:
+        text: >-
+          Simple and fast. The low-price countries set the reference price for everyone.
+        effects: {runway: -4, rep: 1}
+
+- id: exus_partner
+  title: "The Partner in Japan"
+  art: handshake
+  track: business
+  unlock: 8
+  ranks: [3, 7]
+  when: {marketed: true}
+  text: >-
+    A Japanese pharmaceutical company wants to license your marketed drug for Japan. They know the
+    regulatory system and have a strong sales force. They also want the rights to China, which you
+    had not planned to give away.
+  choices:
+    - label: "Negotiate Japan-only rights with a good royalty"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Japan-only rights, a solid upfront payment and royalties. You keep China for later.
+        effects: {runway: 15, business: 1, rep: 7}
+      failure:
+        text: >-
+          They insist on China too. You agree, at a higher price.
+        effects: {runway: 18, rep: 2}
+    - label: "Build the relationship slowly with a visit to Tokyo"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Two days of meetings and a very long dinner. Trust grows, and the terms improve
+          accordingly.
+        effects: {network: 1, rep: 6, runway: 12}
+      failure:
+        text: >-
+          The visit is pleasant. The terms do not change.
+        effects: {runway: 8, energy: -6}
+    - label: "Keep the rights and plan to launch in Japan yourselves"
+      result:
+        text: >-
+          You will need a local team, a local trial, and about four years.
+        effects: {runway: -2}
+
+- id: royalty_sale
+  title: "Selling the Royalty"
+  art: money
+  track: business
+  unlock: 9
+  ranks: [4, 7]
+  when: {marketed: true}
+  text: >-
+    A royalty investment fund offers a large cash payment today in exchange for the royalties your
+    partner pays you on a marketed drug. The money would fund the next program through Phase 2. The
+    royalty stream would be gone.
+  choices:
+    - label: "Negotiate a capped deal where the royalty returns to you after a threshold"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A cap at 1.8 times their investment. You get the cash now and the royalty back later.
+        effects: {runway: 30, business: 1, rep: 8}
+      failure:
+        text: >-
+          They agree to a higher cap. It is still a good deal.
+        effects: {runway: 25, rep: 3}
+    - label: "Sell it outright"
+      result:
+        text: >-
+          The cash funds the pipeline. The royalty would have been worth more, eventually.
+        effects: {runway: 30, rep: 1}
+    - label: "Keep the royalty and raise equity instead"
+      result:
+        text: >-
+          Dilution for the shareholders, and a steady income that remains yours.
+        effects: {runway: 15, rep: -1}
+
+- id: scaffold_fto
+  title: "Freedom to Operate"
+  art: document
+  track: business
+  unlock: 6
+  phase: discovery
+  ranks: [1, 5]
+  text: >-
+    A patent attorney, warm and slightly ominous, informs you that your scaffold looks a lot like
+    one covered by a competitor's claims. "Not identical," she says. "Just... suspiciously similar."
+    The word "suspiciously" is doing a lot of work.
+  choices:
+    - label: "Commission a thorough freedom-to-operate analysis"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The analysis shows a clear path around the competitor's claims. Your chemists rework one
+          ring and the path is clear.
+        effects: {rep: 6, business: 1, program: 2, runway: -3}
+      failure:
+        text: >-
+          The analysis is expensive and inconclusive. You now own a very thick document.
+        effects: {runway: -6, energy: -4}
+    - label: "Approach the competitor about a cross-license"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They are friendlier than expected. A modest cross-license is signed over coffee.
+        effects: {rep: 5, network: 1, runway: -2}
+      failure:
+        text: >-
+          They say no in three languages.
+        effects: {rep: -1}
+    - label: "Proceed and hope nobody reads the claims"
+      result:
+        text: >-
+          Somebody always reads the claims. Sometimes it takes years.
+        effects: {program: 1, rep: -3}
+
+- id: competitor_landscape
+  title: "The Crowded Target"
+  art: chart
+  track: business
+  unlock: 6
+  phase: discovery
+  ranks: [1, 5]
+  text: >-
+    A landscape analysis shows twelve competitors working on your target class. Three are in Phase
+    2. One has a press release with a lot of exclamation points. Your CEO asks whether you should
+    continue or "pivot to something more exciting".
+  choices:
+    - label: "Build a differentiation strategy and press on"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          You identify a niche in patient selection that no competitor has claimed. The board likes
+          the clarity.
+        effects: {rep: 7, business: 1, program: 2}
+      failure:
+        text: >-
+          The differentiation is real but thin. It survives most of the meeting.
+        effects: {rep: 2, energy: -6}
+    - label: "Explore a partnership with a leading competitor"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A partner with clinical muscle and a small company with novel science: it's a good match.
+          Talks begin.
+        effects: {network: 1, rep: 5, runway: 6}
+      failure:
+        text: >-
+          They say, "We'll get back to you." They have said this to many people.
+        effects: {energy: -4}
+    - label: "Pivot to a less crowded target"
+      result:
+        text: >-
+          You pivot. The whiteboard is erased. Somewhere, a scientist quietly sobs into a pipette
+          box.
+        effects: {program: -4, rep: -2, runway: 3}
+
+- id: platform_vs_asset
+  title: "Platform or Asset?"
+  art: boardroom
+  track: business
+  unlock: 6
+  phase: early
+  ranks: [1, 6]
+  text: >-
+    The board is split between building "a platform company" with many shots on goal and focusing
+    everything on the lead asset. You are asked to model both strategies: cash needs, timelines, and
+    what each looks like to investors.
+  choices:
+    - label: "Build a clear model with the key assumptions exposed"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Your model shows the platform only pays off with a partner. The board adopts a lead-asset
+          strategy with a partnered platform.
+        effects: {rep: 8, business: 1, runway: 6}
+      failure:
+        text: >-
+          The model is solid, but the board argues about the assumptions instead of the strategy.
+        effects: {rep: 2, energy: -6}
+    - label: "Ask bankers and investors how they value each model"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Outside views sharpen the analysis. The board hears the market's view, not just yours.
+        effects: {network: 1, rep: 6}
+      failure:
+        text: >-
+          The outside views contradict each other.
+        effects: {rep: 0, energy: -4}
+    - label: "Present both scenarios without a recommendation"
+      result:
+        text: >-
+          Balanced, and the board asks for your recommendation anyway.
+        effects: {rep: -1}
+
+- id: in_license_asset
+  title: "An Asset on the Table"
+  art: handshake
+  track: business
+  unlock: 6
+  phase: early
+  ranks: [1, 6]
+  text: >-
+    A larger company is willing to out-license a shelved asset that could complement your pipeline.
+    It has a good target, a lukewarm data package, and a history that people describe using the
+    phrase "it's complicated". The term sheet is, in fact, complicated.
+  choices:
+    - label: "Negotiate favorable milestone-based terms"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Low upfront, generous milestones, and a clear reversion clause. You have a second shot on
+          goal at a very good price.
+        effects: {program: 3, business: 1, rep: 7, runway: -3}
+      failure:
+        text: >-
+          The terms are fair and the upfront is more than you wanted to pay.
+        effects: {program: 2, runway: -8, rep: 2}
+    - label: "Do careful diligence on the data package first"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          Diligence reveals the shelved asset is stronger than its reputation. You deal before
+          anyone else notices.
+        effects: {program: 3, rep: 7, business: 1}
+      failure:
+        text: >-
+          Diligence reveals the shelved asset is exactly as tired as it looks. You thank them and
+          leave.
+        effects: {rep: 2, energy: -4}
+    - label: "Pass and focus on your own program"
+      result:
+        text: >-
+          Focus is a virtue and a strategy. Some of the best programs are the ones you didn't start.
+        effects: {energy: 4}
+
+- id: launch_supply_chain
+  title: "The Temperature Excursion"
+  art: freezer
+  track: business
+  unlock: 9
+  phase: launch
+  ranks: [5, 7]
+  when: {program_at_least: 80}
+  text: >-
+    Launch is three weeks away. The drug must stay between 2 and 8 degrees. During a validation
+    shipment, the data logger shows three hours at 12 degrees on a loading dock. Quality needs to
+    decide whether that lot can be released.
+  choices:
+    - label: "Tighten the cold chain: new packaging, monitoring and a backup carrier"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          Qualified packaging, real-time monitoring and a second carrier. The launch shipments
+          arrive in range.
+        effects: {program: 3, business: 1, rep: 9}
+      failure:
+        text: >-
+          The plan works but is expensive. The budget takes the hit.
+        effects: {runway: -8, rep: 3}
+    - label: "Find a specialized cold-chain partner through your network"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          A contact recommends a partner with an excellent record for biologics. The handover is
+          smooth.
+        effects: {rep: 8, network: 1, program: 2}
+      failure:
+        text: >-
+          The partner is excellent and fully booked until after launch.
+        effects: {energy: -6}
+    - label: "Keep the current carrier and add a stern email"
+      result:
+        text: >-
+          The launch mostly goes fine. One shipment is quarantined and replaced.
+        effects: {rep: -3, runway: -4}

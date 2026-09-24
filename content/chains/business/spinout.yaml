@@ -1,0 +1,143 @@
+# Chain: Would You Ever Start Something?
+# Starts with "spinout_idea"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: spinout_idea
+  title: "Would You Ever Start Something?"
+  art: handshake
+  track: business
+  unlock: 6
+  ranks: [1, 4]
+  weight: 0.9
+  text: >-
+    A professor at the local university has a clever platform and no idea how to run a company. Over
+    coffee, they ask, "Would you ever... start something?" The pastry is excellent.
+  choices:
+    - label: "Say yes and sketch a plan on a napkin"
+      result:
+        text: >-
+          The napkin becomes a business plan, and the plan becomes a very long weekend.
+        effects: {energy: -8, business: 1, flag: spin_a}
+    - label: "Offer to advise, but not co-found"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The professor is delighted. You become "the advisor" and get a small equity grant and a
+          nice title.
+        effects: {network: 1, rep: 4, flag: spin_a}
+      failure:
+        text: >-
+          The professor nods politely. It's a stalemate, and the pastry is cold.
+        effects: {flag: spin_a}
+    - label: "Politely pass"
+      result:
+        text: >-
+          The professor thanks you and starts a company with a nice person from finance. You watch
+          it from a distance.
+        effects: {}
+
+- id: spinout_seed
+  title: "The Seed Round"
+  art: money
+  ranks: [2, 5]
+  weight: 8
+  once: true
+  when: {after: [spin_a, 3]}
+  text: >-
+    Your spinout is pitching for seed funding. The lead angel loves the science and hates the deck.
+    You have two evenings to fix the deck and none to fix the science.
+  choices:
+    - label: "Rebuild the pitch around the strongest data"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The new pitch is crisp and confident. The angel says, "Fine. How much do you need?" Your
+          heart does a little dance.
+        effects: {runway: 8, rep: 6, business: 1, flag: spin_funded, unflag: spin_a}
+      failure:
+        text: >-
+          The pitch is better, but the angel wants "another data point". You lose a quarter waiting.
+        effects: {energy: -10, flag: spin_stalled, unflag: spin_a}
+    - label: "Bring the professor to charm the angel"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The professor is riveting. The angel agrees to a small check and a large opinion.
+        effects: {runway: 6, network: 1, rep: 5, flag: spin_funded, unflag: spin_a}
+      failure:
+        text: >-
+          The professor spends twenty minutes on a footnote. The angel goes to the buffet.
+        effects: {energy: -6, flag: spin_stalled, unflag: spin_a}
+    - label: "Bootstrap it with your own savings"
+      result:
+        text: >-
+          A brave and slightly foolish choice. You learn what a burn rate feels like in your
+          stomach.
+        effects: {energy: -10, business: 1, rep: 1, flag: spin_stalled, unflag: spin_a}
+
+- id: spinout_exit
+  title: "The Spinout Is Acquired"
+  art: trophy
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [spin_funded, 4]}
+  text: >-
+    A mid-size pharma company acquires the spinout you helped start. Your advisor shares turn into a
+    modest but real payout. The acquirer's head of research would like to talk to you about the
+    platform.
+  choices:
+    - label: "Stay on as a paid scientific advisor to the acquirer, with your employer's approval"
+      result:
+        text: >-
+          A few hours a month, a view into a larger company, and useful contacts on both sides.
+        effects: {rep: 6, network: 1, unflag: spin_funded}
+    - label: "Use part of the payout to fund a student fellowship at the university"
+      result:
+        text: >-
+          The professor is moved. Your name is on a fellowship for a decade of graduate students.
+        effects: {rep: 12, network: 1, unflag: spin_funded}
+    - label: "Explore a role at the acquirer"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          They offer you a senior role running the platform. You decline for now, but the
+          relationship is valuable.
+        effects: {rep: 8, business: 2, program: 3, unflag: spin_funded}
+      failure:
+        text: >-
+          They thank you and say they will keep you in mind.
+        effects: {rep: 2, unflag: spin_funded}
+
+- id: spinout_zombie
+  title: "Eight Months of Cash"
+  art: building
+  ranks: [3, 6]
+  weight: 8
+  once: true
+  when: {after: [spin_stalled, 3]}
+  text: >-
+    The spinout has eight months of cash left, one scientist, and data that are interesting but not
+    yet fundable. The professor asks whether you would help keep it going "a bit longer".
+  choices:
+    - label: "Help wind it down properly"
+      result:
+        text: >-
+          You help return the license to the university, pay the scientist's severance, and file the
+          paperwork. Clean and decent.
+        effects: {rep: 3, business: 1, energy: 8, unflag: spin_stalled}
+    - label: "Find a buyer for the patents and data"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A larger company buys the patents for a small sum. The scientist gets a job there.
+        effects: {runway: 10, rep: 5, unflag: spin_stalled}
+      failure:
+        text: >-
+          Nobody is interested. The patents go back to the university.
+        effects: {rep: 0, unflag: spin_stalled}
+    - label: "Help apply for a government small-business grant to keep it alive"
+      result:
+        text: >-
+          The application is a lot of work. If it is funded, the company lives another two years.
+        effects: {energy: -8, rep: 1, unflag: spin_stalled}

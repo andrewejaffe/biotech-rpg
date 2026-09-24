@@ -1,0 +1,77 @@
+# Chain: An Option to License
+# Starts with "option_offer"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: option_offer
+  title: "An Option to License"
+  art: handshake
+  track: business
+  unlock: 7
+  phase: translation
+  ranks: [2, 6]
+  text: >-
+    A large pharma company offers an upfront payment now for the option to license your program
+    after the Phase 2 data. If they exercise, you get a large payment and royalties. If not, the
+    rights come back to you, along with the fact that they walked away.
+  choices:
+    - label: "Negotiate a strong option fee and clear exercise terms"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A meaningful upfront payment, a defined data package for the decision, and a fair exercise
+          fee. The board approves unanimously.
+        effects: {runway: 15, business: 1, rep: 7, flag: option}
+      failure:
+        text: >-
+          The upfront is smaller than you wanted, but the structure is sound.
+        effects: {runway: 8, rep: 2, flag: option}
+    - label: "Check the partner's track record of exercising options"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          They exercise about half their options, and they are good partners when they do. You sign
+          with confidence.
+        effects: {runway: 10, network: 1, rep: 4, flag: option}
+      failure:
+        text: >-
+          The history is mixed. You sign anyway, with some worry.
+        effects: {runway: 8, flag: option}
+    - label: "Decline and keep full ownership"
+      result:
+        text: >-
+          You keep all the upside and all the risk. The CFO starts planning the next financing.
+        effects: {rep: 1}
+
+- id: option_decision
+  title: "The Option Decision"
+  art: boardroom
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {after: [option, 3], program_at_least: 60}
+  text: >-
+    The Phase 2 data package has been delivered. The partner has 90 days to decide whether to
+    exercise the option. Their team has asked for three more analyses and a meeting with your chief
+    medical officer.
+  choices:
+    - label: "Run a disciplined, responsive diligence process"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Every question is answered within 48 hours. They exercise the option: a large payment and
+          a partner for Phase 3.
+        effects: {runway: 30, rep: 10, business: 1, unflag: option}
+      failure:
+        text: >-
+          They decline. The rights return to you, and you keep the upfront payment.
+        effects: {rep: -2, unflag: option}
+    - label: "Prepare a competing offer from a second company"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A second bidder improves the terms. The partner exercises at a higher price.
+        effects: {runway: 35, rep: 10, network: 1, unflag: option}
+      failure:
+        text: >-
+          The second company is interested but slow. The partner declines anyway.
+        effects: {rep: -1, unflag: option}

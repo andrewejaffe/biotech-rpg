@@ -1,0 +1,120 @@
+# Chain: Release the Data?
+# Starts with "open_data_request"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: open_data_request
+  title: "Release the Data?"
+  art: document
+  track: data
+  unlock: 8
+  phase: clinical
+  ranks: [3, 7]
+  weight: 0.9
+  text: >-
+    A journal and a patient advocacy group both want you to release the underlying trial data. Legal
+    is nervous. Your CEO is on the fence. Somewhere, a graduate student is already writing a script.
+  choices:
+    - label: "Release a de-identified dataset with a clear use agreement"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          You publish a clean, well-documented dataset. The advocacy group calls it "a model of
+          transparency".
+        effects: {rep: 8, network: 1, flag: od_release}
+      failure:
+        text: >-
+          The dataset goes out, but the documentation misses a column. A polite email arrives, then
+          another.
+        effects: {rep: 2, energy: -10, flag: od_release}
+    - label: "Negotiate a controlled-access repository"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A tidy compromise. Researchers can apply for access and your lawyers can sleep.
+        effects: {rep: 6, business: 1, flag: od_release}
+      failure:
+        text: >-
+          Everyone is a little unhappy, which usually means a fair compromise. Also, a delay.
+        effects: {rep: 1, flag: od_release}
+    - label: "Decline and cite confidentiality"
+      result:
+        text: >-
+          It is legal and defensible. It is also going to look like a headline.
+        effects: {rep: -2, flag: od_withhold}
+
+- id: open_data_citations
+  title: "Fourteen Requests"
+  art: chart
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [od_release, 3]}
+  text: >-
+    Six months after the data release, fourteen research groups have requested access and two papers
+    are in preparation. One group reports a subtle effect in a subgroup you never looked at, and
+    sends you their draft.
+  choices:
+    - label: "Collaborate on the follow-up"
+      result:
+        text: >-
+          Your team checks their analysis against the original data. The paper is stronger for it,
+          and so is your understanding of the drug.
+        effects: {program: 3, rep: 8, network: 1, unflag: od_release}
+    - label: "Make sure your team gets appropriate credit"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          A data-sharing acknowledgment and co-authorship for the two people who curated the
+          dataset. Everyone is satisfied.
+        effects: {rep: 6, leadership: 1, unflag: od_release}
+      failure:
+        text: >-
+          The authorship discussion takes longer than the analysis.
+        effects: {rep: 1, energy: -6, unflag: od_release}
+    - label: "Let the external groups publish independently"
+      result:
+        text: >-
+          Their papers come out without your input. One of them overstates the finding.
+        effects: {rep: 4, energy: 6, unflag: od_release}
+
+- id: open_data_foia
+  title: "Results Overdue"
+  art: phone
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [od_withhold, 3]}
+  text: >-
+    A patient advocacy group points out, publicly, that your trial's results should have been posted
+    on the public trial registry months ago. A journalist picks it up. The deadline really was
+    missed; the team thought someone else was handling it.
+  choices:
+    - label: "Post the results quickly and explain the delay"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The results are posted within two weeks, with a plain explanation. The advocacy group
+          acknowledges it.
+        effects: {rep: 5, business: 1, unflag: od_withhold}
+      failure:
+        text: >-
+          The posting is rejected twice for formatting problems. The story runs a second day.
+        effects: {rep: -3, unflag: od_withhold}
+    - label: "Take responsibility publicly and fix the process"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A clear statement and a new owner for registry deadlines. The journalist's follow-up is
+          fair.
+        effects: {rep: 8, leadership: 1, unflag: od_withhold}
+      failure:
+        text: >-
+          The statement is honest but the process fix takes months.
+        effects: {rep: 0, energy: -6, unflag: od_withhold}
+    - label: "Say nothing and post quietly"
+      result:
+        text: >-
+          The posting is noticed, and so is the silence.
+        effects: {rep: -8, unflag: od_withhold}

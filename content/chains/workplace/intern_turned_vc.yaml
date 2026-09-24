@@ -1,0 +1,65 @@
+# Chain: The Struggling Intern
+# Starts with "intern"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: intern
+  title: "The Struggling Intern"
+  art: tubes
+  ranks: [0, 3]
+  text: >-
+    The summer intern you have been assigned has just mislabeled 96 samples. They look like they are
+    about to cry.
+  choices:
+    - label: "Sit down and teach them a labeling system"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          They get it. By August they are running your assays better than you did at their age.
+        effects: {leadership: 1, rep: 3, energy: -5, flag: mentored_intern}
+      failure:
+        text: >-
+          Your explanation confuses them further, but at least you tried.
+        effects: {leadership: 1, energy: -8}
+    - label: "Relabel the samples yourself overnight"
+      result:
+        text: >-
+          You fix it, but the intern learns nothing and you get no sleep.
+        effects: {energy: -14, rep: 1}
+    - label: "Tell them to figure it out"
+      result:
+        text: >-
+          The intern stops asking questions. This will not end well.
+        effects: {rep: -3, leadership: -1}
+
+- id: intern_returns
+  title: "The Intern Is Now a VC"
+  art: handshake
+  ranks: [3, 7]
+  weight: 7
+  once: true
+  when: {after: [mentored_intern, 4]}
+  text: >-
+    The summer intern you once taught to label samples is now a rising associate at a venture fund.
+    They remember the labeling system. They also remember you.
+  choices:
+    - label: "Ask for an introduction to a partner"
+      result:
+        text: >-
+          A warm intro carries an unreasonable amount of weight. Two coffee meetings later, you have
+          a soft lead.
+        effects: {network: 2, rep: 5, runway: 5, unflag: mentored_intern}
+    - label: "Ask them to take a look at your program"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          They love it, and champion it inside the fund. Your program is suddenly "on the radar".
+        effects: {runway: 15, rep: 8, business: 1, unflag: mentored_intern}
+      failure:
+        text: >-
+          They pass politely but give you excellent feedback and a nice lunch.
+        effects: {rep: 2, business: 1, unflag: mentored_intern}
+    - label: "Just catch up over coffee"
+      result:
+        text: >-
+          A lovely, purposeless coffee. They tell you the labeling system is now their personality.
+        effects: {energy: 8, network: 1, unflag: mentored_intern}

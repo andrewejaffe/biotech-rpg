@@ -1,0 +1,75 @@
+# Chain: The Discount Antibodies
+# Starts with "sketchy_vendor"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: sketchy_vendor
+  title: "The Discount Antibodies"
+  art: tubes
+  phase: early
+  ranks: [0, 3]
+  weight: 0.9
+  text: >-
+    A new vendor offers the antibody you use at 40% off. They say it is "the same clone". The
+    datasheet has one blot and no validation data in your application. Your usual supplier's price
+    just went up again.
+  choices:
+    - label: "Switch to the cheaper antibody"
+      result:
+        text: >-
+          It arrives quickly and the first experiment looks fine. You move on.
+        effects: {program: 1, runway: 2, flag: sketchy_reagent}
+    - label: "Validate it side by side before switching"
+      check: {skill: science, dc: 10}
+      success:
+        text: >-
+          Side by side, it performs the same. You switch with a clear conscience and a validation
+          file.
+        effects: {runway: 3, rep: 2, science: 1}
+      failure:
+        text: >-
+          It gives extra bands the old one never did. You stay with your supplier.
+        effects: {energy: -4}
+    - label: "Stay with the trusted supplier"
+      result:
+        text: >-
+          More expensive, fully validated, and one less thing to worry about.
+        effects: {}
+
+- id: reagent_recall
+  title: "The Recall"
+  art: document
+  phase: early
+  ranks: [0, 5]
+  weight: 8
+  once: true
+  when: {after: [sketchy_reagent, 2]}
+  text: >-
+    An email arrives: the discount vendor is recalling every lot shipped last quarter after "a
+    labeling incident". Your lab notebook mentions those exact lots.
+  choices:
+    - label: "Rerun the affected experiments"
+      result:
+        text: >-
+          Painful and thorough. You are the only person in the lab with a spotless audit trail.
+        effects: {energy: -14, rep: 4, science: 1, unflag: sketchy_reagent}
+    - label: "Audit exactly what is affected and tell your PI up front"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You hand your PI a clean spreadsheet and a plan. They say, "This is how you handle a
+          problem."
+        effects: {rep: 7, leadership: 1, unflag: sketchy_reagent}
+      failure:
+        text: >-
+          The audit finds more than you wanted. The PI is calm but not thrilled.
+        effects: {rep: 1, energy: -10, unflag: sketchy_reagent}
+    - label: "Argue the data are still valid"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Controls prove the antibodies behaved. You keep your figure.
+        effects: {rep: 4, unflag: sketchy_reagent}
+      failure:
+        text: >-
+          A blot reveals a strange lane. The figure is retracted from the draft.
+        effects: {rep: -8, program: -2, unflag: sketchy_reagent}

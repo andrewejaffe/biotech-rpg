@@ -1,6 +1,7 @@
 /* Situational Awareness: puzzle solver and finder.
  *
- * Load after the game scripts and tools/simulate.js (it reuses seeded(), smartFocus() and bestChoice()).
+ * Load after the game scripts (art.js, gen/content.js, content.js, engine.js) and tools/simulate.js (it reuses
+ * seeded(), smartFocus() and bestChoice()). New puzzles go in content/puzzles.json.
  *   solvePuzzle(p, n)      shortest winning line within n quarters, or null (deterministic engine)
  *   puzzleStats(p)         { minTurns, solution, randomWin, firstMoves, winningFirstMoves }
  *   findPuzzles(opts)      replays seeded careers, snapshots every quarter with the events that really came next,

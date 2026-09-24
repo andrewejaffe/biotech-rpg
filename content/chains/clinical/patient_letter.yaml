@@ -1,0 +1,110 @@
+# Chain: A Letter With a Dog in It
+# Starts with "patient_letter"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: patient_letter
+  title: "A Letter With a Dog in It"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [1, 5]
+  weight: 0.8
+  text: >-
+    A patient writes to the study team: a two-page handwritten letter about what the trial means to
+    her family. It is folded around a photograph of a dog. The dog looks extremely pleased with the
+    whole situation.
+  choices:
+    - label: "Share it with the whole team"
+      result:
+        text: >-
+          Somebody reads it aloud. The room is quiet for a moment. Then twenty people go back to
+          work a little faster.
+        effects: {rep: 3, energy: 6, flag: letter}
+    - label: "Keep it in your desk drawer for hard days"
+      result:
+        text: >-
+          You know exactly which drawer. Some days you open it. Most days you just know it is there.
+        effects: {energy: 8, flag: letter}
+    - label: "Use it to argue for a patient-first design change"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          The team simplifies the visit schedule. Patient burden falls, and so does the drop-out
+          rate.
+        effects: {rep: 6, leadership: 1, program: 2, flag: letter}
+      failure:
+        text: >-
+          The suggestion is heard and politely filed under "Phase 4".
+        effects: {rep: 1, flag: letter}
+
+- id: patient_speaks
+  title: "She Will Bring Her Service Dog"
+  art: trophy
+  phase: clinical
+  ranks: [3, 7]
+  weight: 7
+  once: true
+  when: {after: [letter, 3]}
+  text: >-
+    The patient who wrote the letter offers to speak at your company all-hands, and possibly at an
+    investor event. She asks whether her service dog can come. Legal reviews what she can say about
+    the trial while it is ongoing.
+  choices:
+    - label: "Invite her to the all-hands"
+      result:
+        text: >-
+          She talks about her life with the disease, not about the drug. The room is completely
+          quiet. Everyone leaves knowing why they are here.
+        effects: {rep: 8, leadership: 1, energy: 6, flag: patient_voice, unflag: letter}
+    - label: "Invite her to a patient panel at the investor event"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          She joins a carefully prepared panel on the burden of the disease. Several investors ask
+          for follow-up meetings.
+        effects: {runway: 14, rep: 8, business: 1, flag: patient_voice, unflag: letter}
+      failure:
+        text: >-
+          An analyst later describes the panel as "emotional marketing". It stings.
+        effects: {rep: -2, flag: patient_voice, unflag: letter}
+    - label: "Thank her warmly and keep it private"
+      result:
+        text: >-
+          A kind note and nothing more. It respects the line between patient and company.
+        effects: {rep: 2, energy: 4, unflag: letter}
+
+- id: patient_legacy
+  title: "The Photo in the Lobby"
+  art: trophy
+  phase: clinical
+  ranks: [5, 7]
+  weight: 6
+  once: true
+  when: {after: [patient_voice, 4]}
+  text: >-
+    Years later, she is still on the drug through the open-label extension. She sends the company a
+    photo from her daughter's graduation, with permission to share it. It goes on the lobby wall,
+    next to the approval letter.
+  choices:
+    - label: "Write back personally"
+      result:
+        text: >-
+          A handwritten note. She replies. You keep both.
+        effects: {rep: 10, energy: 14, clinical: 1, unflag: patient_voice}
+    - label: "Establish a standing patient advisory council"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Patients now review every new protocol before it goes to sites. Trials get simpler and
+          enrollment improves.
+        effects: {rep: 12, leadership: 1, program: 3, unflag: patient_voice}
+      failure:
+        text: >-
+          The council meets twice, then struggles to keep members engaged.
+        effects: {rep: 4, unflag: patient_voice}
+    - label: "Share the story at the next all-hands"
+      result:
+        text: >-
+          New employees who joined long after the trial see why it mattered.
+        effects: {energy: 8, rep: 3, unflag: patient_voice}

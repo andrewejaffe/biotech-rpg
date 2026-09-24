@@ -1,0 +1,73 @@
+# Chain: The Friday Project
+# Starts with "skunkworks"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: skunkworks
+  title: "The Friday Project"
+  art: flask
+  ranks: [1, 4]
+  weight: 0.9
+  text: >-
+    You have an idea that is not on anyone's roadmap. You could chase it on Friday afternoons and
+    "borrow" a plate reader nobody is using. It would be, technically, a secret.
+  choices:
+    - label: "Start the skunkworks project"
+      result:
+        text: >-
+          You now have a secret. It feels wonderful and slightly illegal.
+        effects: {energy: -8, science: 1, flag: skunkworks}
+    - label: "Pitch it openly to your manager"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Your manager says, "Interesting. Do it, but tell nobody I said yes." That is basically a
+          yes.
+        effects: {rep: 4, program: 2, leadership: 1}
+      failure:
+        text: >-
+          "Great idea. Not now." Not now is a forever word.
+        effects: {rep: 0}
+    - label: "Leave it as a thought"
+      result:
+        text: >-
+          The thought is nice. It stays that way.
+        effects: {energy: 2}
+
+- id: skunkworks_reveal
+  title: "Friday Afternoon, Revealed"
+  art: document
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [skunkworks, 3]}
+  text: >-
+    Your side project has produced a genuinely interesting result. It has also produced three months
+    of instrument time billed to the main program's cost code, which finance has just noticed.
+  choices:
+    - label: "Present the result and propose making it official"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You present it well and explain the billing honestly. The VP gives it a project code and a
+          budget.
+        effects: {rep: 10, program: 5, leadership: 1, unflag: skunkworks}
+      failure:
+        text: >-
+          The result impresses people. The billing question annoys a few of them.
+        effects: {rep: 2, program: 3, unflag: skunkworks}
+    - label: "Frame it as an exploratory study you had discussed with your manager"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Your manager remembers the conversation and backs you. The billing is reallocated.
+        effects: {rep: 6, program: 3, unflag: skunkworks}
+      failure:
+        text: >-
+          Your manager does not remember approving anything.
+        effects: {rep: -5, unflag: skunkworks}
+    - label: "Explain everything to your manager first"
+      result:
+        text: >-
+          Awkward, honest, and well received. You get a project code and a reminder about cost
+          codes.
+        effects: {rep: 5, program: 2, energy: -4, unflag: skunkworks}

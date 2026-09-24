@@ -1,0 +1,1301 @@
+# Data events
+# Data science: analysis, pipelines, models, statistics, clinical data. Data-track.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: batch_effect
+  title: "Batch Effect"
+  art: chart
+  track: data
+  unlock: 6
+  phase: early
+  ranks: [0, 4]
+  text: >-
+    Your clustering shows two beautiful, tight groups. Everyone is thrilled about a "new subtype".
+    You notice the groups line up perfectly with which technician ran the samples.
+  choices:
+    - label: "Correct for the batch effect and re-run the analysis"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The subtypes vanish, but a smaller, real signal appears underneath. Your careful work
+          saves the team from a public embarrassment.
+        effects: {rep: 7, data: 1, program: 2}
+      failure:
+        text: >-
+          The correction eats the signal too. Ambiguity all round.
+        effects: {rep: 1, data: 1, energy: -8}
+    - label: "Ask the bench team to re-run a randomized plate layout"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The wet-lab team is glad to help. The new run is clean, and you get a reputation as
+          someone who makes both sides better.
+        effects: {network: 1, rep: 4, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          They are swamped. The re-run is postponed indefinitely.
+        effects: {energy: -4}
+    - label: "Present the subtypes and hope no one asks"
+      result:
+        text: >-
+          A postdoc asks about the technician column. You have never wanted a floor to swallow you
+          more.
+        effects: {rep: -6, integrity: 1}
+
+- id: ml_model
+  title: "The Model That Works Too Well"
+  art: chart
+  track: data
+  unlock: 6
+  phase: early
+  ranks: [1, 6]
+  text: >-
+    Your machine-learning model predicts compound activity with 98% accuracy. The team wants to base
+    the next round of synthesis on it. Something feels off.
+  choices:
+    - label: "Audit the training data for leakage"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Duplicate compounds across train and test sets. Fixed, the model is a modest but real 74%.
+          Everyone trusts it more for the transparency.
+        effects: {rep: 6, data: 1, program: 2}
+      failure:
+        text: >-
+          You find nothing conclusive. The model goes ahead with a big asterisk.
+        effects: {program: 1, energy: -8}
+    - label: "Validate it with a blinded experiment at the bench"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Wet-lab confirms 8 out of 10 top predictions. The model earns its stripes.
+        effects: {program: 4, science: 1, data: 1, rep: 5}
+      failure:
+        text: >-
+          Only 2 of 10 hold up. The team goes back to the drawing board.
+        effects: {program: -1, energy: -8, data: 1}
+    - label: "Ship it and celebrate the win"
+      result:
+        text: >-
+          The synthesis round produces mostly duds. Nobody blames the model. Yet.
+        effects: {program: -2, rep: -3, runway: -3}
+
+- id: nb_final_v7
+  title: "final_v7_REAL"
+  art: chart
+  track: data
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    The lab's analysis lives in seven notebooks and an Excel file named
+    "final_v7_REAL_use_this_one". The PI wants the figure "just like last time". Nobody remembers
+    which time.
+  choices:
+    - label: "Build a reproducible pipeline with version control"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          Now anyone can rerun the analysis with one command. The lab treats you like a wizard with
+          a git repo.
+        effects: {data: 1, rep: 5, program: 1}
+      failure:
+        text: >-
+          Halfway through, you find a bug in the original analysis. Progress, but painful.
+        effects: {data: 1, rep: 1, energy: -10}
+    - label: "Teach the lab the basics of version control"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Six people install git. Two of them use it. You call this a win.
+        effects: {leadership: 1, rep: 3}
+      failure:
+        text: >-
+          Someone commits their password. This lesson is now permanent.
+        effects: {leadership: 1, rep: -1}
+    - label: "Email the Excel file again"
+      result:
+        text: >-
+          It is now final_v8_REAL_actually_use_this_one. The cycle continues.
+        effects: {}
+
+- id: p_hacking
+  title: "p = 0.07"
+  art: chart
+  track: data
+  unlock: 6
+  ranks: [0, 3]
+  text: >-
+    Your PI looks at p = 0.07 and says, "Can we make that less than 0.05?" with the smile of someone
+    who has done this before.
+  choices:
+    - label: "Report it honestly as a trend"
+      result:
+        text: >-
+          The PI sighs, and quietly respects it. The reviewers will be another story.
+        effects: {rep: 3, program: -1, data: 1}
+    - label: "Find a legitimate covariate model that captures the effect"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Adjusting for batch and sex gives p = 0.03, and it is legitimate. You write the methods
+          section like a lawyer.
+        effects: {rep: 6, data: 1, program: 1}
+      failure:
+        text: >-
+          No model gets you there. The PI's smile fades slightly.
+        effects: {data: 1, energy: -6}
+    - label: "Try 47 slightly different tests and report the best"
+      check: {skill: data, dc: 10}
+      success:
+        text: >-
+          You find p = 0.048. You feel dirty in a very specific, statistical way.
+        effects: {rep: 3, program: 1}
+      failure:
+        text: >-
+          A reviewer asks about multiple comparisons. The room gets very quiet.
+        effects: {rep: -10, integrity: 1}
+
+- id: cluster_crash
+  title: "Cluster Down"
+  art: coffee
+  track: data
+  unlock: 6
+  ranks: [1, 4]
+  text: >-
+    The HPC cluster goes down 36 hours before a submission deadline. The status page says
+    "investigating", which historically means "sleeping".
+  choices:
+    - label: "Optimize your code to run on a laptop"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You vectorize three loops and cut runtime from 30 hours to 40 minutes. Your laptop glows
+          like a small sun.
+        effects: {data: 1, rep: 6, program: 1}
+      failure:
+        text: >-
+          The laptop tries. The laptop dies. So does part of the deadline.
+        effects: {energy: -10, rep: -1}
+    - label: "Sweet-talk the sysadmin"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          You bring cookies. The cluster is back in two hours. The sysadmin adds you to the "good
+          users" list.
+        effects: {network: 1, rep: 4}
+      failure:
+        text: >-
+          The sysadmin is at a wedding. The wedding is in Bali.
+        effects: {energy: -6}
+    - label: "Rent cloud compute on the company card"
+      result:
+        text: >-
+          It works. Finance later asks why the bill includes 400 GPU hours.
+        effects: {runway: -5, program: 2, rep: 1}
+
+- id: dashboard_demand
+  title: "A Dashboard, With AI"
+  art: chart
+  track: data
+  unlock: 6
+  ranks: [1, 4]
+  text: >-
+    A VP has requested a dashboard "with AI". When asked what it should show, they said, "Insights."
+  choices:
+    - label: "Scope it properly with the stakeholder"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Turns out they need three numbers. You build them in a day. The VP tells everyone you are
+          a genius.
+        effects: {rep: 6, business: 1}
+      failure:
+        text: >-
+          The VP cannot name a single number. The meeting lasts an hour.
+        effects: {energy: -6}
+    - label: "Build something impressive anyway"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You ship a beautiful interactive dashboard. The VP demos it at the all-hands. Applause.
+        effects: {rep: 7, data: 1, energy: -8}
+      failure:
+        text: >-
+          Nobody opens it after the first week. It has a lovely animation, though.
+        effects: {rep: 0, energy: -10}
+    - label: "Add a chatbot that answers every question with \"Insights: none\""
+      result:
+        text: >-
+          A viral moment at the company. HR would like a word. Your team has never loved you more.
+        effects: {rep: -2, network: 1}
+
+- id: single_cell_atlas
+  title: "1.2 Million Cells"
+  art: chart
+  track: data
+  unlock: 8
+  phase: early
+  ranks: [2, 5]
+  text: >-
+    A single-cell dataset of 1.2 million cells lands on your laptop. Fans spin. The dataset looks
+    back at you.
+  choices:
+    - label: "Dig for a rare cell population"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Buried in cluster 41 is a tiny population that expresses your target and nothing else. It
+          is the finding of the year.
+        effects: {program: 6, data: 1, rep: 8}
+      failure:
+        text: >-
+          You find a lot of beautiful clusters and no story. The heatmap is very pretty.
+        effects: {data: 1, energy: -10}
+    - label: "Recruit a biologist to annotate the clusters"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Their eye for biology is exactly what the analysis needed. You co-author a strong paper.
+        effects: {program: 4, network: 1, rep: 6}
+      failure:
+        text: >-
+          They are booked for six weeks. The dataset waits.
+        effects: {energy: -4}
+    - label: "Downsample to 10,000 cells and hope for the best"
+      result:
+        text: >-
+          It runs in eight minutes. It shows exactly what you would expect. Fine.
+        effects: {program: 1}
+
+- id: model_drift
+  title: "The Model Has Opinions"
+  art: chart
+  track: data
+  unlock: 8
+  phase: early
+  ranks: [3, 6]
+  text: >-
+    Your prediction model was accurate until the lab switched instrument vendors. Now it predicts
+    that everything is "mostly fine" with 100% confidence.
+  choices:
+    - label: "Recalibrate with the new instrument's data"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          A quick transfer-learning trick brings accuracy back. Wet-lab hugs you. You are unprepared
+          for the hug.
+        effects: {program: 4, data: 1, rep: 6}
+      failure:
+        text: >-
+          Recalibration only half works. The model is now "somewhat fine".
+        effects: {program: 1, energy: -8}
+    - label: "Rally the team to re-collect matched training data"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Two weeks of coordinated effort produce a much better dataset. Your model is stronger than
+          ever.
+        effects: {program: 4, leadership: 1, rep: 5, energy: -10}
+      failure:
+        text: >-
+          The team is grumpy and the data are patchy. The model is still moody.
+        effects: {energy: -12, rep: -1}
+    - label: "Retire the model and go back to gut feelings"
+      result:
+        text: >-
+          The gut feelings turn out to be roughly as accurate. Uncomfortably.
+        effects: {program: -1, rep: -1}
+
+- id: ai_hype
+  title: "AI-First"
+  art: boardroom
+  track: data
+  unlock: 7
+  ranks: [3, 7]
+  text: >-
+    The board wants the company to be "AI-first". Marketing has already updated the website. Nobody
+    has decided what the AI should actually do, and you have been asked to present a plan next
+    month.
+  choices:
+    - label: "Define one concrete, valuable use case"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          You pick patient stratification and build a small, honest prototype. It improves the trial
+          design, and the board gets a real example.
+        effects: {program: 4, rep: 8, data: 1}
+      failure:
+        text: >-
+          The use case is sound but the data are thin. You spend a quarter learning how thin.
+        effects: {energy: -10, rep: 1}
+    - label: "Turn it into a fundraising story"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Investors like a credible data strategy. It helps the next financing.
+        effects: {runway: 12, rep: 5, business: 1}
+      failure:
+        text: >-
+          An investor asks for a demo. There is no demo yet.
+        effects: {rep: -6, runway: -2}
+    - label: "Describe the existing statistical models as \"AI-driven\" in the deck"
+      result:
+        text: >-
+          Technically defensible, and a little embarrassing when a data scientist in the audience
+          asks for details.
+        effects: {rep: 2, runway: 2}
+
+- id: data_swamp
+  title: "The Data Swamp"
+  art: building
+  track: data
+  unlock: 8
+  ranks: [4, 7]
+  text: >-
+    The company's data lake has become a data swamp. Files named "results (2)(copy)" date back to
+    2014. A raccoon could hide in there, and someone suspects one has.
+  choices:
+    - label: "Rally the teams for a cleanup sprint"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Cleanup Friday becomes a company tradition. You find a lost dataset that saves an
+          experiment.
+        effects: {rep: 6, leadership: 1, program: 3}
+      failure:
+        text: >-
+          Everyone agrees it's important and nobody does it. The raccoon smirks.
+        effects: {rep: -1, energy: -4}
+    - label: "Fund a data-engineering team"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The budget passes. In six months you have a real data platform and a team with hoodies.
+        effects: {program: 4, business: 1, rep: 5, runway: -4}
+      failure:
+        text: >-
+          Finance says "not this year." The swamp grows.
+        effects: {rep: -1}
+    - label: "Put a fence around it and label it \"historical\""
+      result:
+        text: >-
+          The swamp is now officially an archive. The raccoon has tenure.
+        effects: {rep: 0}
+
+- id: code_review_war
+  title: "The Code Review Wars"
+  art: coffee
+  track: data
+  unlock: 6
+  ranks: [1, 5]
+  text: >-
+    A code review on a 12-line change has hit 84 comments. The argument is about variable names.
+    Both sides quote a style guide. One side quotes a style guide from a company that no longer
+    exists.
+  choices:
+    - label: "Propose a style guide and end the war"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You draft a one-page style guide and everyone reluctantly agrees. It becomes a legend, and
+          a laminated poster.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          The style guide has two authors and no consensus. You start a second war.
+        effects: {energy: -6}
+    - label: "Fix it with a linter and a bot"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          The bot enforces the rules impartially. Everyone hates the bot, and each other a little
+          less.
+        effects: {rep: 4, data: 1}
+      failure:
+        text: >-
+          The bot has a bug. It rejects every change with a stern "No."
+        effects: {energy: -6, rep: 0}
+    - label: "Approve it and go to lunch"
+      result:
+        text: >-
+          The merge goes through. The variable is named "x2_final". Someone will find it in 2030.
+        effects: {energy: 4, rep: -1}
+
+- id: synthetic_control
+  title: "A Control Arm That Doesn't Exist"
+  art: chart
+  track: data
+  unlock: 8
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    Recruiting a control arm for your rare-disease trial is nearly impossible. An idea: build a
+    synthetic control from historical data. Clinicians are skeptical. Regulators are curious. A
+    patient advocate is enthusiastic.
+  choices:
+    - label: "Build and validate the synthetic control rigorously"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          Your validation shows the synthetic arm matches real controls to within a few percent. The
+          FDA agrees to review it.
+        effects: {program: 6, data: 1, rep: 9}
+      failure:
+        text: >-
+          The validation is careful but reveals unavoidable bias. You describe it honestly and lose
+          some hype.
+        effects: {program: 2, rep: 3, energy: -8}
+    - label: "Win over the skeptical clinicians first"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A skeptical lead reads your method and asks for co-authorship. The skeptics come around.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The clinicians are unmoved. You gain a whole new respect for their patience.
+        effects: {energy: -6}
+    - label: "Stick with the traditional, slow trial design"
+      result:
+        text: >-
+          The trial goes on at the speed of enrollment. Patients wait.
+        effects: {program: 1, rep: 0, energy: -2}
+
+- id: interim_analysis
+  title: "The Interim Look"
+  art: document
+  track: data
+  unlock: 8
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 45}
+  text: >-
+    The data monitoring committee wants an interim analysis. The statistician has asked you for a
+    plan. The CEO has asked you for good news. These are, at this moment, in tension.
+  choices:
+    - label: "Pre-specify the analysis and protect the trial's integrity"
+      check: {skill: data, dc: 16}
+      success:
+        text: >-
+          Your careful plan holds up. The committee recommends the trial continue, unchanged. Your
+          calm is legendary.
+        effects: {program: 6, data: 1, rep: 10}
+      failure:
+        text: >-
+          The plan is fine, but the results are ambiguous. The committee asks for another look in
+          six months.
+        effects: {program: 1, rep: 2, energy: -8}
+    - label: "Manage the CEO's expectations with clear communication"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You turn a tense conversation into an educational one. The CEO leaves calmer and slightly
+          better at statistics.
+        effects: {rep: 8, leadership: 1}
+      failure:
+        text: >-
+          The CEO leaves with a single phrase: "So, no news?" You wince.
+        effects: {rep: -2, energy: -6}
+    - label: "Peek early and adjust the plan"
+      result:
+        text: >-
+          A statistician gasps somewhere. The trial's credibility takes a hit and you feel it in
+          your bones.
+        effects: {program: -3, rep: -10, integrity: 1}
+
+- id: rwe_dataset
+  title: "Real-World Evidence"
+  art: chart
+  track: data
+  unlock: 8
+  phase: late
+  ranks: [4, 7]
+  text: >-
+    An insurer offers a huge real-world dataset: millions of patients, five years of records, and a
+    data-use agreement written by someone who loved commas. The dataset could support an argument
+    for your drug. It could also be a mess.
+  choices:
+    - label: "Curate the dataset and produce a rigorous analysis"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          Your analysis is clean, and the results are supportive. A regulatory contact says
+          "Interesting" for the first time.
+        effects: {program: 4, data: 1, rep: 8}
+      failure:
+        text: >-
+          The dataset is messier than promised. You spend months finding out what "unknown" means.
+        effects: {energy: -12, rep: 1}
+    - label: "Negotiate a clean, sensible data agreement"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          You cut the agreement from 40 pages to 12, and remove three suspicious commas. Everyone is
+          delighted.
+        effects: {rep: 6, business: 1, runway: 2}
+      failure:
+        text: >-
+          The insurer wants an exclusive and a small ransom. You say no, politely.
+        effects: {rep: 0, energy: -4}
+    - label: "Pass on the data"
+      result:
+        text: >-
+          An easy, safe choice. The dataset goes to a competitor, who writes a paper.
+        effects: {rep: -2}
+
+- id: gpu_budget
+  title: "The GPU Bill"
+  art: money
+  track: data
+  unlock: 7
+  ranks: [3, 7]
+  text: >-
+    Finance has forwarded you the monthly cloud bill with a single line: "Please explain." It is
+    more than the bill for the entire lab. A model has been training since the previous quarter. It
+    has, apparently, been very thorough.
+  choices:
+    - label: "Optimize the training and cut cost by half"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          You find a few wasteful settings and a rogue job. The bill drops 60%. Finance sends you a
+          gift card.
+        effects: {runway: 8, data: 1, rep: 5}
+      failure:
+        text: >-
+          You save 20%. The rogue job was the least of the issues.
+        effects: {runway: 2, energy: -6}
+    - label: "Make the business case for the spend"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Your case shows the model saved three months of lab work. Finance nods and approves a
+          small increase.
+        effects: {runway: 0, rep: 7, business: 1}
+      failure:
+        text: >-
+          Finance is unmoved by "future value" and asks for "current revenue".
+        effects: {rep: -2}
+    - label: "Kill the job and start over next quarter"
+      result:
+        text: >-
+          A clean but expensive lesson. The model was 91% done.
+        effects: {runway: 3, program: -1, energy: -4}
+
+- id: unblinding_temptation
+  title: "The Temptation to Peek"
+  art: chart
+  track: data
+  unlock: 7
+  phase: clinical
+  ranks: [3, 7]
+  when: {program_at_least: 30}
+  text: >-
+    You are the only person with access to the unblinded data, and a very senior executive has just
+    asked, casually, "So... how's it looking?" It is the kind of question that ends careers or makes
+    them.
+  choices:
+    - label: "Politely and firmly decline to share anything"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The executive is embarrassed. Two weeks later, they thank you for keeping the firewall
+          intact. You feel about ten feet tall.
+        effects: {rep: 9, leadership: 1, data: 1}
+      failure:
+        text: >-
+          The executive is not embarrassed, and slightly annoyed.
+        effects: {rep: 1, energy: -6}
+    - label: "Explain the statistical reasons clearly and kindly"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your explanation is clear and warm. The executive nods slowly and says, "Right. Of
+          course."
+        effects: {rep: 8, data: 1}
+      failure:
+        text: >-
+          Your explanation contains the word "alpha-spending" and ends the conversation.
+        effects: {rep: 1}
+    - label: "Give a vague hint"
+      result:
+        text: >-
+          The hint is remembered. The firewall is not. This will end badly, sooner or later.
+        effects: {rep: -8, integrity: 1}
+
+- id: dirty_labs_dataset
+  title: "The Unit Conversion"
+  art: chart
+  track: data
+  unlock: 6
+  phase: clinical
+  ranks: [1, 5]
+  text: >-
+    A lab dataset has hemoglobin values in three different units, one column labeled "value", and a
+    patient whose weight is listed as 7 kg. He is described elsewhere as "an adult man". Your model
+    is very confident about him.
+  choices:
+    - label: "Build a careful cleaning pipeline and document every decision"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The pipeline finds 340 problems and fixes 337. The remaining three are marked "Do not
+          touch". Everyone is impressed.
+        effects: {rep: 6, data: 1, program: 2}
+      failure:
+        text: >-
+          The pipeline works, but the documentation is one sentence long: "Fixed stuff."
+        effects: {rep: 1}
+    - label: "Work with the clinical team to understand the source"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          A coordinator explains it in ten minutes: the 7 kg patient is the baby's mother's weight
+          in stones. Everything makes sense now.
+        effects: {rep: 5, clinical: 1, data: 1}
+      failure:
+        text: >-
+          The clinical team is unreachable until next week. You keep the confidence and the
+          questions.
+        effects: {energy: -4}
+    - label: "Drop the outliers and move on"
+      result:
+        text: >-
+          The model is happier. Everybody else is fine. A reviewer, somewhere, has begun a strongly
+          worded email.
+        effects: {rep: -3, program: 1}
+
+- id: cdisc_standards
+  title: "The Standards Committee"
+  art: document
+  track: data
+  unlock: 7
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    The regulators want your data in a specific standardized format. The format has 1,200 pages of
+    documentation, four versions, and an acronym that contains another acronym. A consultant offers
+    to convert it all "for a modest fee".
+  choices:
+    - label: "Learn the standard and build the conversion pipeline yourself"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          After a week of reading and a night of typing, your pipeline produces a flawless
+          submission package. You are, briefly, an expert.
+        effects: {data: 1, rep: 8, program: 3}
+      failure:
+        text: >-
+          The pipeline works for 90% of the data. The other 10% is a haunted forest.
+        effects: {energy: -10, rep: 2}
+    - label: "Negotiate a fixed-price contract with the consultant"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A clear scope and a clean price. The consultant delivers on time. The regulators smile.
+        effects: {rep: 6, business: 1, runway: -3}
+      failure:
+        text: >-
+          The "modest fee" grows a friend. Then another friend.
+        effects: {runway: -8, energy: -4}
+    - label: "Submit in the wrong format and see what happens"
+      result:
+        text: >-
+          A polite rejection email arrives. It has 47 attachments.
+        effects: {rep: -4, program: -1}
+
+- id: dashboard_of_doom
+  title: "Eighty-Four Widgets"
+  art: chart
+  track: data
+  unlock: 6
+  ranks: [2, 6]
+  text: >-
+    An executive wanted "a single view of the whole pipeline". The dashboard now has 84 widgets.
+    While checking it, you notice that the enrollment widget the CEO quotes every week has been
+    reading from a table that stopped updating in March.
+  choices:
+    - label: "Fix the data feed and cut the dashboard to the numbers that matter"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Accurate data, five key tiles, and a note explaining the March problem. The CEO thanks you
+          for catching it before the board did.
+        effects: {rep: 6, data: 1, business: 1}
+      failure:
+        text: >-
+          The feed is fixed, but the widget count creeps back up within a month.
+        effects: {rep: 2, energy: -6}
+    - label: "Tie each metric to a decision and an owner"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Every tile now has an owner and a threshold that triggers action. People start using it.
+        effects: {rep: 7, business: 1}
+      failure:
+        text: >-
+          Owners are assigned. Nobody looks at the thresholds.
+        effects: {rep: 1}
+    - label: "Fix the feed quietly and add the widgets on the request list"
+      result:
+        text: >-
+          The numbers are right again. The dashboard now has 91 widgets.
+        effects: {rep: 0, energy: 4, network: 1}
+
+- id: sql_queue
+  title: "The Request Queue"
+  art: coffee
+  track: data
+  unlock: 6
+  ranks: [0, 2]
+  text: >-
+    You have 23 open data requests. Most are "quick pulls". One asks for "all the data". Another was
+    submitted by someone who left the company in March. Your manager asks why the queue keeps
+    growing.
+  choices:
+    - label: "Build a self-service dashboard for the top five requests"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          Half the requests disappear in a month. The other half get better, because people now know
+          what they are asking for.
+        effects: {data: 1, rep: 6}
+      failure:
+        text: >-
+          The dashboard works, but nobody uses it until you demo it twice.
+        effects: {data: 1, energy: -6}
+    - label: "Set up a simple intake form and triage with your manager"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          Clear priorities and a two-line form. The queue becomes a list instead of a mood.
+        effects: {leadership: 1, rep: 4}
+      failure:
+        text: >-
+          The form gets filled in with "urgent" on every request.
+        effects: {energy: -4}
+    - label: "Work late and clear the queue"
+      result:
+        text: >-
+          The queue is empty on Friday. It is full again by Tuesday.
+        effects: {energy: -12, rep: 2}
+
+- id: excel_error
+  title: "The Spreadsheet in the Board Deck"
+  art: chart
+  track: data
+  unlock: 6
+  ranks: [0, 3]
+  text: >-
+    While checking a board slide, you find that its main chart comes from a spreadsheet where a
+    lookup silently matched the wrong rows. The error has been in three previous board decks. The
+    deck goes out tomorrow.
+  choices:
+    - label: "Fix it, quantify the impact, and tell your manager tonight"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          The corrected number is smaller but still positive. Your manager is grateful you caught it
+          before the board did.
+        effects: {data: 1, rep: 7}
+      failure:
+        text: >-
+          You fix it, but the impact takes a week to fully understand.
+        effects: {rep: 3, energy: -8}
+    - label: "Quietly fix the chart and say nothing about the old decks"
+      result:
+        text: >-
+          The new deck is right. The old ones are wrong forever, and one day someone will compare
+          them.
+        effects: {rep: -2}
+    - label: "Rebuild the analysis in code so it cannot happen again"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          A tested script replaces the spreadsheet. The board numbers are reproducible for the first
+          time.
+        effects: {data: 1, rep: 5, energy: -6}
+      failure:
+        text: >-
+          The script works, but the finance team keeps using the spreadsheet anyway.
+        effects: {energy: -6}
+
+- id: only_data_person
+  title: "The Only Data Person"
+  art: coffee
+  track: data
+  unlock: 6
+  ranks: [0, 2]
+  text: >-
+    You are the only person at the company who can write code. In a single week you are asked to
+    analyze a screen, fix the printer server, build a slide template, and explain p-values to the
+    CFO.
+  choices:
+    - label: "Push back on the IT tasks and protect the science work"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          You explain the trade-off politely and clearly. IT support is outsourced, and your job is
+          analysis again.
+        effects: {leadership: 1, rep: 4}
+      failure:
+        text: >-
+          The printer is still your problem. At least now everyone knows it is not your job.
+        effects: {energy: -4}
+    - label: "Teach two scientists enough coding to help themselves"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          Two scientists can now run basic analyses. Your requests drop by a third.
+        effects: {data: 1, rep: 5, leadership: 1}
+      failure:
+        text: >-
+          The scientists try hard. One of them now messages you every time an error appears.
+        effects: {energy: -6}
+    - label: "Do everything"
+      result:
+        text: >-
+          You are indispensable and exhausted.
+        effects: {energy: -14, rep: 2}
+
+- id: sap_writing
+  title: "The Statistical Analysis Plan"
+  art: document
+  track: data
+  unlock: 7
+  phase: translation
+  ranks: [1, 5]
+  text: >-
+    The statistical analysis plan must be finalized before any data are unblinded. The clinicians
+    want twelve secondary endpoints. The regulator wants the primary analysis to be airtight. You
+    want everyone to agree on how missing data are handled before, not after.
+  choices:
+    - label: "Write a tight plan with clear estimands and sensitivity analyses"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Every endpoint has a defined estimand, and missing data have a plan. The regulator accepts
+          it without comments.
+        effects: {data: 1, rep: 7, program: 2}
+      failure:
+        text: >-
+          The plan is solid, but two secondary endpoints are ambiguous. You amend it later.
+        effects: {energy: -6, program: 1}
+    - label: "Negotiate the endpoint list down with the clinicians"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Twelve secondary endpoints become five meaningful ones. The trial is better powered for
+          what matters.
+        effects: {clinical: 1, rep: 6}
+      failure:
+        text: >-
+          The clinicians keep eleven. The multiplicity section becomes long.
+        effects: {energy: -6}
+    - label: "Include everything and adjust for multiplicity later"
+      result:
+        text: >-
+          "Later" is when the regulator asks how you controlled the error rate.
+        effects: {rep: -3}
+
+- id: missing_data
+  title: "Missing Data"
+  art: chart
+  track: data
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  text: >-
+    Thirty percent of patients in one arm dropped out before the primary timepoint, mostly because
+    of side effects. The primary analysis assumes the missing data are missing at random. You are
+    fairly sure they are not.
+  choices:
+    - label: "Run tipping-point and reference-based sensitivity analyses"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          The result survives every plausible assumption. You can say that with confidence, and the
+          regulator can check it.
+        effects: {data: 1, rep: 8, program: 2}
+      failure:
+        text: >-
+          The result holds under most assumptions and breaks under the most pessimistic one. You
+          report both.
+        effects: {data: 1, rep: 4}
+    - label: "Work with the clinical team to recover follow-up data"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Sites contact dropouts for a final assessment. You recover half the missing data.
+        effects: {clinical: 1, rep: 6, program: 1}
+      failure:
+        text: >-
+          Few patients respond. The effort is right, and the data stay missing.
+        effects: {energy: -6}
+    - label: "Report only the primary analysis"
+      result:
+        text: >-
+          The regulator asks for the sensitivity analyses anyway, and wonders why you did not
+          include them.
+        effects: {rep: -4}
+
+- id: unblinding_day
+  title: "The Unblinding Leak"
+  art: phone
+  track: data
+  unlock: 8
+  phase: clinical
+  ranks: [3, 6]
+  when: {program_at_least: 45}
+  text: >-
+    An email from the randomization vendor with treatment codes has been sent to a distribution list
+    that includes two study managers. They say they did not open it. The trial is still ongoing.
+  choices:
+    - label: "Document the breach and assess the impact on trial integrity"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Access logs confirm the attachment was never opened. Your impact assessment is filed, and
+          the trial continues cleanly.
+        effects: {data: 1, rep: 7}
+      failure:
+        text: >-
+          One attachment was opened. The two managers are moved off the study and the breach is
+          reported.
+        effects: {rep: 3, energy: -8}
+    - label: "Coordinate the response with quality and the vendor"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          The vendor fixes the distribution list, and a new blinding process is in place within a
+          week.
+        effects: {leadership: 1, rep: 6}
+      failure:
+        text: >-
+          The vendor is slow to respond. The fix takes a month.
+        effects: {energy: -6}
+    - label: "Ask the managers to delete the email and move on"
+      result:
+        text: >-
+          An auditor finds it a year later. The question "why was this not documented?" has no good
+          answer.
+        effects: {rep: -6, integrity: 1}
+
+- id: crispr_hits
+  title: "The CRISPR Screen Lit Up"
+  art: chart
+  track: data
+  unlock: 6
+  phase: discovery
+  ranks: [0, 4]
+  text: >-
+    A genome-wide CRISPR screen returns 412 hits. The biologists are thrilled. The statistician is
+    calm. The statistician is very calm, in the way of a person who has seen a lot of screens.
+  choices:
+    - label: "Build a robust scoring pipeline and rank the hits"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Your ranking surfaces a dozen targets with convincing orthogonal support. One of them is
+          very interesting.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The ranking looks convincing and mostly recapitulates known biology. Reassuring and dull.
+        effects: {data: 1, rep: 2}
+    - label: "Work with the biologists to design validation experiments"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A joint validation plan tests the top twenty in parallel. Nine confirm. The team buys you
+          a plant.
+        effects: {program: 3, network: 1, rep: 5}
+      failure:
+        text: >-
+          The plan is thorough and enormous. The validation takes months.
+        effects: {energy: -8}
+    - label: "Pick the top five and go"
+      result:
+        text: >-
+          Sometimes speed is the best statistic. Sometimes it isn't.
+        effects: {program: 1, rep: -1}
+
+- id: genetics_support
+  title: "What Does Human Genetics Say?"
+  art: chart
+  track: data
+  unlock: 6
+  phase: discovery
+  ranks: [1, 5]
+  text: >-
+    Someone asks whether human genetics supports your target. You look at the large biobank data.
+    You find nothing. You look again. You find a rare loss-of-function variant that shows up in
+    exactly forty people, none of whom seem sad about it.
+  choices:
+    - label: "Analyze the carriers carefully and build the genetic case"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Carriers of the variant have protection against exactly the disease you are targeting. It
+          is the kind of support programs are built on.
+        effects: {program: 5, data: 1, rep: 9}
+      failure:
+        text: >-
+          The carriers are healthy and confounded by ancestry. You honestly report a "maybe".
+        effects: {data: 1, rep: 3}
+    - label: "Partner with the biobank for deeper phenotyping"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The biobank agrees to a collaboration. The extra phenotyping is gold.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The biobank's queue is long. Paperwork appears.
+        effects: {energy: -6}
+    - label: "Move on without the genetics"
+      result:
+        text: >-
+          You are a bit exposed on this. The competitor, who has the genetics, is definitely not.
+        effects: {rep: -2}
+
+- id: hit_triage
+  title: "Ten Thousand Hits"
+  art: tubes
+  track: data
+  unlock: 6
+  phase: discovery
+  ranks: [0, 4]
+  text: >-
+    The high-throughput screen returned ten thousand hits. The chemists asked for fifty. A robot,
+    somewhere, is quietly proud.
+  choices:
+    - label: "Design a triage funnel with clear filters"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          A crisp funnel drops the list to 60 sensible compounds. Chemists send flowers to the
+          funnel.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The funnel is over-aggressive and drops a great compound. You find out three weeks later,
+          with a sigh.
+        effects: {program: 1, rep: 0}
+    - label: "Convene chemists and biologists to review together"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          A two-hour session with pizza produces a consensus list of 55. The scientists say it is
+          "actually helpful".
+        effects: {rep: 5, leadership: 1, program: 2}
+      failure:
+        text: >-
+          The session lasts six hours and yields 300 compounds.
+        effects: {energy: -8}
+    - label: "Pick the fifty most potent and go"
+      result:
+        text: >-
+          Potency is not everything. It is, however, easy to sort by.
+        effects: {program: 1, rep: -1}
+
+- id: docking_vs_reality
+  title: "The Docking Score Was Great"
+  art: chart
+  track: data
+  unlock: 6
+  phase: discovery
+  ranks: [0, 4]
+  text: >-
+    A virtual screen ranked 200 compounds with a spectacular docking score. You bought thirty. In
+    the assay, twenty-nine did nothing. One is very slightly active and has been named "the miracle"
+    by the team's optimists.
+  choices:
+    - label: "Learn from the misses and retrain the model"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The failures teach you a lot. Your improved model hits at 20%, which in this field is a
+          triumph.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The retrained model is better and still humble.
+        effects: {data: 1, rep: 2}
+    - label: "Advance \"the miracle\" through orthogonal validation"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The miracle is real. It is weak, but it is a real, drug-like hit.
+        effects: {program: 3, science: 1, rep: 5}
+      failure:
+        text: >-
+          The miracle is not a miracle. It is, however, a lovely lesson.
+        effects: {energy: -6}
+    - label: "Blame the docking software and hope for better"
+      result:
+        text: >-
+          The software has no comment.
+        effects: {rep: -1}
+
+- id: pathway_rabbit_hole
+  title: "The Pathway Rabbit Hole"
+  art: chart
+  track: data
+  unlock: 6
+  phase: discovery
+  ranks: [0, 5]
+  weight: 0.9
+  text: >-
+    A pathway enrichment analysis says your target is involved in 47 biological processes. The top
+    result is "response to stimulus". The second is "regulation of biological process". Someone in
+    the meeting says, quietly, "So... everything."
+  choices:
+    - label: "Filter for specific, testable mechanisms"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You narrow it to three testable hypotheses. One of them turns out to be right, and the
+          meeting is finally short.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The three hypotheses are all reasonable and untestable at your budget.
+        effects: {energy: -4, rep: 1}
+    - label: "Consult a pathway biologist before proceeding"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A quick call with an expert reveals what is real. The rabbit hole shrinks to a small, tidy
+          burrow.
+        effects: {network: 1, rep: 5}
+      failure:
+        text: >-
+          The expert says, "It depends" and sends a 40-slide deck.
+        effects: {energy: -4}
+    - label: "Present all 47 processes and let the team pick"
+      result:
+        text: >-
+          The team picks the one with the nicest name. This is not a joke; it happens more than you
+          think.
+        effects: {rep: -1}
+
+- id: biomarker_hunt
+  title: "Which Patients Will Respond?"
+  art: chart
+  track: data
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    The team wants a biomarker to choose which patients to treat later on. Your preclinical data
+    suggest a plausible one. Three others suggest themselves too, loudly. A clinician has already
+    asked if they can be measured "with a simple blood test".
+  choices:
+    - label: "Build and validate a biomarker hypothesis carefully"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your validation in two independent cohorts is strong. The clinician says "We can measure
+          that with a simple blood test." Everyone cheers.
+        effects: {program: 4, data: 1, rep: 8}
+      failure:
+        text: >-
+          The biomarker is real in one cohort and fuzzy in another. Honest results, and a wistful
+          smile.
+        effects: {data: 1, rep: 2}
+    - label: "Partner with a diagnostics company early"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A partner offers an assay and a co-development plan. The path to a companion diagnostic is
+          clearer.
+        effects: {program: 3, business: 1, rep: 5}
+      failure:
+        text: >-
+          The diagnostics company wants exclusivity and a lot of your time.
+        effects: {energy: -6}
+    - label: "Postpone the biomarker until the clinic"
+      result:
+        text: >-
+          A reasonable delay, and a risky one.
+        effects: {rep: -1}
+
+- id: pk_pd_model
+  title: "The PK/PD Model"
+  art: chart
+  track: data
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    The team needs a pharmacokinetic and pharmacodynamic model to predict the human dose. You have
+    three species of data, four assay methods, and a modeling colleague who says "It's mostly art."
+    The dose-response curve is already looking at you.
+  choices:
+    - label: "Build a mechanistic model and test its predictions"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Your model predicts a human dose within a factor of two, and the tox group stops worrying.
+          The clinical team asks if it can be used for the FIH design.
+        effects: {program: 4, data: 1, rep: 8}
+      failure:
+        text: >-
+          The model fits the data and not the biology. You tinker for weeks.
+        effects: {energy: -10}
+    - label: "Combine it with data from the bench team"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A quick joint study fills the key gap. The model, and the friendship, gets stronger.
+        effects: {program: 3, science: 1, rep: 6}
+      failure:
+        text: >-
+          The bench data disagree with the model. That is science.
+        effects: {energy: -6}
+    - label: "Use a simple allometric estimate and move on"
+      result:
+        text: >-
+          It works in most cases. It's the "most" that keeps regulators awake at night.
+        effects: {program: 1, rep: -1}
+
+- id: human_dose_projection
+  title: "Predicting the First Human Dose"
+  art: chart
+  track: data
+  unlock: 8
+  phase: translation
+  ranks: [1, 6]
+  text: >-
+    The team must choose a starting dose for the first human. A tiny dose is safe and useless. A
+    larger dose is informative and risky. Three methods give three different answers. A clinical
+    pharmacologist looks at you with a professional calm that suggests she has seen this movie.
+  choices:
+    - label: "Integrate all the methods into a defensible starting dose"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Your integrated analysis lands on a conservative but informative dose. The safety
+          committee approves and asks to keep your slides.
+        effects: {program: 4, data: 1, rep: 9}
+      failure:
+        text: >-
+          The analysis is careful but ultra-conservative. The first cohort will learn very little.
+        effects: {program: 1, rep: 3}
+    - label: "Consult the regulators informally"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A friendly pre-IND call yields helpful feedback. The dose is settled with fewer surprises.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The regulators say "It depends on your data." That is very helpful and not.
+        effects: {energy: -4}
+    - label: "Choose the lowest dose the models support"
+      result:
+        text: >-
+          Safety first. Information second. A statistician sighs quietly.
+        effects: {program: 1, rep: 1}

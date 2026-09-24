@@ -1,0 +1,162 @@
+# Chain: Pilot the Model?
+# Starts with "model_pilot"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: model_pilot
+  title: "Pilot the Model?"
+  art: chart
+  track: data
+  unlock: 7
+  phase: clinical
+  ranks: [2, 5]
+  weight: 0.9
+  text: >-
+    Your outcome-prediction model beats the old rules of thumb in retrospective tests. A clinical
+    lead wonders if you could use it to pick patients for the next trial. This is exciting and
+    mildly terrifying.
+  choices:
+    - label: "Propose a prospective pilot with strict guardrails"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          The guardrails are so thorough that the clinical lead says "Finally, a data scientist who
+          reads the protocol."
+        effects: {rep: 6, flag: model_pilot}
+      failure:
+        text: >-
+          The pilot is approved but the guardrails are a bit clumsy. It will do.
+        effects: {rep: 1, energy: -8, flag: model_pilot}
+    - label: "Recruit a clinical champion first"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A respected clinician agrees to co-lead. The credibility is priceless.
+        effects: {network: 1, rep: 5, flag: model_pilot}
+      failure:
+        text: >-
+          The clinician says "maybe next year". Then goes on sabbatical.
+        effects: {energy: -4}
+    - label: "Wait for more data"
+      result:
+        text: >-
+          Patience is a virtue. So is progress. You have chosen one of them.
+        effects: {energy: 2}
+
+- id: model_regulator
+  title: "Explain Patient 0417"
+  art: document
+  phase: clinical
+  ranks: [3, 6]
+  weight: 8
+  once: true
+  when: {after: [model_pilot, 3]}
+  text: >-
+    The regulator's reviewer has a question about your algorithm: "Can you explain, in plain
+    language, why it recommended patient 0417?" You look at the feature importances. They look back.
+  choices:
+    - label: "Build an explainability report with clear examples"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Your report explains patient 0417 in three sentences and a diagram. The reviewer writes:
+          "Clear. Thank you."
+        effects: {rep: 7, data: 1, flag: model_trusted, unflag: model_pilot}
+      failure:
+        text: >-
+          The report is thorough, but the reviewer still frowns at one chart.
+        effects: {rep: 0, energy: -8, flag: model_doubted, unflag: model_pilot}
+    - label: "Bring in a biostatistician to co-present"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Your co-presenter and you are a perfect double act. The reviewer relaxes visibly.
+        effects: {rep: 6, network: 1, flag: model_trusted, unflag: model_pilot}
+      failure:
+        text: >-
+          Your co-presenter is brilliant and unfortunately contradicts you twice.
+        effects: {rep: -2, flag: model_doubted, unflag: model_pilot}
+    - label: "Say the algorithm is proprietary"
+      result:
+        text: >-
+          A classic. The reviewer's pen stops. It's the most expensive silence of your career.
+        effects: {rep: -4, flag: model_doubted, unflag: model_pilot}
+
+- id: model_launch
+  title: "Everyone Wants the Model"
+  art: boardroom
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [model_trusted, 2]}
+  text: >-
+    The regulator accepted your model-based enrichment strategy as part of the pivotal protocol. Now
+    two other program teams want to use the model, a CRO wants to license it, and the head of
+    commercial wants to know whether it can find patients for the launch.
+  choices:
+    - label: "License it to the CRO with clear terms"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A licensing fee, a royalty, and a clause that keeps your internal use unrestricted. The
+          model becomes a small product.
+        effects: {runway: 14, program: 3, business: 1, rep: 6, unflag: model_trusted}
+      failure:
+        text: >-
+          The CRO wants exclusivity. You take a smaller, non-exclusive deal.
+        effects: {runway: 5, rep: 2, unflag: model_trusted}
+    - label: "Lead a careful internal rollout with validation for each new use"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Each new use gets its own validation. Two programs enroll faster, and nobody uses it for
+          something it was not built for.
+        effects: {program: 5, rep: 8, leadership: 1, unflag: model_trusted}
+      failure:
+        text: >-
+          The rollout is slow, and one team uses it outside its validated range before you catch it.
+        effects: {program: 2, rep: 2, energy: -8, unflag: model_trusted}
+    - label: "Let commercial use it to target physicians"
+      result:
+        text: >-
+          It works reasonably well. Compliance asks you to document exactly what it does.
+        effects: {rep: 3, energy: 4, unflag: model_trusted}
+
+- id: model_shelved
+  title: "A Pause With a Ticket Number"
+  art: document
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [model_doubted, 2]}
+  text: >-
+    The regulator asks for more validation. You are asked to "pause" the model. The pause has a
+    name, a Jira ticket, and no end date.
+  choices:
+    - label: "Rebuild the validation plan from scratch"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          The new plan is airtight. A follow-up review is scheduled, and the tone is warmer.
+        effects: {program: 3, data: 1, rep: 6, unflag: model_doubted}
+      failure:
+        text: >-
+          The plan is fine, but you burn out a little along the way.
+        effects: {rep: 2, energy: -14, unflag: model_doubted}
+    - label: "Keep the team motivated through the pause"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You turn the pause into a "quality sprint". The team ships a better data-quality toolkit.
+        effects: {rep: 6, leadership: 1, program: 2, unflag: model_doubted}
+      failure:
+        text: >-
+          The team is grumpy. Two update their résumés and one updates it twice.
+        effects: {rep: -2, unflag: model_doubted}
+    - label: "Write the lessons-learned document and move on"
+      result:
+        text: >-
+          It is 14 pages long and read by five people. Those five people will never make this
+          mistake again.
+        effects: {rep: 1, energy: -4, unflag: model_doubted}

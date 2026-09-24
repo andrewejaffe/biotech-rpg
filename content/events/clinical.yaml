@@ -1,0 +1,1568 @@
+# Clinical events
+# Trials: sites, patients, safety, regulators, medical affairs. Mostly Clinical-track.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: phase1_dlt
+  title: "Dose-Limiting Toxicity"
+  art: chart
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 45}
+  text: >-
+    A Phase 1 patient has a dose-limiting toxicity at the second dose level. The Safety Review
+    Committee is meeting tomorrow morning. Investors have already noticed the unusual
+    conference-call invite.
+  choices:
+    - label: "Propose a protocol amendment with new monitoring"
+      check: {skill: technical, dc: 16}
+      success:
+        text: >-
+          The committee agrees. The study continues with a tighter safety net, and the data start
+          looking good.
+        effects: {program: 6, rep: 8, science: 1}
+      failure:
+        text: >-
+          The committee wants a clinical hold. You lose months.
+        effects: {program: -6, runway: -8, rep: -3}
+    - label: "Pause dosing and investigate first"
+      result:
+        text: >-
+          The safe choice. You lose time and gain credibility with regulators.
+        effects: {program: -2, rep: 5, runway: -4}
+    - label: "Keep going and argue it is unrelated"
+      check: {skill: leadership, dc: 17}
+      success:
+        text: >-
+          The committee reluctantly agrees. Somehow it works out this time.
+        effects: {program: 5, rep: 3, integrity: 0}
+      failure:
+        text: >-
+          A second event follows. The FDA places the program on hold.
+        effects: {program: -10, rep: -12, runway: -10, integrity: 1}
+
+- id: fda_483
+  title: "Form 483"
+  art: document
+  phase: clinical
+  ranks: [3, 7]
+  text: >-
+    An FDA inspector leaves your facility with a Form 483: eleven observations, including "the mop
+    bucket is in the clean room". Corrective actions are due in fifteen business days.
+  choices:
+    - label: "Lead the response and root-cause every item"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You answer all eleven with data and action plans. The FDA accepts the response. The mop
+          bucket receives a permanent, dignified exile.
+        effects: {rep: 9, leadership: 1, program: 2}
+      failure:
+        text: >-
+          Your response is thorough but two items need more work. A follow-up inspection looms.
+        effects: {rep: 2, energy: -14}
+    - label: "Bring in a quality consultant"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The consultant writes a polished response. You pay handsomely. The FDA is satisfied.
+        effects: {rep: 5, runway: -6, business: 1}
+      failure:
+        text: >-
+          The consultant is wonderful and expensive and lands you in a second round of questions.
+        effects: {runway: -8, rep: 0}
+    - label: "Push back on each observation"
+      result:
+        text: >-
+          You win a few points, and lose the argument. The inspector is unamused.
+        effects: {rep: -5, program: -2}
+
+- id: clinical_site_snafu
+  title: "Wrong Patients"
+  art: document
+  phase: clinical
+  ranks: [3, 6]
+  when: {program_at_least: 30}
+  text: >-
+    A clinical site has been enrolling the wrong patient population for six weeks. They say, "The
+    protocol was ambiguous." The protocol is 140 pages long and ambiguous in exactly one paragraph.
+  choices:
+    - label: "Analyze the impact and design a rescue analysis"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          A sensitivity analysis shows the effect is robust. The FDA accepts your plan. Everyone
+          breathes.
+        effects: {program: 3, rep: 7, science: 1, data: 1}
+      failure:
+        text: >-
+          The impact is worse than hoped. You lose a chunk of the dataset.
+        effects: {program: -4, energy: -8}
+    - label: "Rally the site staff and retrain everyone"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A day of retraining and a heartfelt speech fix the problem. The site becomes your best
+          performer.
+        effects: {program: 2, rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The site coordinator quits mid-training. You find another. It takes a while.
+        effects: {program: -2, energy: -10}
+    - label: "Rewrite the protocol and blame the ambiguity"
+      result:
+        text: >-
+          An amendment goes in. Your protocol writers remember this.
+        effects: {rep: -3, program: 1}
+
+- id: regulator_typo
+  title: "Off By a Factor of Ten"
+  art: document
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 45}
+  text: >-
+    A key number in your regulatory submission is off by a factor of ten. Someone found it the night
+    before filing. A different someone is crying in the bathroom.
+  choices:
+    - label: "Recheck the entire dataset overnight"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          By dawn you find the typo and two other minor errors. The submission goes out clean.
+          Coffee is invoiced as a "capital expense".
+        effects: {program: 3, rep: 8, energy: -16}
+      failure:
+        text: >-
+          You find the typo, but miss a smaller error. You will hear about it later.
+        effects: {program: 1, rep: 2, energy: -16}
+    - label: "Calm the room and organize a team check"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Ten people, five spreadsheets, and a whiteboard later, the submission is perfect. The
+          crying person is promoted.
+        effects: {program: 3, rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The team check turns up more disagreements than errors.
+        effects: {energy: -8}
+    - label: "Submit and issue an amendment"
+      result:
+        text: >-
+          Amendments are a legitimate part of life. Your reputation for perfection is not.
+        effects: {rep: -4, program: 1}
+
+- id: celebrity_patient
+  title: "A Public Figure Enrolls"
+  art: trophy
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 40}
+  text: >-
+    A well-known musician posts that they have the disease your drug targets and have enrolled in a
+    clinical trial. It is yours. Journalists call, patients call, and the compliance team reminds
+    everyone that you cannot promote an unapproved drug or discuss any participant.
+  choices:
+    - label: "Respond carefully: no comment on participants, clear information on the trial"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          A short, accurate statement pointing to the public trial listing. Enrollment inquiries
+          rise, handled properly.
+        effects: {rep: 10, program: 3, leadership: 1}
+      failure:
+        text: >-
+          The statement is fine, but the inquiry volume overwhelms the sites for a month.
+        effects: {rep: 3, energy: -10}
+    - label: "Work with the patient foundation on disease awareness"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A foundation-led awareness campaign, carefully kept separate from your drug. Donations to
+          research rise.
+        effects: {runway: 12, rep: 7, business: 1}
+      failure:
+        text: >-
+          A columnist says it looks opportunistic.
+        effects: {rep: -5}
+    - label: "Say nothing publicly"
+      result:
+        text: >-
+          The safest choice. The attention passes in a few weeks.
+        effects: {rep: 1, energy: 4}
+
+- id: amendment_pingpong
+  title: "Amendment #7"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [0, 3]
+  text: >-
+    The protocol is on its seventh amendment. Amendment 6 reversed Amendment 4. Amendment 7 appears
+    to reverse Amendment 6 and add a new footnote about parking validation. The sites have started
+    to send you sad emojis.
+  choices:
+    - label: "Consolidate everything into a single clean protocol"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Version 8 is clear, short, and beautiful. The sites send you a thank-you card signed by
+          eleven people.
+        effects: {rep: 6, clinical: 1, program: 1}
+      failure:
+        text: >-
+          Version 8 introduces two new inconsistencies. The sites send you fewer emojis and more
+          question marks.
+        effects: {energy: -8}
+    - label: "Call a site meeting and walk everyone through the changes"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You make the changes feel manageable. The sites feel respected. The protocol survives.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          The meeting drags on. A coordinator falls asleep. So does part of the protocol.
+        effects: {rep: 0, energy: -6}
+    - label: "Send a polite email and hope"
+      result:
+        text: >-
+          The email is very polite. It is also the fifth email about this this week.
+        effects: {rep: -1}
+
+- id: site_visit_snacks
+  title: "The Snack Diplomacy"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [0, 3]
+  text: >-
+    A coordinator at a busy site hasn't returned your emails in three weeks. You know from
+    experience that she is a person of few words and many snack preferences. You are on the way to
+    her site with a very large bag.
+  choices:
+    - label: "Bring her favorite snacks and ask for one thing"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          Her eyes light up. Your questions get answered in a quarter of an hour, plus a bonus tip
+          about a rogue fridge.
+        effects: {clinical: 1, rep: 4, network: 1}
+      failure:
+        text: >-
+          She is on a diet. This is now a friendship problem.
+        effects: {energy: -4}
+    - label: "Ask about her workload and offer help"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          She has been quietly drowning. You help her triage. She becomes your biggest fan.
+        effects: {leadership: 1, rep: 4}
+      failure:
+        text: >-
+          She says she is "fine". She is not fine. You buy her lunch anyway.
+        effects: {energy: -4}
+    - label: "Send a third email with a red flag"
+      result:
+        text: >-
+          The red flag works. It works in the sense that she responds with a red flag of her own.
+        effects: {rep: -2}
+
+- id: consent_form_words
+  title: "Informed Consent, Uninformed Reader"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    The informed consent form is 22 pages long and written at a level that suggests it was drafted
+    by a law firm as a grudge. A patient advocate asks, politely, whether anyone has tried reading
+    it out loud.
+  choices:
+    - label: "Rewrite it in plain language and test it with real patients"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Comprehension jumps from 40% to 90%. The IRB praises the redesign. Patients say "Oh, so
+          that's what it means."
+        effects: {rep: 7, clinical: 1, program: 1}
+      failure:
+        text: >-
+          The new version is clearer but the IRB wants it re-reviewed. You wait, with tea.
+        effects: {energy: -6}
+    - label: "Get patient advocates to co-author a summary page"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A one-page summary with icons and honest words becomes a model for the whole company.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          The advocates are too busy. The summary is written by three lawyers and one exhausted
+          intern.
+        effects: {energy: -6}
+    - label: "Leave it as it is"
+      result:
+        text: >-
+          A patient signs it and asks what it says. The coordinator says, "Also, we could all use a
+          break."
+        effects: {rep: -2}
+
+- id: translation_slip
+  title: "Lost in Translation"
+  art: document
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    The patient questionnaire was translated into eight languages. In one of them, "How often do you
+    feel tired?" now reads, in effect, "How often do you feel like a tire?" The patients are being
+    very polite about it.
+  choices:
+    - label: "Fix the translations and re-validate the questionnaire"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          You hire a native-speaking linguist and re-validate. The data are cleaner than the
+          original. Nobody feels like a tire.
+        effects: {rep: 6, clinical: 1, program: 2}
+      failure:
+        text: >-
+          The re-validation takes three months and one very expensive certification.
+        effects: {runway: -4, energy: -8}
+    - label: "Use the incident to strengthen the translation process"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Back-translation and pilot testing become standard. Your process gets a gold star at the
+          next audit.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The new process is right but slow. Somebody calls it "beautifully bureaucratic".
+        effects: {rep: 2, energy: -6}
+    - label: "Keep it and note it as a \"cultural nuance\""
+      result:
+        text: >-
+          A polite euphemism. A statistician stares at the data for quite a long time.
+        effects: {rep: -3, program: -1}
+
+- id: pi_ghost
+  title: "The Invisible Investigator"
+  art: phone
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    The principal investigator at your biggest site has not answered an email in five weeks.
+    According to their assistant, they are "in a very important meeting". It is the longest meeting
+    in the history of medicine.
+  choices:
+    - label: "Drop in during clinic hours with a specific, easy ask"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          The PI signs everything in ninety seconds and adds, "Why didn't you just come earlier?"
+          You grit your teeth into a smile.
+        effects: {rep: 5, clinical: 1}
+      failure:
+        text: >-
+          The PI is at a conference in Lisbon. The assistant offers you coffee. It's the only win.
+        effects: {energy: -4}
+    - label: "Involve a mutual colleague to nudge them"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A quiet word from a respected colleague works wonders. Your email is answered within an
+          hour.
+        effects: {network: 1, rep: 4}
+      failure:
+        text: >-
+          The colleague also can't reach them. It's an epidemic.
+        effects: {energy: -4}
+    - label: "Escalate to their department chair"
+      result:
+        text: >-
+          The chair is surprised, apologetic, and very fast. The PI is not thrilled that you went
+          over their head.
+        effects: {rep: 1, network: -1}
+
+- id: edc_outage
+  title: "The EDC Is Down"
+  art: coffee
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    The electronic data capture system has crashed. Twelve sites cannot enter data. The vendor's
+    status page says "We're aware." The vendor's phone tree has a lot of options and none of them
+    are you.
+  choices:
+    - label: "Set up a temporary paper process and manage the backlog"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Paper forms, a shared spreadsheet, and a very calm you. The data survive intact.
+        effects: {rep: 7, clinical: 1}
+      failure:
+        text: >-
+          The paper process works but three forms are eaten by a coffee spill.
+        effects: {rep: 1, energy: -10}
+    - label: "Get the vendor's CEO on the phone"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Your contact answers within ten minutes. The system is back within two hours and you get a
+          gift basket.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          The CEO is in a meeting. You are in a queue.
+        effects: {energy: -6}
+    - label: "Tell the sites to wait"
+      result:
+        text: >-
+          They wait. They do not enjoy it. Someone writes a strongly worded poem.
+        effects: {rep: -3, program: -1}
+
+- id: drug_supply_customs
+  title: "The Drug Is at Customs"
+  art: flask
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    A shipment of investigational drug is stuck at customs in a country whose forms have forms.
+    Patients at the site are due for their next dose in nine days. The customs agent, who is kind
+    and inflexible, has asked for "one more stamp".
+  choices:
+    - label: "Work the logistics and expedite it personally"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          You find the stamp, the stamper, and the stamper's supervisor. The drug arrives with 12
+          hours to spare.
+        effects: {rep: 8, clinical: 1, program: 2}
+      failure:
+        text: >-
+          The drug arrives, but one patient misses a dose. A deviation report is written in a shaky
+          hand.
+        effects: {rep: 1, energy: -10}
+    - label: "Use your network to find a local backup supply"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A partner in the region has a small, valid supply. Nobody misses a dose. You owe them a
+          very nice bottle.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          The backup supply is expired. So is your patience.
+        effects: {energy: -6}
+    - label: "Delay the dosing and notify patients"
+      result:
+        text: >-
+          Patients are understanding. The DSMB is understanding-ish. Your calendar is weeping.
+        effects: {program: -2, rep: -1}
+
+- id: monitoring_burnout
+  title: "Fourteen Sites in Three Weeks"
+  art: plane
+  track: clinical
+  unlock: 6
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    A monitor on your team has visited fourteen sites in three weeks. She has begun to speak in the
+    voice of a rental car GPS. "In four hundred meters, turn left. You have arrived at your
+    destination. You have arrived at your destination."
+  choices:
+    - label: "Redesign the monitoring plan to be smarter, not harder"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Risk-based monitoring cuts site visits by 40% and finds more real problems. She sends you
+          a gratitude emoji.
+        effects: {rep: 7, clinical: 1, leadership: 1}
+      failure:
+        text: >-
+          The new plan is smart but hard to explain. You spend three weeks explaining it.
+        effects: {energy: -8}
+    - label: "Give her a real break and cover her sites"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You take four sites yourself. She sleeps for a week. She returns speaking in normal
+          sentences.
+        effects: {rep: 6, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          You cover two sites. She still needs a break. You still need a break.
+        effects: {energy: -12}
+    - label: "Send her a nice gift card"
+      result:
+        text: >-
+          The gift card is a nice touch. It does not fix the calendar.
+        effects: {rep: -1}
+
+- id: cro_swap
+  title: "Firing the CRO Mid-Trial"
+  art: boardroom
+  track: clinical
+  unlock: 8
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    The CRO running your trial has missed three milestones and, in the latest meeting, described
+    "data quality" as a "journey". You have the option to replace them. You also have the option to
+    be very patient.
+  choices:
+    - label: "Transition to a new CRO with a careful handover plan"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A warm, structured handover keeps the trial moving. The new CRO is faster and friendlier.
+          The old CRO sends you a fruit basket, oddly.
+        effects: {program: 4, rep: 7, clinical: 1, runway: -3}
+      failure:
+        text: >-
+          The handover has gaps. The trial slows for a quarter. You keep your calm and your notes.
+        effects: {program: -1, energy: -10, runway: -3}
+    - label: "Renegotiate the contract with clear accountability"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A tough conversation and a stricter contract. The CRO sharpens up impressively.
+        effects: {program: 3, business: 1, rep: 6}
+      failure:
+        text: >-
+          The CRO agrees to everything and delivers nothing. Journeys continue.
+        effects: {program: -1, rep: -1}
+    - label: "Ride it out"
+      result:
+        text: >-
+          Slow, steady, and mildly infuriating. The trial finishes eventually.
+        effects: {program: 1, energy: -6}
+
+- id: deviation_pile
+  title: "The Protocol Deviation Pile"
+  art: document
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    A quality review finds 214 protocol deviations across your trial. Most are small: a visit a day
+    late, a form signed in blue instead of black. Some are less small. All are now in a spreadsheet
+    with a color code you did not choose.
+  choices:
+    - label: "Triage them and lead a root-cause analysis"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Three root causes explain 80% of them. You fix the causes, retrain the sites, and the
+          number drops by half.
+        effects: {rep: 8, clinical: 1, program: 2}
+      failure:
+        text: >-
+          The root-cause analysis produces a tidy report and a heavy sigh.
+        effects: {rep: 1, energy: -10}
+    - label: "Frame the findings for the DSMB and regulators honestly"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Your candor earns respect. The reviewers say "Thank you for the clarity."
+        effects: {rep: 8, leadership: 1}
+      failure:
+        text: >-
+          The reviewers ask twelve follow-up questions. You answer eleven.
+        effects: {rep: 1, energy: -8}
+    - label: "Sort them by color and hope for the best"
+      result:
+        text: >-
+          The color code is not a strategy. It is a color code.
+        effects: {rep: -3}
+
+- id: rare_registry
+  title: "Forty-One Patients in the World"
+  art: chart
+  track: clinical
+  unlock: 8
+  phase: clinical
+  ranks: [3, 7]
+  text: >-
+    Your rare-disease trial needs 30 patients. The published literature describes 41 known patients
+    worldwide. Two have already declined, several are too young for the protocol, and one of the
+    most eligible lives in a country with no trial site.
+  choices:
+    - label: "Build a patient registry with advocacy groups"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Genetic testing programs and the registry find more than a hundred undiagnosed patients.
+          Enrollment becomes possible.
+        effects: {program: 5, clinical: 1, rep: 8}
+      failure:
+        text: >-
+          The registry is slow but valuable. It will help the next trial more than this one.
+        effects: {rep: 4, energy: -10}
+    - label: "Arrange travel support or a satellite site for the distant patient"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A hospital near the patient agrees to act as a satellite site. The patient enrolls.
+        effects: {program: 2, network: 1, rep: 5}
+      failure:
+        text: >-
+          The regulatory approvals for a new country take longer than the enrollment window.
+        effects: {energy: -4}
+    - label: "Discuss a smaller sample with the regulator"
+      result:
+        text: >-
+          The regulator is open to it, with a longer follow-up. The statistician is less
+          enthusiastic.
+        effects: {program: 1, rep: 0}
+
+- id: patient_burden
+  title: "Twelve Visits, Five Hours Each"
+  art: plane
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    A patient advocate points out that your protocol requires twelve site visits of five hours each
+    for patients who live four hours away, and some of whom have trouble standing. Nobody at the
+    meeting says a word. Everyone looks at the ceiling.
+  choices:
+    - label: "Redesign the trial with home visits and telehealth"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A hybrid design cuts patient travel by 70%. Enrollment improves. The advocate cries with
+          joy.
+        effects: {program: 5, rep: 9, clinical: 1}
+      failure:
+        text: >-
+          The regulators want more justification. You get there, slowly.
+        effects: {program: 1, rep: 3, energy: -10}
+    - label: "Fund travel support and lodging for patients"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A small, well-run travel fund improves retention. The CFO nods with the cautious
+          enthusiasm of a cat.
+        effects: {rep: 6, runway: -4, program: 2}
+      failure:
+        text: >-
+          The fund is popular and rapidly overspent.
+        effects: {runway: -8, rep: 2}
+    - label: "Keep the visit schedule as it is"
+      result:
+        text: >-
+          The advocate does not say anything. This is worse than saying something.
+        effects: {rep: -3, program: -1}
+
+- id: endpoint_drift
+  title: "The Endpoint Moved"
+  art: chart
+  track: clinical
+  unlock: 8
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 40}
+  text: >-
+    In a friendly, firm meeting, the FDA suggests your primary endpoint may not measure what matters
+    to patients. "Consider," says the reviewer, "whether patients would care." You look at the
+    endpoint. It stares blankly back.
+  choices:
+    - label: "Redesign the endpoint with patient input and re-align with the FDA"
+      check: {skill: clinical, dc: 16}
+      success:
+        text: >-
+          A patient-centered endpoint and a new statistical plan impress everyone. The reviewer says
+          "That's the one."
+        effects: {program: 5, clinical: 1, rep: 10}
+      failure:
+        text: >-
+          The new endpoint is better but the timeline is longer. The board is unsettled.
+        effects: {program: 1, rep: 3, energy: -10}
+    - label: "Make the case for the existing endpoint with new evidence"
+      check: {skill: technical, dc: 16}
+      success:
+        text: >-
+          Your evidence holds. The reviewer nods and moves on. You skip lunch to celebrate.
+        effects: {program: 3, rep: 7}
+      failure:
+        text: >-
+          The FDA is polite and unpersuaded. You end up doing both.
+        effects: {program: -1, energy: -12}
+    - label: "Add a secondary endpoint and hope"
+      result:
+        text: >-
+          Everyone hopes. Statisticians hope the least.
+        effects: {program: 1, rep: -1}
+
+- id: kol_advisory_board
+  title: "The Advisory Board"
+  art: boardroom
+  track: clinical
+  unlock: 8
+  phase: clinical
+  ranks: [4, 7]
+  text: >-
+    You host an advisory board of the top physicians in the field. They fly in from six countries
+    and share opinions on your trial with the confidence of people who have never been wrong at
+    dinner.
+  choices:
+    - label: "Listen closely and synthesize their advice into concrete changes"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          Their advice makes the next trial cleaner, smarter, and cheaper. The physicians feel heard
+          and seem a little proud.
+        effects: {program: 4, rep: 8, clinical: 1}
+      failure:
+        text: >-
+          The advice is conflicting. You produce a report so balanced it says nothing.
+        effects: {rep: 1, energy: -8}
+    - label: "Turn them into champions for the drug"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          Three of the physicians become vocal supporters. One writes a very generous editorial.
+        effects: {rep: 9, network: 1, runway: 4}
+      failure:
+        text: >-
+          One physician takes offense at the wine list. It goes downhill from there.
+        effects: {rep: -3}
+    - label: "Keep the meeting short and end on time"
+      result:
+        text: >-
+          A wise decision and an underappreciated one. The physicians secretly agree.
+        effects: {rep: 3, energy: 4}
+
+- id: dsmb_prep
+  title: "The Dry Run"
+  art: document
+  track: clinical
+  unlock: 8
+  phase: clinical
+  ranks: [4, 7]
+  when: {program_at_least: 45}
+  text: >-
+    The data safety board meets next week. The slide deck has 84 slides, and each has a different
+    definition of "adverse event". The lead statistician has stopped speaking in full sentences.
+  choices:
+    - label: "Restructure the deck around clear, safe decision points"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          A 20-slide deck with one clear message per slide. The board finishes early and thanks you.
+        effects: {program: 3, rep: 8, clinical: 1}
+      failure:
+        text: >-
+          The deck is better but still too long. The chair asks, gently, whether there might be a
+          shorter version.
+        effects: {rep: 1, energy: -8}
+    - label: "Hold a dry run with the whole team and stress-test it"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The dry run finds three issues and one real problem. The real meeting is a breeze.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The dry run turns into an argument about font size. You lose the afternoon.
+        effects: {energy: -8}
+    - label: "Trust the team to be ready"
+      result:
+        text: >-
+          They are. Barely. It goes well. You will not do this again.
+        effects: {rep: 2, energy: 2}
+
+- id: pediatric_plan
+  title: "The Pediatric Plan"
+  art: document
+  track: clinical
+  unlock: 8
+  phase: late
+  ranks: [4, 7]
+  text: >-
+    The FDA has asked for a pediatric study plan. The regulatory team wants to defer. The advocates
+    want speed. Your pediatric adviser wants the trial to include an "assent" form with cartoon
+    animals. It is honestly a very good idea.
+  choices:
+    - label: "Design a thoughtful, child-friendly plan and go for it"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          Your plan includes a child-friendly assent form, a gentle schedule, and a mascot named Dr.
+          Otter. Everyone loves Dr. Otter.
+        effects: {program: 4, rep: 9, clinical: 1}
+      failure:
+        text: >-
+          The plan is thoughtful but expensive. Dr. Otter has a budget.
+        effects: {runway: -6, rep: 4}
+    - label: "Negotiate a sensible deferral with a clear timeline"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The FDA accepts a well-structured deferral. Everyone breathes out.
+        effects: {rep: 5, business: 1, runway: 2}
+      failure:
+        text: >-
+          The FDA wants a firm commitment. You write it in pencil, then in pen.
+        effects: {rep: 0, energy: -6}
+    - label: "Ask for more time and pray"
+      result:
+        text: >-
+          An honest request. The FDA grants a small extension and a wry email.
+        effects: {rep: -1}
+
+- id: label_negotiation
+  title: "Word by Word"
+  art: document
+  track: clinical
+  unlock: 10
+  phase: launch
+  ranks: [5, 7]
+  when: {program_at_least: 80}
+  text: >-
+    The FDA sends draft labeling. The indication is narrower than you hoped, the warnings are longer
+    than you feared, and one sentence uses "may" where you very much wanted "will". A committee of
+    eleven people will now discuss that verb for three days.
+  choices:
+    - label: "Negotiate the label carefully, word by word"
+      check: {skill: clinical, dc: 17}
+      success:
+        text: >-
+          You win the verb and keep the indication. The label is honest, clear, and commercially
+          sound.
+        effects: {program: 5, rep: 12, clinical: 1, runway: 6}
+      failure:
+        text: >-
+          You win a few words and lose a few. The label is fair and a little bit grumpy.
+        effects: {program: 2, rep: 4, energy: -10}
+    - label: "Bring the physicians and patients in to support your case"
+      check: {skill: network, dc: 16}
+      success:
+        text: >-
+          A chorus of letters and a heartfelt call turn the tide. The FDA softens the warnings.
+        effects: {rep: 10, network: 1, program: 3}
+      failure:
+        text: >-
+          The chorus is thoughtful. The FDA is thorough. The label stays the same.
+        effects: {rep: 2}
+    - label: "Accept the draft and move to launch"
+      result:
+        text: >-
+          Speed matters. The label is fine. Your commercial team politely stops speaking to you for
+          a week.
+        effects: {program: 2, rep: -2, runway: 3}
+
+- id: launch_readiness
+  title: "Launch Readiness"
+  art: building
+  track: clinical
+  unlock: 10
+  phase: launch
+  ranks: [5, 7]
+  when: {program_at_least: 80}
+  text: >-
+    Launch readiness review: the field team is trained, the pharmacies are stocked, the hotline is
+    staffed, and the physicians are waiting. One slide says "GREEN" in every box except one that
+    says "YELLOW (see appendix)". The appendix has an appendix.
+  choices:
+    - label: "Dig into the yellow box and fix the real problem"
+      check: {skill: clinical, dc: 16}
+      success:
+        text: >-
+          The yellow box was a training gap for the hotline. You fix it in a week. Launch is smooth.
+          The hotline is legendary.
+        effects: {program: 4, rep: 11, clinical: 1}
+      failure:
+        text: >-
+          The problem is bigger than the box. You launch with a caveat and a nervous stomach.
+        effects: {program: 1, rep: 3, energy: -10}
+    - label: "Rally the whole cross-functional team for a final push"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          A great final push. On launch day, every phone rings and every phone is answered. It is
+          the best day of your career.
+        effects: {rep: 12, leadership: 1, program: 3}
+      failure:
+        text: >-
+          The push is strong but tired. Launch is fine. You go home and sleep for eleven hours.
+        effects: {rep: 4, energy: -10}
+    - label: "Delay the launch by a month"
+      result:
+        text: >-
+          A careful choice. The market is patient. The board is not.
+        effects: {runway: -8, rep: -1}
+
+- id: shadow_day
+  title: "Shadow Day"
+  art: document
+  ranks: [1, 4]
+  text: >-
+    You are invited to spend a day shadowing a physician at a partner clinic. You will wear a badge
+    that says VISITOR and a look that says "I read the protocol." Everyone is kind. Nobody hands you
+    a scalpel.
+  choices:
+    - label: "Ask patients and nurses what actually matters to them"
+      check: {skill: clinical, dc: 10}
+      success:
+        text: >-
+          A nurse says, "Nobody ever asks us that." She tells you three things about trial visits
+          you had never considered.
+        effects: {clinical: 1, rep: 4, energy: -4}
+      failure:
+        text: >-
+          You ask politely and receive polite answers. Something is learned, mostly the geography of
+          the clinic.
+        effects: {clinical: 1, energy: -4}
+    - label: "Observe quietly and take detailed notes"
+      check: {skill: science, dc: 10}
+      success:
+        text: >-
+          Your notes become a one-page memo that quietly improves how the team thinks about
+          patients.
+        effects: {rep: 4, science: 1, clinical: 1}
+      failure:
+        text: >-
+          Your notes fill four pages. Three are about the vending machine.
+        effects: {clinical: 1}
+    - label: "Stay for lunch with the clinic team"
+      result:
+        text: >-
+          The cafeteria is a place of secrets. You return with a friend, a sandwich, and the phone
+          number of a very good radiologist.
+        effects: {network: 1, energy: 6}
+
+- id: coordinator_potluck
+  title: "Lunch at the Site Visit"
+  art: document
+  phase: clinical
+  ranks: [0, 4]
+  weight: 0.8
+  text: >-
+    The site initiation visit is tomorrow and the clinic asks whether the sponsor will provide lunch
+    for the whole team, as the last sponsor did. Compliance reminds you there is a per-person limit
+    and that every meal given to physicians must be reported.
+  choices:
+    - label: "Order a modest lunch within the limit and report it properly"
+      result:
+        text: >-
+          Sandwiches, fruit, and a correctly filled-in transparency report. The site staff are happy
+          and nobody gets an audit question.
+        effects: {network: 1, energy: 4, rep: 2}
+    - label: "Use the lunch to learn how the clinic really works"
+      check: {skill: clinical, dc: 10}
+      success:
+        text: >-
+          Over lunch the coordinator mentions that the pharmacy is only open until 3 PM, which would
+          have broken your dosing schedule. You fix it before the first patient.
+        effects: {clinical: 1, rep: 5, program: 1}
+      failure:
+        text: >-
+          Pleasant conversation, nothing you did not already know.
+        effects: {energy: 2}
+    - label: "Order an elaborate catered lunch to make a good impression"
+      result:
+        text: >-
+          It is over the limit. Compliance asks you to write an explanation, and the site feels
+          awkward about it.
+        effects: {rep: -1}
+
+- id: investigator_meeting
+  title: "The Investigator Meeting"
+  art: plane
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    The investigator meeting takes place at an airport hotel with a carpet from another decade. You
+    have 90 slides, forty investigators, and a projector that keeps switching to a screensaver of a
+    beach. Somebody says "just push through".
+  choices:
+    - label: "Deliver a clear, engaging presentation"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You cut through the fog and the beach. Investigators leave energized and with a
+          well-thumbed protocol.
+        effects: {rep: 6, clinical: 1, network: 1}
+      failure:
+        text: >-
+          The screensaver wins. The investigators remember the beach, not the protocol.
+        effects: {rep: 0, energy: -6}
+    - label: "Turn it into a workshop and let investigators solve real problems"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Groups of six, whiteboards, and coffee. Half of the site problems are fixed before dinner.
+        effects: {rep: 6, leadership: 1, program: 1}
+      failure:
+        text: >-
+          The workshop devolves into a debate about parking. You take notes anyway.
+        effects: {rep: 1, energy: -6}
+    - label: "Send the slides and skip the meeting"
+      result:
+        text: >-
+          A modern solution. The investigators send back "Thanks!" in eleven different fonts.
+        effects: {energy: 6, rep: -2}
+
+- id: sample_access
+  title: "Patient Samples"
+  art: freezer
+  track: clinical
+  unlock: 6
+  phase: early
+  ranks: [0, 3]
+  text: >-
+    The discovery team needs tissue from patients with the disease to confirm the target is
+    expressed. The hospital biobank has samples, but the consent forms from ten years ago may not
+    cover commercial research.
+  choices:
+    - label: "Review the consent language with the biobank and legal"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          About two thirds of the samples are covered. That is enough, and fully above board.
+        effects: {clinical: 1, rep: 5, program: 2}
+      failure:
+        text: >-
+          The consent does not cover commercial use. You need a new collection protocol.
+        effects: {energy: -6}
+    - label: "Set up a new prospective collection with clear consent"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Two clinics agree to collect fresh samples with modern consent. Slower, cleaner, and
+          useful for years.
+        effects: {network: 1, rep: 4, program: 1}
+      failure:
+        text: >-
+          One clinic joins. The collection is slow.
+        effects: {energy: -4}
+    - label: "Use the samples and sort out consent later"
+      result:
+        text: >-
+          Compliance finds out during due diligence. The data are unusable and the delay is worse.
+        effects: {rep: -6, integrity: 1}
+
+- id: site_feasibility
+  title: "The Feasibility Survey"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: translation
+  ranks: [0, 4]
+  text: >-
+    You send a feasibility questionnaire to 60 potential trial sites. Forty respond. Every one of
+    them says it can enroll 20 patients a year. Historically, sites enroll about a third of what
+    they promise.
+  choices:
+    - label: "Check each site's claims against its past performance"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You pick 25 sites with real track records. Enrollment later lands within 10% of your
+          forecast.
+        effects: {clinical: 1, rep: 6, program: 2}
+      failure:
+        text: >-
+          The track-record data are patchy. You pick the best you can.
+        effects: {energy: -6, program: 1}
+    - label: "Use real-world data to find where the patients actually are"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Claims data show the patients are concentrated in regions nobody surveyed. You add three
+          high-yield sites.
+        effects: {data: 1, rep: 6, program: 2}
+      failure:
+        text: >-
+          The data license is slow. You go with the survey.
+        effects: {energy: -4}
+    - label: "Take the survey answers at face value"
+      result:
+        text: >-
+          Enrollment runs at a third of the plan, exactly as history predicted.
+        effects: {program: -2}
+
+- id: msl_field
+  title: "In the Field"
+  art: plane
+  track: clinical
+  unlock: 6
+  ranks: [2, 6]
+  when: {marketed: true}
+  text: >-
+    You spend a month with the medical science liaisons, visiting physicians who prescribe the drug.
+    They ask hard, specific questions about dosing in kidney impairment that the label does not
+    answer.
+  choices:
+    - label: "Collect the questions and propose a dedicated study"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A small pharmacokinetic study in kidney impairment is approved. The label gets a dosing
+          table two years later.
+        effects: {clinical: 1, rep: 7}
+      failure:
+        text: >-
+          The study is approved but deprioritized.
+        effects: {rep: 2}
+    - label: "Summarize what the existing data can say"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          A careful analysis of the existing data gives physicians interim guidance, clearly labeled
+          as such.
+        effects: {data: 1, rep: 5}
+      failure:
+        text: >-
+          The data are too thin to say much.
+        effects: {energy: -4}
+    - label: "Answer only what the label covers"
+      result:
+        text: >-
+          Compliant and unhelpful. The physicians stop asking you.
+        effects: {rep: -1}
+
+- id: publication_plan
+  title: "The Publication Plan"
+  art: document
+  track: clinical
+  unlock: 7
+  ranks: [2, 7]
+  text: >-
+    The trial produced one primary paper and enough secondary analyses for nine more. Authorship
+    arguments have started. A former investigator wants to present subgroup results at a conference
+    before the primary paper is out.
+  choices:
+    - label: "Set a clear publication plan and authorship criteria"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A written plan, standard authorship criteria, and an agreed sequence. The arguments mostly
+          stop.
+        effects: {clinical: 1, rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The plan helps, but two investigators still dispute their order.
+        effects: {energy: -6}
+    - label: "Negotiate with the investigator directly"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          They agree to wait for the primary paper in exchange for leading the subgroup paper.
+          Everyone wins.
+        effects: {network: 1, rep: 5}
+      failure:
+        text: >-
+          They present anyway. The primary journal is not amused.
+        effects: {rep: -3}
+    - label: "Let everyone publish what they want"
+      result:
+        text: >-
+          Eleven papers, two contradictory. A reviewer asks which one to believe.
+        effects: {rep: -3}
+
+- id: iis_request
+  title: "The Investigator-Initiated Study"
+  art: document
+  track: clinical
+  unlock: 7
+  ranks: [2, 7]
+  when: {marketed: true}
+  text: >-
+    An academic investigator proposes a study of your drug in a population your company never
+    planned to test. They need drug supply and partial funding. The idea is good. The budget is
+    optimistic.
+  choices:
+    - label: "Review the protocol and support a revised version"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A stronger protocol with a realistic budget. The study answers a real question and the
+          investigator becomes an ally.
+        effects: {clinical: 1, rep: 6, network: 1, runway: -2}
+      failure:
+        text: >-
+          The revisions take months. The investigator gets impatient.
+        effects: {runway: -1, energy: -6}
+    - label: "Provide drug only, no funding"
+      result:
+        text: >-
+          The study starts slowly and struggles to recruit.
+        effects: {rep: 2}
+    - label: "Decline"
+      result:
+        text: >-
+          The investigator runs it with a competitor's drug instead.
+        effects: {rep: -1}
+
+- id: phase4_commitment
+  title: "The Post-Marketing Commitment"
+  art: document
+  track: clinical
+  unlock: 8
+  ranks: [3, 7]
+  when: {marketed: true}
+  text: >-
+    As a condition of approval, the company committed to a long-term safety study. It is now two
+    years behind schedule. The regulator has sent a letter asking, politely, where it is.
+  choices:
+    - label: "Redesign recruitment and put the study back on track"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A registry-based design and new sites catch up a year of the delay. The regulator accepts
+          the new timeline.
+        effects: {clinical: 1, rep: 8}
+      failure:
+        text: >-
+          Recruitment improves, but the delay is still a year. The regulator notes it in the public
+          database.
+        effects: {rep: -2, energy: -8}
+    - label: "Negotiate a revised commitment with the regulator"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A revised design that answers the same safety question more efficiently is agreed.
+        effects: {business: 1, rep: 6, runway: 2}
+      failure:
+        text: >-
+          The regulator says no. The original study continues.
+        effects: {energy: -6}
+    - label: "Keep going as planned"
+      result:
+        text: >-
+          The study falls another six months behind.
+        effects: {rep: -4}
+
+- id: translational_plan
+  title: "Which Patients First?"
+  art: chart
+  track: clinical
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    The preclinical data suggest the drug works best when a specific mutation is present. The
+    first-in-human study could enroll everyone or only mutation carriers. Testing for the mutation
+    adds cost and time.
+  choices:
+    - label: "Design a biomarker-selected cohort alongside the all-comers cohort"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Both cohorts, one protocol. The early data show a clear signal in carriers.
+        effects: {clinical: 1, rep: 7, program: 3}
+      failure:
+        text: >-
+          The selected cohort enrolls slowly because the test takes two weeks.
+        effects: {program: 1, energy: -6}
+    - label: "Work with a diagnostics partner on the test"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A partner provides the test at cost, in exchange for companion diagnostic rights.
+        effects: {business: 1, rep: 5, program: 2}
+      failure:
+        text: >-
+          The partner wants too much. You use a lab-developed test for now.
+        effects: {energy: -4}
+    - label: "Enroll everyone and look at the mutation later"
+      result:
+        text: >-
+          Simpler. The signal, if it is there, will be diluted.
+        effects: {program: 1, rep: -1}
+
+- id: tpp_meeting
+  title: "The Target Product Profile"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: early
+  ranks: [0, 5]
+  text: >-
+    The project team is drafting a target product profile: which patients, what benefit, how the
+    drug is taken. You are asked to prepare the section on today's standard of care and what
+    patients go through on it. The chemists want the answer to be "anything oral, once a day".
+  choices:
+    - label: "Summarize the standard of care from guidelines and real clinic practice"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Your summary shows what would actually make a physician switch. The profile targets a real
+          gap.
+        effects: {program: 3, clinical: 1, rep: 7}
+      failure:
+        text: >-
+          The summary is thorough but lands after most decisions were made.
+        effects: {clinical: 1, rep: 2}
+    - label: "Interview a few treating physicians and nurses"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Six calls reveal that monitoring burden, not dosing frequency, is what patients hate most.
+          The profile changes.
+        effects: {network: 1, rep: 5, clinical: 1}
+      failure:
+        text: >-
+          Only two people have time. Their input is still useful.
+        effects: {energy: -6}
+    - label: "Adapt last year's section for a similar program"
+      result:
+        text: >-
+          Quick. Two details no longer apply.
+        effects: {rep: 1, energy: 2}
+
+- id: indication_selection
+  title: "Which Disease First?"
+  art: chart
+  track: clinical
+  unlock: 7
+  phase: early
+  ranks: [1, 6]
+  text: >-
+    The drug could work in four diseases. One is common and crowded. One is rare and urgent. One is
+    a strategic bet. One was suggested by an investor who read a blog post. Someone in the meeting
+    says "Let's do all four" and immediately everyone looks at the budget.
+  choices:
+    - label: "Build the case for the indication with the best benefit-risk"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Your careful comparison points to a rare indication with an unmet need and a fast
+          regulatory path. The board nods, then smiles.
+        effects: {program: 4, clinical: 1, rep: 8}
+      failure:
+        text: >-
+          Your case is careful and the board disagrees, gently, and picks a different one.
+        effects: {program: 1, rep: 2}
+    - label: "Involve patients and clinicians in the decision"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          A short advisory session builds shared conviction. The team leaves aligned and energized.
+        effects: {rep: 6, leadership: 1, program: 2}
+      failure:
+        text: >-
+          The session gets long and loud. You are not sure anyone changed their minds.
+        effects: {energy: -8}
+    - label: "Pick the indication the investor likes"
+      result:
+        text: >-
+          A tactically shrewd and scientifically questionable move. The blog post is very proud.
+        effects: {runway: 4, rep: -2, program: -1}
+
+- id: protocol_synopsis
+  title: "The Schedule of Assessments"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: translation
+  ranks: [0, 5]
+  text: >-
+    You are asked to draft the schedule of assessments for the first-in-human protocol: every visit,
+    blood draw and scan, in one table. Twenty people will review it. The pharmacokinetics team wants
+    eleven blood draws on day one. The site says that is not humanly possible before lunch.
+  choices:
+    - label: "Build a feasible schedule and justify every timepoint"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You negotiate the day-one draws down to eight well-chosen timepoints. The site and the PK
+          team both sign off.
+        effects: {program: 3, clinical: 1, rep: 6}
+      failure:
+        text: >-
+          The table is clear but still too crowded. The comments come in by the dozen.
+        effects: {clinical: 1, energy: -6}
+    - label: "Walk through the schedule with a site coordinator first"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A coordinator spots three conflicts in ten minutes. The final version works in a real
+          clinic.
+        effects: {network: 1, rep: 5}
+      failure:
+        text: >-
+          The coordinator is too busy to help this week.
+        effects: {energy: -6}
+    - label: "Include everything everyone asked for"
+      result:
+        text: >-
+          The schedule is complete and impossible. The first site asks for an amendment before
+          starting.
+        effects: {rep: -1, energy: 2}
+
+- id: phase1_unit_pick
+  title: "Choosing a Phase 1 Unit"
+  art: building
+  track: clinical
+  unlock: 7
+  phase: translation
+  ranks: [1, 6]
+  text: >-
+    Three Phase 1 units have bid for your first-in-human study. One is fast and cheap. One is
+    meticulous and expensive. One has a lovely cafeteria and a director who calls everyone "champ".
+    You must choose.
+  choices:
+    - label: "Visit the units and choose based on quality and fit"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          You spot subtle differences in staffing, monitoring, and emergency readiness. You pick the
+          meticulous unit and the study is a model of good practice.
+        effects: {program: 4, clinical: 1, rep: 8, runway: -3}
+      failure:
+        text: >-
+          You choose the meticulous unit and the schedule slips by a quarter.
+        effects: {program: 1, rep: 2, runway: -3}
+    - label: "Negotiate a good deal with the fast unit"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A tight contract and clear milestones. The fast unit lives up to the name.
+        effects: {program: 3, business: 1, rep: 5}
+      failure:
+        text: >-
+          The fast unit is fast and messy. A few queries later, you regret nothing but the queries.
+        effects: {program: 1, energy: -6}
+    - label: "Choose the friendly unit with the cafeteria"
+      result:
+        text: >-
+          Champ, this is a good choice. It is also a slightly risky one.
+        effects: {rep: 0, energy: 4}
+
+- id: patient_journey_map
+  title: "Walking in Their Shoes"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: early
+  ranks: [0, 5]
+  text: >-
+    A patient advocacy group invites you to a "day in the life" workshop. Patients describe the
+    disease, the treatments, the waiting rooms, and the small daily indignities. The scientists take
+    notes. Someone quietly puts down a pen and stares at the wall.
+  choices:
+    - label: "Translate what you heard into design principles for the program"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Your list of five principles reshapes the profile: fewer visits, gentler dosing, honest
+          endpoints. It hangs on the wall of every project room.
+        effects: {program: 3, clinical: 1, rep: 7}
+      failure:
+        text: >-
+          The principles are good and hard to act on right now. You keep the list.
+        effects: {clinical: 1, rep: 2}
+    - label: "Build lasting relationships with the advocates"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Coffee, follow-up calls, and one real friendship. The group becomes a lasting partner.
+        effects: {network: 1, rep: 6}
+      failure:
+        text: >-
+          The advocates are gracious and cautious. Trust takes time.
+        effects: {network: 1}
+    - label: "Listen quietly and go back to the bench"
+      result:
+        text: >-
+          Some things do not need to be fixed right now. They need to be remembered.
+        effects: {energy: 4, rep: 1}
+
+- id: early_kol_call
+  title: "Taking Notes With a Legend"
+  art: phone
+  track: clinical
+  unlock: 6
+  phase: early
+  ranks: [0, 4]
+  text: >-
+    You set up a call between your medical director and a leading clinician in the disease, and you
+    are there to take notes. Halfway through, the clinician turns to you: "You've read the protocol
+    draft. Would my patients actually tolerate that biopsy schedule?"
+  choices:
+    - label: "Give a direct, honest answer"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You say what you actually think, with reasons. The clinician agrees, and the medical
+          director makes a note to include you in future calls.
+        effects: {clinical: 1, network: 1, rep: 6}
+      failure:
+        text: >-
+          Your answer is careful and a little vague. The clinician moves on.
+        effects: {rep: 2, energy: -4}
+    - label: "Offer to follow up with data after the call"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          You send a one-page summary the next day. The clinician replies and offers to review the
+          next draft.
+        effects: {network: 2, rep: 5}
+      failure:
+        text: >-
+          The clinician does not reply. The summary was still useful internally.
+        effects: {energy: -2}
+    - label: "Defer to the medical director"
+      result:
+        text: >-
+          Appropriate, and forgettable.
+        effects: {rep: 0}
+
+- id: dose_selection
+  title: "Which Dose Goes Forward?"
+  art: chart
+  phase: clinical
+  ranks: [3, 6]
+  when: {program_at_least: 45, program_below: 80}
+  text: >-
+    Two doses look effective. The higher dose looks a bit better and a bit more toxic. The lower
+    dose is safer and a bit less effective. The clinical team wants the higher dose. The safety team
+    wants the lower dose. The finance team wants whichever is cheaper.
+  choices:
+    - label: "Use exposure-response modeling to choose"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          Your analysis shows the lower dose captures 90% of the benefit with much better
+          tolerability. Everyone accepts it, in a rare moment of harmony.
+        effects: {program: 4, rep: 9}
+      failure:
+        text: >-
+          The modeling shows a tie. The decision falls back to the humans.
+        effects: {program: 1, energy: -6}
+    - label: "Negotiate a consensus across the teams"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A long conversation turns a debate into a plan. The teams choose the lower dose and add a
+          higher-dose arm.
+        effects: {program: 3, rep: 8, leadership: 1}
+      failure:
+        text: >-
+          The consensus is a half-measure. It costs money and gains a little.
+        effects: {program: 1, runway: -4}
+    - label: "Go with the higher dose and monitor closely"
+      result:
+        text: >-
+          Bold and a little risky. The safety team watches with the calm of a person waiting for a
+          train.
+        effects: {program: 2, rep: -1}

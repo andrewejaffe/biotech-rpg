@@ -1,0 +1,198 @@
+# Late Stage events
+# Late trials, filing, launch, and life with a marketed drug.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: adcomm
+  title: "Advisory Committee"
+  art: document
+  phase: late
+  ranks: [5, 7]
+  once: true
+  when: {program_at_least: 60}
+  text: >-
+    The FDA convenes an advisory committee to discuss your drug. It is livestreamed. Patients are in
+    the audience. A panelist has just raised an eyebrow at your survival curve.
+  choices:
+    - label: "Present the data yourself"
+      check: {skill: technical, dc: 17}
+      success:
+        text: >-
+          Your command of the data and the patient stories carries the room. The panel votes 11 to 3
+          in favor.
+        effects: {program: 12, rep: 15, science: 1}
+      failure:
+        text: >-
+          A question about a subgroup analysis sends you into a spiral. The vote is close.
+        effects: {program: 3, rep: 0, energy: -12}
+    - label: "Put your best clinician up front"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          Your clinical lead is brilliant, and you look like a wise executive.
+        effects: {program: 10, rep: 12, leadership: 1}
+      failure:
+        text: >-
+          The clinician goes off script. The committee is skeptical.
+        effects: {program: 2, rep: -4}
+    - label: "Ask for a postponement to strengthen the package"
+      result:
+        text: >-
+          The FDA grants it. Your investors do not love the delay.
+        effects: {program: 2, runway: -8, rep: -2}
+
+- id: medical_writer
+  title: "Eight Hundred Pages"
+  art: document
+  phase: late
+  ranks: [2, 6]
+  text: >-
+    The clinical study report is 800 pages long and has a table of contents with its own table of
+    contents. The medical writer, a serene person with fourteen browser tabs open, asks you to
+    review "just the executive summary". It is 41 pages.
+  choices:
+    - label: "Review it line by line and catch the real issues"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You catch a subtle inconsistency between two tables that would have delayed submission.
+          The writer sends you a bouquet of pens.
+        effects: {rep: 6, clinical: 1, program: 2}
+      failure:
+        text: >-
+          You review it carefully and find only a comma. It's a good comma.
+        effects: {energy: -8}
+    - label: "Set up a systematic cross-check with data"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          A script compares every number in the text with the tables. It finds seven mismatches. The
+          writer is moved.
+        effects: {rep: 6, data: 1, program: 2}
+      failure:
+        text: >-
+          The script has a bug and flags every number. The writer sighs quietly.
+        effects: {energy: -6}
+    - label: "Skim it and trust the writer"
+      result:
+        text: >-
+          The writer is excellent. The report is fine. You have not read it, and you know it.
+        effects: {energy: 4, rep: -1}
+
+- id: phase2_readout
+  title: "Phase 2 Topline"
+  art: chart
+  phase: late
+  ranks: [3, 7]
+  once: true
+  when: {program_at_least: 60}
+  text: >-
+    The Phase 2 topline arrives at 6:47 AM in an email with no subject line. The primary endpoint is
+    missed by a hair. A subgroup shows a striking effect. The statistician says, "Interesting." The
+    board says a few less polite words.
+  choices:
+    - label: "Design a focused Phase 3 in the responsive subgroup"
+      check: {skill: technical, dc: 16}
+      success:
+        text: >-
+          Your analysis of the subgroup is rigorous and pre-specified for the next trial. The FDA
+          agrees with your plan. The board stops muttering.
+        effects: {program: 5, rep: 12, science: 1}
+      failure:
+        text: >-
+          The subgroup looks convincing until you correct for multiplicity. It's an honest, sober
+          analysis.
+        effects: {program: 1, rep: 4, energy: -8}
+    - label: "Manage the message to investors and the team"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You tell the truth: a near-miss, a real signal, and a path forward. The stock dips, then
+          recovers. The team stays.
+        effects: {rep: 9, leadership: 1, runway: 4}
+      failure:
+        text: >-
+          The message is honest and the reaction is rough. You keep your head.
+        effects: {rep: 1, runway: -4, energy: -10}
+    - label: "Wait and re-analyze before saying anything"
+      result:
+        text: >-
+          A prudent delay. Rumors do not observe prudent delays.
+        effects: {rep: -4, energy: -4}
+
+- id: futility_analysis
+  title: "The Futility Look"
+  art: document
+  phase: late
+  ranks: [4, 7]
+  when: {program_at_least: 60}
+  text: >-
+    The independent committee has finished a planned futility analysis. It could stop the trial. Or
+    it could say, "Continue." Nobody knows which. In the meantime, the whole company has become
+    oddly interested in the weather.
+  choices:
+    - label: "Prepare the team for both outcomes with clear plans"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You draft a plan for each case. The result arrives: continue. The team is calm and
+          prepared, and the plan for the other case is quietly filed.
+        effects: {program: 3, rep: 9, leadership: 1}
+      failure:
+        text: >-
+          The plans are clear and the wait is long. You lose a few nights of sleep.
+        effects: {rep: 3, energy: -10}
+    - label: "Review the statistical assumptions with the biostatistician"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          A careful review catches an assumption that could have triggered an unnecessary stop. The
+          committee reviews and agrees to continue.
+        effects: {program: 4, data: 1, rep: 8}
+      failure:
+        text: >-
+          The review changes nothing. It does, however, make the wait more scientific.
+        effects: {rep: 1, energy: -6}
+    - label: "Wait and check email every four minutes"
+      result:
+        text: >-
+          It doesn't help. It never helps. You do it anyway.
+        effects: {energy: -8}
+
+- id: nda_submission
+  title: "The NDA Goes Out"
+  art: document
+  phase: launch
+  ranks: [4, 7]
+  once: true
+  when: {program_at_least: 80}
+  text: >-
+    The New Drug Application is finally ready: tens of thousands of pages in 2,400 electronic files,
+    validated against the regulator's technical rules. Someone has to press submit. The regulatory
+    lead has brought sparkling cider.
+  choices:
+    - label: "Lead the final quality check and submission"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          The validation report is clean and the gateway confirms receipt. The room applauds.
+        effects: {program: 5, rep: 12, leadership: 1}
+      failure:
+        text: >-
+          The submission is accepted with one technical error that needs a corrected file. Fixed
+          within the day.
+        effects: {program: 3, rep: 4, energy: -8}
+    - label: "Coordinate the announcement for investors"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          A clear press release and a calm investor call. Analysts publish positive notes.
+        effects: {rep: 10, business: 1, runway: 8}
+      failure:
+        text: >-
+          The announcement is fine, but investors want timing details you cannot give yet.
+        effects: {rep: 3}
+    - label: "Let the regulatory team take the lead and celebrate quietly"
+      result:
+        text: >-
+          The team that did the work gets the moment. The cider is good.
+        effects: {rep: 3, energy: 8}

@@ -1,0 +1,114 @@
+# Chain: I'm Just Not Seeing It
+# Starts with "grumpy_director"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: grumpy_director
+  title: "I'm Just Not Seeing It"
+  art: boardroom
+  track: business
+  unlock: 8
+  ranks: [3, 6]
+  weight: 0.9
+  text: >-
+    One board member has been rejecting your proposals with the phrase "I'm just not seeing it." You
+    suspect the phrase is a personality. Others avoid them at dinners.
+  choices:
+    - label: "Book a one-on-one and listen to their real concerns"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Over coffee, the director reveals a bad experience with a previous program. Understanding
+          lands, and so does respect.
+        effects: {rep: 5, leadership: 1, flag: dir_ally}
+      failure:
+        text: >-
+          The director talks for an hour about a boat. You learn nothing about the concern and a lot
+          about the boat.
+        effects: {energy: -6, flag: dir_foe}
+    - label: "Prepare a data-heavy briefing"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The director reads every page. They ask three excellent questions. The briefing works.
+        effects: {rep: 6, business: 1, flag: dir_ally}
+      failure:
+        text: >-
+          The briefing is thorough. The director says, "I'm just not seeing it." You die a little
+          inside.
+        effects: {rep: -1, flag: dir_foe}
+    - label: "Work around them"
+      result:
+        text: >-
+          A strategic choice. Some day it may come back, like a boomerang made of politics.
+        effects: {rep: -1, flag: dir_foe}
+
+- id: director_ally_moment
+  title: "The Director Speaks Up"
+  art: boardroom
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [dir_ally, 3]}
+  text: >-
+    In a tense board vote about the program's future, the once-grumpy director clears their throat.
+    "I've been skeptical," they say, "but I've looked at the data, and I'm seeing it." It is the
+    most beautiful sentence you have ever heard.
+  choices:
+    - label: "Thank them privately and follow up"
+      result:
+        text: >-
+          A warm note and a small gesture. Their support turns into a decade of quiet allyship.
+        effects: {rep: 10, network: 1, unflag: dir_ally}
+    - label: "Use the momentum to ask for more funding"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          With the director's backing, the board approves an extra tranche. You are visibly glowing.
+        effects: {runway: 20, rep: 8, business: 1, unflag: dir_ally}
+      failure:
+        text: >-
+          The board is warm, but not that warm. The budget stays put.
+        effects: {rep: 4, unflag: dir_ally}
+    - label: "Let the moment speak for itself"
+      result:
+        text: >-
+          A graceful choice. The director has never felt more respected, and neither have you.
+        effects: {rep: 7, energy: 4, unflag: dir_ally}
+
+- id: director_foe_moment
+  title: "The Director Calls a Vote"
+  art: boardroom
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [dir_foe, 3]}
+  text: >-
+    The board member who was "not seeing it" calls a vote to "review the strategy". Their memo has a
+    title, a subtitle, and a font that is having a rough day. The vote is next week.
+  choices:
+    - label: "Line up the other directors and address the concerns"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          You listen to every director and address every concern. The vote goes your way, 7 to 2.
+        effects: {rep: 9, network: 1, unflag: dir_foe}
+      failure:
+        text: >-
+          The vote is close, and awkward. The strategy survives, the atmosphere does not.
+        effects: {rep: 1, energy: -10, unflag: dir_foe}
+    - label: "Present a crisp, honest performance review"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Your review is so candid that the director has little to say. The vote fizzles.
+        effects: {rep: 8, leadership: 1, unflag: dir_foe}
+      failure:
+        text: >-
+          The review is honest, and the director takes offense. The vote is scheduled again for next
+          month.
+        effects: {rep: -2, energy: -8, unflag: dir_foe}
+    - label: "Accept the review and offer a friendly compromise"
+      result:
+        text: >-
+          A compromise appears: a joint working group and a very long email chain. Peace, of a sort.
+        effects: {rep: 2, energy: -6, unflag: dir_foe}

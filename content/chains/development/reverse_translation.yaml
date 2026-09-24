@@ -1,0 +1,116 @@
+# Chain: The Non-Responders
+# Starts with "nonresponder_samples"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: nonresponder_samples
+  title: "The Non-Responders"
+  art: tubes
+  track: bench
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  text: >-
+    The trial has banked tumor biopsies from patients who did not respond to your drug. Nobody has
+    time to look at them. The samples sit in a -80 freezer with a label that says "Later".
+  choices:
+    - label: "Propose a small reverse-translation project"
+      result:
+        text: >-
+          You get a modest budget and a freezer shelf. The samples start telling their story,
+          slowly.
+        effects: {science: 1, energy: -8, flag: revtrans}
+    - label: "Pitch it as a way to find the next indication"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Leadership likes the idea of a second bite at the apple. You get the budget and a steering
+          committee.
+        effects: {business: 1, rep: 4, flag: revtrans}
+      failure:
+        text: >-
+          "Great idea, not this year." The freezer label stays accurate.
+        effects: {energy: -2}
+    - label: "Leave them for the academic collaborators"
+      result:
+        text: >-
+          The academics publish a nice paper in two years. You are in the acknowledgments.
+        effects: {network: 1}
+
+- id: revtrans_mechanism
+  title: "A Resistance Mechanism"
+  art: microscope
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {after: [revtrans, 2]}
+  text: >-
+    Half of the non-responders share the same pathway switched on. It looks like a resistance
+    mechanism, and it looks druggable. Your notebook now has three exclamation marks in it, which is
+    a personal record.
+  choices:
+    - label: "Validate it in cell models before telling anyone"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Knocking down the pathway restores sensitivity in three models. It is real.
+        effects: {science: 1, rep: 6, flag: revtrans_hit, unflag: revtrans}
+      failure:
+        text: >-
+          Two models agree, one refuses. You write "probably real" and mean it.
+        effects: {science: 1, energy: -8, flag: revtrans_hit, unflag: revtrans}
+    - label: "Check it against the clinical data with a biostatistician"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The pathway signature predicts non-response with an AUC of 0.81. The statistician says
+          "huh" in a good way.
+        effects: {data: 1, rep: 6, flag: revtrans_hit, unflag: revtrans}
+      failure:
+        text: >-
+          The signal is there but noisy. You keep going anyway.
+        effects: {energy: -6, flag: revtrans_hit, unflag: revtrans}
+    - label: "Present it at group meeting as a curiosity"
+      result:
+        text: >-
+          People nod. Nobody acts. You learn something about how to pitch.
+        effects: {rep: 1, unflag: revtrans}
+
+- id: revtrans_program
+  title: "The Next Program Writes Itself"
+  art: pill
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {after: [revtrans_hit, 2]}
+  text: >-
+    The research committee asks whether your resistance pathway should become the company's next
+    program. You have a target, a biomarker, and a population of patients who need it. You also have
+    a chemistry team that is currently free.
+  choices:
+    - label: "Make the case to the research committee"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          The committee approves it as the next program. Chemistry starts a hit-finding campaign on
+          Monday.
+        effects: {rep: 8, leadership: 1, pipeline: 15, unflag: revtrans_hit}
+      failure:
+        text: >-
+          It goes on the list, behind two other ideas. Still, it is on the list.
+        effects: {rep: 3, pipeline: 6, unflag: revtrans_hit}
+    - label: "Start the tool compounds now on a shoestring"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A cheap tool compound confirms the biology in mice. The next program will start with a
+          running head start.
+        effects: {science: 1, rep: 6, pipeline: 18, unflag: revtrans_hit}
+      failure:
+        text: >-
+          The tool compound is dirty and inconclusive. You bank what you learned.
+        effects: {pipeline: 5, energy: -8, unflag: revtrans_hit}
+    - label: "Publish it and let the field take it"
+      result:
+        text: >-
+          A strong paper, many citations, and three competitors start programs on "your" target.
+        effects: {rep: 7, network: 1, unflag: revtrans_hit}

@@ -1,0 +1,74 @@
+# Chain: The Unsolicited Offer
+# Starts with "unsolicited_bid"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: unsolicited_bid
+  title: "The Unsolicited Offer"
+  art: money
+  track: business
+  unlock: 9
+  ranks: [5, 7]
+  text: >-
+    A larger company sends a letter offering to buy yours at a 40% premium to the share price. The
+    board has fiduciary duties, the founders have feelings, and the employees have already seen the
+    news on social media.
+  choices:
+    - label: "Run a proper process: hire advisors and test the market"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          Two more bidders appear. The final price is a 65% premium, and the board is united.
+        effects: {runway: 20, rep: 10, business: 1, flag: bid}
+      failure:
+        text: >-
+          No other bidders appear. The board weighs the original offer.
+        effects: {rep: 2, energy: -8, flag: bid}
+    - label: "Make the case to the board that the company is worth more alone"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Your case is persuasive. The board rejects the offer and the stock rises on the vote of
+          confidence.
+        effects: {rep: 8, leadership: 1, flag: bid}
+      failure:
+        text: >-
+          The board is split. Major shareholders begin calling.
+        effects: {energy: -10, flag: bid}
+    - label: "Recommend accepting immediately"
+      result:
+        text: >-
+          A quick decision. Some shareholders sue, arguing the board did not look for better offers.
+        effects: {rep: -4, runway: 5}
+
+- id: bid_aftermath
+  title: "The Shareholder Vote"
+  art: boardroom
+  ranks: [5, 7]
+  weight: 8
+  once: true
+  when: {after: [bid, 2]}
+  text: >-
+    The acquisition question goes to a shareholder vote. Proxy advisors are publishing
+    recommendations. Your largest investor wants a call. Employees want to know whether they will
+    have jobs.
+  choices:
+    - label: "Communicate openly with employees throughout"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Weekly updates and honest answers. Attrition during the process is almost zero.
+        effects: {leadership: 1, rep: 9, unflag: bid}
+      failure:
+        text: >-
+          People appreciate the updates, but several key scientists leave anyway.
+        effects: {rep: 2, program: -2, unflag: bid}
+    - label: "Win over the largest investors"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          The large investors back the board's recommendation. The vote passes comfortably.
+        effects: {network: 1, rep: 8, runway: 10, unflag: bid}
+      failure:
+        text: >-
+          The vote is close and bruising, but it passes.
+        effects: {rep: 1, energy: -10, unflag: bid}

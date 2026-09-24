@@ -1,0 +1,94 @@
+# Chain: Imposter Syndrome
+# Starts with "imposter"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: imposter
+  title: "Imposter Syndrome"
+  art: coffee
+  ranks: [0, 7]
+  weight: 0.7
+  text: >-
+    At 11 PM, staring at a spreadsheet, you realize that everyone around you seems to know what they
+    are doing. Maybe you are the only one making it up as you go.
+  choices:
+    - label: "Call your mentor"
+      check: {skill: network, dc: 8}
+      success:
+        text: >-
+          Your mentor laughs kindly: "Everyone feels that. The trick is to do it anyway." You feel a
+          hundred pounds lighter.
+        effects: {energy: 15, rep: 1, flag: mentor}
+      failure:
+        text: >-
+          Straight to voicemail. You leave a rambling message.
+        effects: {energy: 0}
+    - label: "Push through and finish the spreadsheet"
+      result:
+        text: >-
+          The spreadsheet is fine. You are wrecked.
+        effects: {energy: -12, rep: 2}
+    - label: "Close the laptop and go for a walk"
+      result:
+        text: >-
+          The air smells like rain. The spreadsheet can wait.
+        effects: {energy: 20}
+
+- id: mentor_offer
+  title: "A Mentor Appears"
+  art: handshake
+  ranks: [0, 4]
+  weight: 0.8
+  once: true
+  text: >-
+    A senior director you barely know pulls you aside after a meeting. "I like how you think. Want
+    to grab coffee once a month? I'll tell you what I wish I knew at your age."
+  choices:
+    - label: "Say yes right away"
+      result:
+        text: >-
+          Those coffees become the best career investment you have ever made.
+        effects: {network: 1, rep: 3, flag: mentor}
+    - label: "Say yes, but only if there is time"
+      result:
+        text: >-
+          You reschedule twice and lose momentum. Still valuable, though.
+        effects: {network: 1, rep: 1}
+    - label: "Politely decline"
+      result:
+        text: >-
+          Maybe next time. Or not.
+        effects: {}
+
+- id: mentor_retires
+  title: "The Retirement Party"
+  art: trophy
+  ranks: [3, 6]
+  weight: 5
+  once: true
+  when: {after: [mentor, 6]}
+  text: >-
+    Your mentor announces their retirement. At the party, they pull you aside: "I've told the CEO
+    you should take over my role on the portfolio committee. And I've written down the ten people
+    you should know." They hand you an index card.
+  choices:
+    - label: "Take on the committee role"
+      result:
+        text: >-
+          A seat at the table where programs are started and stopped. It is more work and more
+          influence.
+        effects: {rep: 8, network: 1, leadership: 1, unflag: mentor}
+    - label: "Call every name on the card within a month"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Nine of the ten take your call because of who sent you. Several become long-term contacts.
+        effects: {network: 2, rep: 4, unflag: mentor}
+      failure:
+        text: >-
+          Five call back. It is still a very good card.
+        effects: {network: 1, unflag: mentor}
+    - label: "Just say thank you"
+      result:
+        text: >-
+          You tell them what their advice meant to you. It is the best conversation of the year.
+        effects: {energy: 8, rep: 2, unflag: mentor}

@@ -1,0 +1,116 @@
+# Chain: The Numbers Moved
+# Starts with "ghost_signal"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: ghost_signal
+  title: "The Numbers Moved"
+  art: chart
+  track: data
+  unlock: 6
+  phase: early
+  ranks: [0, 3]
+  weight: 0.9
+  text: >-
+    Your analysis gives slightly different results from one week to the next, even though the input
+    data have not changed. A colleague points out that the jumps always happen on Tuesdays. The
+    pipeline logs report no errors.
+  choices:
+    - label: "Trace every dependency the pipeline reads"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You find that one step reads a reference file that changes weekly. You are on to
+          something.
+        effects: {data: 1, rep: 3, flag: ghost_lead}
+      failure:
+        text: >-
+          Thousands of log lines later, you have a suspicion but not proof.
+        effects: {energy: -10, flag: ghost_lead}
+    - label: "Ask IT what runs on Monday nights"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          "The weekly refresh of the annotation database." You are on to something.
+        effects: {network: 1, flag: ghost_lead}
+      failure:
+        text: >-
+          IT is not sure. You keep looking.
+        effects: {energy: -4, flag: ghost_lead}
+    - label: "Note the variation and report results with a caveat"
+      result:
+        text: >-
+          A pragmatic choice. The variation stays unexplained.
+        effects: {energy: 2}
+
+- id: ghost_root_cause
+  title: "The Unpinned Version"
+  art: coffee
+  ranks: [1, 4]
+  weight: 8
+  once: true
+  when: {after: [ghost_lead, 2]}
+  text: >-
+    You find it: a scheduled job refreshes a gene annotation database every Monday night, and the
+    analysis pipeline always reads the latest version. Nobody pinned it. The job was set up by
+    someone who left in 2019, with a single comment: "temporary".
+  choices:
+    - label: "Pin the version and document the change"
+      result:
+        text: >-
+          The fix is a few lines. The documentation explains which past results used which version.
+        effects: {rep: 5, data: 1, flag: ghost_fixed, unflag: ghost_lead}
+    - label: "Present it as a lesson in reproducibility for the whole company"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Your short talk leads other teams to check their own pipelines. Two find the same problem.
+        effects: {rep: 8, leadership: 1, flag: ghost_fixed, unflag: ghost_lead}
+      failure:
+        text: >-
+          The talk is well received, but nobody else checks their pipelines.
+        effects: {rep: 1, flag: ghost_fixed, unflag: ghost_lead}
+    - label: "Pin it without telling anyone"
+      result:
+        text: >-
+          Fixed, quietly. Nobody knows the old results shifted.
+        effects: {rep: 0, flag: ghost_fixed, unflag: ghost_lead}
+
+- id: ghost_postmortem
+  title: "Blameless"
+  art: boardroom
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [ghost_fixed, 3]}
+  text: >-
+    The company has adopted "blameless postmortems" after your Tuesday story. The CEO wants you to
+    lead the first one for a real incident. It involves a fridge, a spreadsheet, and a surprising
+    amount of feelings.
+  choices:
+    - label: "Run it with curiosity, not blame"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Nobody gets defensive. A real fix emerges. The fridge gets a new alarm and the spreadsheet
+          gets a retirement party.
+        effects: {rep: 9, leadership: 1, unflag: ghost_fixed}
+      failure:
+        text: >-
+          Someone cries, someone leaves, and someone blames the fridge. Progress is made anyway.
+        effects: {rep: 2, energy: -8, unflag: ghost_fixed}
+    - label: "Bring the data and the timeline"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your timeline is so clear that nobody needs to argue. The team is calm, and the root cause
+          is obvious.
+        effects: {rep: 8, data: 1, unflag: ghost_fixed}
+      failure:
+        text: >-
+          The timeline has a gap. The gap becomes the argument.
+        effects: {rep: 1, energy: -6, unflag: ghost_fixed}
+    - label: "Ask someone else to run it"
+      result:
+        text: >-
+          They do a fine job. You are relieved, and slightly a coward.
+        effects: {energy: 6, unflag: ghost_fixed}

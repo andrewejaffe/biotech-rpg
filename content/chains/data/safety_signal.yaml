@@ -1,0 +1,111 @@
+# Chain: A Signal in the Reports
+# Starts with "safety_signal"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: safety_signal
+  title: "A Signal in the Reports"
+  art: chart
+  track: data
+  unlock: 7
+  ranks: [2, 7]
+  when: {marketed: true}
+  text: >-
+    Spontaneous adverse-event reports for your marketed drug show a disproportionate number of liver
+    enzyme elevations. The disproportionality score just crossed the threshold. It could be real, or
+    it could be one enthusiastic physician who reports everything.
+  choices:
+    - label: "Do a careful signal evaluation with the safety physicians"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          You de-duplicate the reports, check the exposure data, and find a plausible but modest
+          signal. The evaluation is the kind regulators like.
+        effects: {data: 1, rep: 6, flag: signal_real}
+      failure:
+        text: >-
+          The data are too sparse to call. You recommend active monitoring.
+        effects: {energy: -6, flag: signal_unclear}
+    - label: "Look for the pattern in real-world claims data"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A licensed claims database gives you 40,000 treated patients. The signal is small but
+          real.
+        effects: {business: 1, rep: 5, runway: -3, flag: signal_real}
+      failure:
+        text: >-
+          The data license takes two months to negotiate.
+        effects: {runway: -3, flag: signal_unclear}
+    - label: "Wait for the next periodic safety report"
+      result:
+        text: >-
+          The next report is in five months. The signal does not wait for it.
+        effects: {rep: -3, flag: signal_unclear}
+
+- id: safety_label_change
+  title: "The Label Change"
+  art: document
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {after: [signal_real, 2]}
+  text: >-
+    The regulator agrees the liver signal is real and asks for a label update: a new warning and a
+    recommendation to monitor liver enzymes. Commercial is worried about sales. Medical is worried
+    about patients.
+  choices:
+    - label: "Draft clear, proportionate labeling and a physician letter"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          The warning is accurate and easy to follow. Prescribers adapt, sales barely move, and
+          patients are safer.
+        effects: {clinical: 1, rep: 9, unflag: signal_real}
+      failure:
+        text: >-
+          The label is fine, but the physician letter confuses people. A clarification follows.
+        effects: {rep: 2, energy: -6, unflag: signal_real}
+    - label: "Negotiate the wording with the regulator"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          You keep the warning precise without overstating the risk. Both sides are satisfied.
+        effects: {business: 1, rep: 6, runway: 3, unflag: signal_real}
+      failure:
+        text: >-
+          The regulator does not move. Negotiating cost you goodwill.
+        effects: {rep: -3, unflag: signal_real}
+    - label: "Resist the change for as long as possible"
+      result:
+        text: >-
+          Eventually it happens anyway, with a stronger warning and a news story about the delay.
+        effects: {rep: -8, runway: -4, unflag: signal_real}
+
+- id: safety_signal_cleared
+  title: "The Signal Fades"
+  art: chart
+  ranks: [3, 7]
+  weight: 7
+  once: true
+  when: {after: [signal_unclear, 3]}
+  text: >-
+    Six months of active monitoring later, the liver signal has faded. Most reports traced back to
+    one clinic that was also prescribing another hepatotoxic drug. The safety committee asks for a
+    closing report.
+  choices:
+    - label: "Write a rigorous closing analysis"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Your report is so clear that it becomes the company's template for signal closure.
+        effects: {data: 1, rep: 6, unflag: signal_unclear}
+      failure:
+        text: >-
+          The report is solid and ends up in the drawer with the others.
+        effects: {rep: 2, unflag: signal_unclear}
+    - label: "Share the lessons with the prescribing clinic"
+      result:
+        text: >-
+          The clinic changes its co-prescribing practice. Nobody will ever know how many livers you
+          saved.
+        effects: {network: 1, rep: 4, unflag: signal_unclear}

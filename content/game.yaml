@@ -1,0 +1,443 @@
+# Game definition: classes, career ladders, program stages, pipeline phases and difficulty presets.
+# backgrounds: starting stats, signature skill (+1 on its checks), core actions (always offered, cheap),
+#   energy cost per action, and repMult (per-class reputation multiplier, calibrated with tools/simulate.js).
+# ladders: one per class, all the same length; rep = reputation needed, req = minimum skills (technical = best of
+#   Science, Data, Clinical; runway = company cash), stage = furthest program stage any program must have reached.
+# phases: pipeline phases events can be tagged with (stage index ranges).
+
+backgrounds:
+  bench:
+    name: Bench Scientist
+    art: bench
+    blurb: Pipettes, gels, cell culture. You have golden hands and a lab notebook that other people actually understand.
+    stats:
+      science: 5
+      data: 1
+      clinical: 0
+      network: 1
+      leadership: 2
+      business: 1
+    signature: science
+    repMult: 0.99
+    core:
+    - bench
+    costs:
+      bench: 8
+      data: 12
+      clinical: 12
+      network: 14
+      lead: 12
+      biz: 16
+      fundraise: 16
+      program: 14
+    perk:
+      name: Golden Hands
+      desc: +1 to Science checks. Bench Work moves the program forward twice as much.
+  data:
+    name: Data Scientist
+    art: chart
+    blurb: Python, statistics and machine learning applied to biology. You find the signal everyone else missed
+      in the noise.
+    stats:
+      science: 2
+      data: 5
+      clinical: 0
+      network: 1
+      leadership: 1
+      business: 1
+    signature: data
+    repMult: 0.972
+    core:
+    - data
+    costs:
+      bench: 12
+      data: 8
+      clinical: 14
+      network: 14
+      lead: 12
+      biz: 16
+      fundraise: 16
+      program: 14
+    perk:
+      name: Signal in the Noise
+      desc: +1 to Data checks. Crunching Data moves the program forward twice as much.
+  business:
+    name: Business & Strategy
+    art: boardroom
+    blurb: Business development, finance or strategy. You speak fluent "term sheet" and can find funding in a desert.
+    stats:
+      science: 1
+      data: 1
+      clinical: 0
+      network: 3
+      leadership: 2
+      business: 3
+    signature: business
+    repMult: 1.078
+    core:
+    - biz
+    - network
+    - fundraise
+    costs:
+      bench: 18
+      data: 18
+      clinical: 18
+      network: 8
+      lead: 12
+      biz: 8
+      fundraise: 10
+      program: 14
+    perk:
+      name: Deal Maker
+      desc: +1 to Business checks. Business Development and Fundraising bring in extra runway.
+  clinical:
+    name: Clinical & Medical
+    art: document
+    blurb: Trial protocols, site visits, patient stories. You are where a drug actually meets a human being, and
+      you know how many forms that takes.
+    stats:
+      science: 2
+      data: 1
+      clinical: 4
+      network: 1
+      leadership: 1
+      business: 1
+    signature: clinical
+    repMult: 1
+    core:
+    - clinical
+    costs:
+      bench: 12
+      data: 14
+      clinical: 8
+      network: 12
+      lead: 12
+      biz: 16
+      fundraise: 16
+      program: 14
+    perk:
+      name: Bedside Manner
+      desc: +1 to Clinical checks. Clinical Work moves the program forward twice as much.
+stages:
+- at: 0
+  name: Target Discovery
+- at: 15
+  name: Lead Optimization
+- at: 30
+  name: IND-Enabling Studies
+- at: 45
+  name: Phase 1
+- at: 60
+  name: Phase 2
+- at: 80
+  name: Phase 3
+- at: 100
+  name: FDA Approved
+phases:
+  early:
+  - 0
+  - 2
+  discovery:
+  - 0
+  - 1
+  preclinical:
+  - 1
+  - 2
+  translation:
+  - 2
+  - 3
+  clinical:
+  - 3
+  - 5
+  late:
+  - 4
+  - 6
+  launch:
+  - 5
+  - 6
+ladders:
+  bench:
+  - title: Research Associate
+    rep: 0
+    req: {}
+    stage: 0
+    art: bench
+    blurb: 'Your job: make the experiments work. Everyone else''s job: take the credit.'
+  - title: Scientist
+    rep: 40
+    req:
+      science: 6
+    stage: 0
+    art: microscope
+    blurb: You now design your own experiments and own the results, good and bad.
+  - title: Senior Scientist
+    rep: 90
+    req:
+      science: 8
+    stage: 0
+    art: flask
+    blurb: People bring you their broken assays. You have opinions about buffer.
+  - title: Associate Director, Research
+    rep: 155
+    req:
+      science: 8
+      leadership: 4
+    stage: 1
+    art: tubes
+    blurb: A team of your own, a budget spreadsheet, and meetings about meetings.
+  - title: Director of Research
+    rep: 235
+    req:
+      leadership: 7
+      network: 6
+    stage: 2
+    art: boardroom
+    blurb: You run a program. Your calendar runs you.
+  - title: VP, R&D
+    rep: 325
+    req:
+      leadership: 10
+      business: 8
+      network: 7
+    stage: 3
+    art: building
+    blurb: You present to the board and you dream in Gantt charts.
+  - title: Chief Scientific Officer
+    rep: 430
+    req:
+      business: 12
+      network: 10
+      leadership: 12
+    stage: 4
+    art: trophy
+    blurb: The science of the whole company rests on your (very stylish) shoulders.
+  - title: CEO
+    rep: 545
+    req:
+      leadership: 15
+      business: 15
+      technical: 8
+    stage: 6
+    art: crown
+    blurb: The buck stops here. So does the cash burn.
+  data:
+  - title: Data Analyst
+    rep: 0
+    req: {}
+    stage: 0
+    art: chart
+    blurb: You clean data other people generated. It is 80% of the job and 100% of the blame.
+  - title: Data Scientist
+    rep: 40
+    req:
+      data: 6
+    stage: 0
+    art: chart
+    blurb: You choose the methods now. Biologists nod politely when you say "regularization".
+  - title: Senior Data Scientist
+    rep: 90
+    req:
+      data: 8
+    stage: 0
+    art: coffee
+    blurb: Your code is the reference implementation. Your notebooks are still a mess.
+  - title: Associate Director, Computational Biology
+    rep: 155
+    req:
+      data: 8
+      leadership: 4
+    stage: 1
+    art: tubes
+    blurb: You lead a team of people who are better at Python than you. You are better at meetings.
+  - title: Director of Data Science
+    rep: 235
+    req:
+      leadership: 7
+      science: 4
+      network: 5
+    stage: 2
+    art: boardroom
+    blurb: You finally know what a knockout mouse is. You also know what a budget is.
+  - title: VP, Data & AI
+    rep: 325
+    req:
+      leadership: 10
+      business: 8
+      network: 7
+    stage: 3
+    art: building
+    blurb: The board asks you about "AI strategy". You have opinions and a slide with a neural network on it.
+  - title: Chief Data & AI Officer
+    rep: 430
+    req:
+      business: 12
+      network: 10
+      leadership: 12
+      science: 6
+    stage: 4
+    art: trophy
+    blurb: Every decision in the company now passes through a dashboard you approved.
+  - title: CEO
+    rep: 545
+    req:
+      leadership: 15
+      business: 15
+      technical: 8
+    stage: 6
+    art: crown
+    blurb: The buck stops here. So does the cash burn.
+  business:
+  - title: Business Analyst
+    rep: 0
+    req: {}
+    stage: 0
+    art: money
+    blurb: You build models in spreadsheets nobody else wants to open.
+  - title: BD Associate
+    rep: 40
+    req:
+      business: 5
+    stage: 0
+    art: handshake
+    blurb: You take the first calls with partners. You learn to say "exciting" with a straight face.
+  - title: BD Manager
+    rep: 90
+    req:
+      business: 7
+      network: 5
+    stage: 0
+    art: phone
+    blurb: You own relationships now. Your phone never stops.
+  - title: Associate Director, Corporate Development
+    rep: 155
+    req:
+      business: 8
+      network: 6
+      runway: 40
+    stage: 0
+    art: boardroom
+    blurb: Deals are your currency, and a well-funded company is your credential.
+  - title: Director of Corporate Development
+    rep: 235
+    req:
+      business: 10
+      network: 7
+      runway: 45
+    stage: 1
+    art: money
+    blurb: You negotiate licenses, partnerships, and lunch orders, in that order of difficulty.
+  - title: VP, Business Development
+    rep: 325
+    req:
+      business: 12
+      network: 8
+      leadership: 8
+      runway: 50
+    stage: 2
+    art: building
+    blurb: You bring in the money that keeps the science alive. The scientists are grateful, mostly.
+  - title: Chief Business Officer
+    rep: 430
+    req:
+      business: 14
+      network: 10
+      leadership: 12
+      runway: 55
+    stage: 3
+    art: trophy
+    blurb: Every partnership, financing, and acquisition runs through your office and your calendar.
+  - title: CEO
+    rep: 545
+    req:
+      leadership: 15
+      business: 15
+      technical: 8
+    stage: 6
+    art: crown
+    blurb: The buck stops here. So does the cash burn.
+  clinical:
+  - title: Clinical Research Associate
+    rep: 0
+    req: {}
+    stage: 0
+    art: document
+    blurb: You monitor sites, chase signatures, and know every coordinator by their coffee order.
+  - title: Senior Clinical Research Associate
+    rep: 40
+    req:
+      clinical: 5
+    stage: 0
+    art: phone
+    blurb: You train the new CRAs. You have opinions about source-document verification.
+  - title: Clinical Trial Manager
+    rep: 90
+    req:
+      clinical: 7
+    stage: 0
+    art: tubes
+    blurb: 'A whole trial is yours: sites, vendors, budgets, and a spreadsheet with 40 tabs.'
+  - title: Associate Director, Clinical Operations
+    rep: 155
+    req:
+      clinical: 8
+      leadership: 4
+    stage: 1
+    art: boardroom
+    blurb: You run several trials and several people. Meetings are your unit of measurement.
+  - title: Director of Clinical Development
+    rep: 235
+    req:
+      clinical: 9
+      leadership: 6
+      science: 4
+    stage: 3
+    art: boardroom
+    blurb: You design the trials now, not just run them. Endpoints keep you up at night.
+  - title: VP, Clinical Development
+    rep: 325
+    req:
+      clinical: 11
+      leadership: 9
+      network: 6
+    stage: 4
+    art: building
+    blurb: You speak to regulators as often as you speak to your family. Both conversations involve paperwork.
+  - title: Chief Medical Officer
+    rep: 430
+    req:
+      clinical: 13
+      leadership: 12
+      business: 9
+      network: 9
+    stage: 5
+    art: trophy
+    blurb: The patients, the doctors, and the FDA all have your phone number. Only one of them calls at 2 AM.
+  - title: CEO
+    rep: 545
+    req:
+      leadership: 15
+      business: 15
+      technical: 8
+    stage: 6
+    art: crown
+    blurb: The buck stops here. So does the cash burn.
+difficulties:
+  relaxed:
+    label: Relaxed
+    blurb: A forgiving climb. Careers usually reach the top in about twenty years. Good for exploring the scenarios.
+    tuning:
+      repScale: 0.78
+      dcOffset: 0
+  standard:
+    label: Standard
+    blurb: The intended challenge. Most careers take nearly the full thirty years, and sloppy choices cost you the
+      corner office.
+    tuning:
+      repScale: 0.525
+      dcOffset: 1
+  hard:
+    label: Hard
+    blurb: For people who read every option. Reputation comes slowly, checks are tougher, and the clock is unforgiving.
+    tuning:
+      repScale: 0.49
+      dcOffset: 2

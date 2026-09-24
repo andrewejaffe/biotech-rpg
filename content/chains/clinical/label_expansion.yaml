@@ -1,0 +1,71 @@
+# Chain: A Second Indication
+# Starts with "label_expansion"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: label_expansion
+  title: "A Second Indication"
+  art: document
+  track: clinical
+  unlock: 8
+  ranks: [3, 7]
+  when: {marketed: true}
+  text: >-
+    Physicians are reporting that your marketed drug helps patients with a related condition. Using
+    it that way is off-label. A trial could add the new indication to the label, and open the drug
+    to many more patients.
+  choices:
+    - label: "Design an efficient trial for the new indication"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A lean, well-powered trial design with a clear endpoint. The board approves it.
+        effects: {clinical: 1, rep: 6, runway: -4, flag: lx}
+      failure:
+        text: >-
+          The design is sound, but expensive. It is approved with a smaller budget.
+        effects: {runway: -4, energy: -6, flag: lx}
+    - label: "Support an investigator-initiated study instead"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          An academic group runs a solid study with your drug supply and funding. Lower cost, slower
+          data.
+        effects: {network: 1, rep: 5, runway: -1, flag: lx}
+      failure:
+        text: >-
+          The academic group is enthusiastic but slow. The study is still recruiting a year later.
+        effects: {runway: -1}
+    - label: "Leave it off-label"
+      result:
+        text: >-
+          The drug is used anyway, without trial data to guide dosing. That bothers you.
+        effects: {rep: -1}
+
+- id: lx_result
+  title: "The Label Expansion Readout"
+  art: trophy
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {after: [lx, 5]}
+  text: >-
+    The label expansion trial reads out. The drug works in the new indication, with a safety profile
+    similar to the original. The submission goes in, and the approval follows a year later.
+  choices:
+    - label: "Thank the investigators and patients"
+      result:
+        text: >-
+          A letter to every site and a community update. The investigators become partners for the
+          next program.
+        effects: {rep: 8, network: 1, runway: 8}
+    - label: "Plan the launch in the new indication with commercial"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A focused launch reaches the right specialists fast. Revenue from the new indication funds
+          the next two programs.
+        effects: {business: 1, rep: 7, runway: 15}
+      failure:
+        text: >-
+          The launch is slower than planned, but steady.
+        effects: {runway: 8, rep: 3}

@@ -1,0 +1,551 @@
+# Development events
+# Getting a drug to and through development: IND, manufacturing, CMC, scale-up.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: ind_meeting
+  title: "Pre-IND Meeting"
+  art: document
+  phase: translation
+  ranks: [3, 5]
+  once: true
+  when: {program_at_least: 25}
+  text: >-
+    The FDA has granted you a pre-IND meeting. Regulatory affairs has prepared a 200-page briefing
+    book. Half the questions are about a study you have not finished yet.
+  choices:
+    - label: "Lead the scientific discussion yourself"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Your command of the data wins over the reviewers. They give clear, actionable guidance.
+        effects: {program: 8, rep: 8, science: 1}
+      failure:
+        text: >-
+          You stumble over a question about metabolites. The feedback is stern.
+        effects: {program: 2, rep: -2}
+    - label: "Let regulatory lead and strategize the outcomes"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Smooth. The FDA is satisfied and the path forward is clear.
+        effects: {program: 7, rep: 6, business: 1}
+      failure:
+        text: >-
+          A key request slips through. You must run an extra study.
+        effects: {program: 0, runway: -4}
+    - label: "Ask for a written response only"
+      result:
+        text: >-
+          Safe, slower, and less informative.
+        effects: {program: 3}
+
+- id: bioreactor_bubble
+  title: "The Bubble Bath"
+  art: flask
+  track: bench
+  unlock: 8
+  phase: translation
+  ranks: [3, 6]
+  text: >-
+    The 200 L bioreactor has foamed over during scale-up and is producing a very expensive bubble
+    bath. Manufacturing is calling. The foam is climbing the wall.
+  choices:
+    - label: "Dose antifoam and rescue the run"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          The foam collapses. The run finishes. Manufacturing names a bioreactor after you
+          (unofficially).
+        effects: {program: 5, science: 1, rep: 6}
+      failure:
+        text: >-
+          The batch is lost. You find out how expensive foam is.
+        effects: {program: -2, runway: -6, energy: -8}
+    - label: "Take charge and coordinate a clean restart"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          You run the restart like a pit crew. Batch two is beautiful.
+        effects: {program: 3, leadership: 1, rep: 6}
+      failure:
+        text: >-
+          The restart is messy and slow, but nobody blames you.
+        effects: {program: 0, energy: -12}
+    - label: "Report it to management and let them decide"
+      result:
+        text: >-
+          Management decides to hold a meeting about foam. It lasts two hours.
+        effects: {rep: -1, energy: -2}
+
+- id: polymorph_surprise
+  title: "The Crystal Changed Its Mind"
+  art: flask
+  track: bench
+  unlock: 8
+  phase: translation
+  ranks: [4, 7]
+  when: {program_at_least: 35}
+  text: >-
+    Manufacturing reports that your drug substance has spontaneously crystallized into a new, more
+    stable, less soluble form. Batches from last month cannot be reproduced. The chemist looks at
+    you and says, "It is a real thing that happens."
+  choices:
+    - label: "Characterize the new form and rebuild the process"
+      check: {skill: science, dc: 16}
+      success:
+        text: >-
+          Six weeks of hard science later, you control both forms and the process is better than
+          before. The team adopts your fix.
+        effects: {program: 5, science: 1, rep: 9, energy: -14}
+      failure:
+        text: >-
+          You find the new form's behavior, but not its origin. The project slips a quarter.
+        effects: {program: -2, energy: -14, rep: 1}
+    - label: "Lead a cross-functional response team"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          With chemistry, formulation, and regulatory in one room, the plan is ready in a week. The
+          team feels like a pit crew.
+        effects: {program: 3, leadership: 1, rep: 8}
+      failure:
+        text: >-
+          The team meets three times, argues twice, and lunches once.
+        effects: {program: 0, energy: -10}
+    - label: "Accept the delay and reset the timeline"
+      result:
+        text: >-
+          You tell the board honestly. They appreciate the candor, and dislike the new date.
+        effects: {program: -3, rep: 2, runway: -4}
+
+- id: formulation_fight
+  title: "Stability vs. Deadline"
+  art: tubes
+  track: bench
+  unlock: 8
+  phase: translation
+  ranks: [4, 7]
+  text: >-
+    Formulation says the tablet needs six more months of stability data. The board says the program
+    cannot wait. The chemist says "Choose wisely" and hands you a small bottle of tablets. It looks
+    like an oracle.
+  choices:
+    - label: "Design an accelerated study to shorten the wait"
+      check: {skill: technical, dc: 16}
+      success:
+        text: >-
+          A smart accelerated design cuts the wait in half and satisfies both sides. You get a
+          grateful nod from formulation.
+        effects: {program: 5, rep: 8, science: 1}
+      failure:
+        text: >-
+          The accelerated study raises more questions than it answers.
+        effects: {program: 0, energy: -10}
+    - label: "Persuade the board to accept the schedule"
+      check: {skill: leadership, dc: 16}
+      success:
+        text: >-
+          Your careful case reframes the delay as risk reduction. The board relaxes.
+        effects: {rep: 8, leadership: 1, program: 2}
+      failure:
+        text: >-
+          The board says "Fine", in a tone that means "not fine".
+        effects: {rep: -3}
+    - label: "Cut corners on the stability program"
+      result:
+        text: >-
+          A regulator raises an eyebrow, then a query. Some shortcuts have long shadows.
+        effects: {program: 2, rep: -8, integrity: 1}
+
+- id: irb_delay
+  title: "The IRB Waits for No One"
+  art: document
+  phase: translation
+  ranks: [1, 5]
+  weight: 0.8
+  text: >-
+    Your study is stuck in ethics review. The institutional review board meets on the second Tuesday
+    of the month, unless it is a month with a holiday, or an R in it, or a full moon. Your protocol
+    is on page 4 of the agenda.
+  choices:
+    - label: "Prepare a clear, short response to every possible question"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          The IRB approves with two minor comments. You are the person who "always has the answers".
+        effects: {rep: 5, clinical: 1, program: 1}
+      failure:
+        text: >-
+          The IRB asks a question you had not prepared for. It's a very good question.
+        effects: {energy: -6}
+    - label: "Attend the meeting to answer questions in person"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Your calm presence helps. The chair says, "Well presented." You feel like a fully
+          accredited human.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          You are number 14 on the agenda. You wait two hours and get two minutes.
+        effects: {energy: -6}
+    - label: "Wait and answer questions by email"
+      result:
+        text: >-
+          The emails take four weeks. The approval takes four more.
+        effects: {program: -1, energy: 2}
+
+- id: trial_design_meeting
+  title: "The Design Meeting"
+  art: boardroom
+  phase: translation
+  ranks: [3, 6]
+  text: >-
+    The team gathers to design the next trial. The biostatistician wants more patients, the
+    clinician wants fewer visits, the CFO wants fewer of everything, and the intern wants to know
+    what a "washout period" is. It is, honestly, a great question.
+  choices:
+    - label: "Frame the trade-offs and steer to a clear design"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A smart adaptive design cuts cost by 25% and keeps power. Everyone leaves believing it was
+          their idea.
+        effects: {program: 4, rep: 8, clinical: 1}
+      failure:
+        text: >-
+          You steer to a compromise nobody hates and nobody loves.
+        effects: {program: 1, rep: 2, energy: -6}
+    - label: "Let the data drive the design"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          A quick simulation study settles two arguments. The statistician shakes your hand for a
+          long time.
+        effects: {program: 3, rep: 7, data: 1}
+      failure:
+        text: >-
+          The simulation is elegant and takes three weeks.
+        effects: {energy: -8}
+    - label: "Take the most conservative option"
+      result:
+        text: >-
+          Safe, steady, and a little dull. Nobody objects, which is either good or bad.
+        effects: {program: 1, rep: 1}
+
+- id: first_in_human
+  title: "First in Human"
+  art: phone
+  phase: translation
+  ranks: [3, 6]
+  once: true
+  when: {program_at_least: 40}
+  text: >-
+    Tonight the first human patient receives your drug. The clinical unit hums. Somebody has brought
+    balloons, and someone else has taken them away because this is a hospital. You are wearing your
+    lucky socks.
+  choices:
+    - label: "Be at the unit and support the team through the night"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          The first dose goes perfectly. At 3 AM the nurse hands you a coffee and says, "Thank you
+          for being here."
+        effects: {rep: 9, clinical: 1, program: 3, energy: -10}
+      failure:
+        text: >-
+          The night is uneventful in the best way. You fall asleep sitting up.
+        effects: {rep: 4, energy: -12}
+    - label: "Coordinate from the office with a live dashboard"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You watch the vitals stream by like a slow, hopeful heartbeat. The dosing is flawless.
+        effects: {rep: 6, data: 1, energy: -6}
+      failure:
+        text: >-
+          The dashboard freezes. You watch a spinning circle. The dose is fine anyway.
+        effects: {rep: 2, energy: -8}
+    - label: "Go home and check your phone every four minutes"
+      result:
+        text: >-
+          It goes well. You do not sleep. Your lucky socks are unimpressed.
+        effects: {rep: 1, energy: -6}
+
+- id: bench_to_bedside
+  title: "Bench to Bedside"
+  art: microscope
+  track: bench
+  unlock: 8
+  phase: translation
+  ranks: [3, 7]
+  text: >-
+    A physician-scientist visits and looks at your data, then at your face, then at your data again.
+    "This," she says, "could help patients in the next five years. Would you like to come see what
+    it looks like on the ward?"
+  choices:
+    - label: "Go to the ward and see the disease up close"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          You spend an afternoon among patients and nurses. You return to the bench with a new list
+          of questions and a lump in your throat.
+        effects: {clinical: 1, science: 1, rep: 6, program: 2}
+      failure:
+        text: >-
+          It's overwhelming, in a good way. You go home and don't say much.
+        effects: {clinical: 1, energy: -6}
+    - label: "Propose a translational collaboration with her lab"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          Your assays and her patient samples make a beautiful pair. Two papers and a grant follow.
+        effects: {program: 5, science: 1, rep: 8, network: 1}
+      failure:
+        text: >-
+          The collaboration is promising but slow. You get to know the shuttle bus well.
+        effects: {program: 1, energy: -8}
+    - label: "Say yes, but stay at the bench for now"
+      result:
+        text: >-
+          A polite postponement. The physician-scientist smiles and says "Any time."
+        effects: {network: 1, rep: 1}
+
+- id: pk_assay_validation
+  title: "The PK Assay Has to Be Validated"
+  art: tubes
+  track: bench
+  unlock: 7
+  phase: translation
+  ranks: [1, 5]
+  text: >-
+    Patient blood samples need to be measured with an assay validated to regulatory standards:
+    accuracy, precision, stability, and a freeze-thaw test that takes three weeks by definition. The
+    bioanalytical CRO has quoted six months.
+  choices:
+    - label: "Validate it in-house with a tight plan"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your validation report passes QA on the first review. The clinical team gets their data a
+          quarter early.
+        effects: {program: 3, science: 1, rep: 6, energy: -10}
+      failure:
+        text: >-
+          The stability run fails, and freeze-thaw has to be repeated. Three more weeks.
+        effects: {energy: -10, program: 1}
+    - label: "Negotiate a faster timeline with the CRO"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A rush fee and a clear scope cut the timeline to three months.
+        effects: {program: 2, business: 1, runway: -3}
+      failure:
+        text: >-
+          The CRO agrees to "prioritize", which changes nothing.
+        effects: {energy: -4}
+    - label: "Accept the six months"
+      result:
+        text: >-
+          The first patients' samples wait in the freezer. So does the dose-escalation decision.
+        effects: {program: -1}
+
+- id: biomarker_assay_clinic
+  title: "It Worked in Mice"
+  art: microscope
+  track: bench
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  text: >-
+    Your target-engagement biomarker worked beautifully in mouse tissue. In the first ten patient
+    samples, eight are below the detection limit. The clinical team asks, carefully, whether the
+    drug is doing anything at all.
+  choices:
+    - label: "Rework the assay for human samples"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A more sensitive readout shows clear target engagement at the second dose level. The
+          dose-escalation committee exhales.
+        effects: {program: 4, science: 1, rep: 8}
+      failure:
+        text: >-
+          Sensitivity improves, but only for the highest doses. The picture stays murky.
+        effects: {program: 1, energy: -10}
+    - label: "Work with the sites on sample handling"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          The samples were sitting at room temperature for hours. A new handling protocol fixes most
+          of it.
+        effects: {program: 3, clinical: 1, rep: 6}
+      failure:
+        text: >-
+          Handling improves, but the old samples are lost.
+        effects: {energy: -6}
+    - label: "Report that the assay is not fit for purpose"
+      result:
+        text: >-
+          An honest call. The trial continues without a biomarker, and with a little less
+          confidence.
+        effects: {rep: 2}
+
+- id: commercial_tech_transfer
+  title: "Tech Transfer to the Commercial Site"
+  art: building
+  track: bench
+  unlock: 8
+  phase: late
+  ranks: [3, 7]
+  text: >-
+    The manufacturing process has to move from the clinical supplier to a larger commercial
+    manufacturer. Their scientists are excellent, their equipment is different, and their first
+    engineering batch is 4% out of specification on purity.
+  choices:
+    - label: "Fly out and troubleshoot with their team"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A mixing-time difference explains it. Batch two is perfect, and you now have friends at
+          the plant.
+        effects: {program: 4, science: 1, rep: 7, energy: -10}
+      failure:
+        text: >-
+          You find two causes and fix one. Batch two is better, but not there yet.
+        effects: {program: 1, energy: -12}
+    - label: "Run the comparability package with the quality team"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A clean comparability report satisfies the regulators that the new process makes the same
+          drug.
+        effects: {program: 3, leadership: 1, rep: 6}
+      failure:
+        text: >-
+          The comparability data need one more study. The launch plan slides a quarter.
+        effects: {program: -1, energy: -8}
+    - label: "Push the timeline and hope the next batch is fine"
+      result:
+        text: >-
+          It is fine. Mostly. Quality opens a deviation with your name on it.
+        effects: {rep: -2}
+
+- id: early_cmc_impurity
+  title: "The 0.3% Impurity"
+  art: flask
+  track: bench
+  unlock: 8
+  phase: translation
+  ranks: [2, 6]
+  text: >-
+    The first GMP batch contains a 0.3% impurity that was not there in the research batches.
+    Analytical chemistry believes it comes from a reagent lot. The reagent vendor believes it comes
+    from your process. A quality manager believes in nothing.
+  choices:
+    - label: "Identify the impurity and fix the process"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          You trace it to a trace metal in a solvent lot. A fix takes a week. The impurity vanishes.
+          Quality has a good day.
+        effects: {program: 4, science: 1, rep: 8}
+      failure:
+        text: >-
+          You find the source, but the fix requires a new supplier. It takes six weeks.
+        effects: {program: 1, energy: -10}
+    - label: "Coordinate a joint investigation with the vendor"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A joint investigation finds the cause and gets the vendor to fix it at their cost. Rare
+          and beautiful.
+        effects: {rep: 7, leadership: 1, runway: 3}
+      failure:
+        text: >-
+          Everyone blames everyone else. The impurity remains.
+        effects: {energy: -8}
+    - label: "Set a specification that tolerates it"
+      result:
+        text: >-
+          Regulators may ask why. You will have a very long answer.
+        effects: {program: 1, rep: -3}
+
+- id: ind_writing_marathon
+  title: "The IND Writing Marathon"
+  art: document
+  phase: translation
+  ranks: [1, 6]
+  text: >-
+    The IND has a hundred sections, four hundred tables, and one document that is missing from the
+    entire company. The regulatory lead has stopped speaking in full sentences. Every team is
+    "almost done". The word "almost" has lost all meaning.
+  choices:
+    - label: "Set up a war room and run the writing sprint"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A daily 8 AM stand-up, a shared tracker, and a lot of pizza. The IND is filed a week
+          early. The war room becomes a legend.
+        effects: {program: 4, leadership: 1, rep: 8, energy: -10}
+      failure:
+        text: >-
+          The sprint works but everybody is fried. The IND is filed on the last possible day.
+        effects: {program: 2, rep: 2, energy: -14}
+    - label: "Find and fix the technical gaps before they become questions"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          You spot two gaps that would have triggered questions. A quick study and a paragraph fix
+          them. The regulator will never know.
+        effects: {program: 4, rep: 7}
+      failure:
+        text: >-
+          You find a gap but not the right fix. A query arrives later.
+        effects: {program: 1, energy: -8}
+    - label: "Push for a short extension"
+      result:
+        text: >-
+          A week later, the sections are still "almost done". You've learned something about time.
+        effects: {program: -1, rep: -1}
+
+- id: commercial_manufacturing
+  title: "From Pilot to Commercial"
+  art: building
+  track: bench
+  unlock: 8
+  phase: launch
+  ranks: [4, 7]
+  when: {program_at_least: 80}
+  text: >-
+    Manufacturing needs to scale from clinical to commercial batches, at three times the volume and
+    a tenth of the cost per dose. The plant manager has a whiteboard, an unshakeable belief in
+    continuous processing, and a nickname for the bioreactor: "Big Lou".
+  choices:
+    - label: "Guide the scale-up with process and product knowledge"
+      check: {skill: science, dc: 16}
+      success:
+        text: >-
+          Big Lou performs. The commercial process meets every spec, and the plant manager sends a
+          bottle of something excellent.
+        effects: {program: 4, science: 1, rep: 10}
+      failure:
+        text: >-
+          Big Lou has a bad first month. You fix it, and get to know the night shift.
+        effects: {program: 1, energy: -12, rep: 2}
+    - label: "Manage the supply chain and the second-source plan"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          You line up a second source and a safety stock. The supply chain is bulletproof. The CFO
+          reads the plan and sighs happily.
+        effects: {program: 3, business: 1, rep: 8}
+      failure:
+        text: >-
+          The second source is delayed. You buy extra safety stock with money you do not have.
+        effects: {runway: -8, rep: 1}
+    - label: "Use the existing process at larger scale and see"
+      result:
+        text: >-
+          A bold approach. Some of it works.
+        effects: {program: 1, rep: -2}

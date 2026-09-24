@@ -1,0 +1,836 @@
+# Workplace events
+# People and career moments that reach every class: colleagues, conferences, office life.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: journal_club
+  title: "Journal Club"
+  art: document
+  ranks: [0, 3]
+  text: >-
+    It is your turn to present at journal club. The paper is dense, the senior scientists are
+    hungry, and someone has already whispered "I have some concerns about the stats."
+  choices:
+    - label: "Dive into the methods and defend the paper"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          You spot a flaw before anyone else does. Heads nod approvingly.
+        effects: {rep: 5, science: 1}
+      failure:
+        text: >-
+          You get a key detail wrong. The silence is loud.
+        effects: {rep: -2, energy: -5}
+    - label: "Present it safely, slides straight from the abstract"
+      result:
+        text: >-
+          Nobody remembers it, which is the point.
+        effects: {rep: 1}
+    - label: "Turn it into a lively discussion"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          The room comes alive. Even the grumpy PI asks a question.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          Discussion derails into a debate about lunch. Time runs out.
+        effects: {rep: 0, energy: -3}
+
+- id: poster
+  title: "Poster Session"
+  art: plane
+  ranks: [0, 3]
+  text: >-
+    You are presenting a poster at a big meeting. Between the coffee and the free tote bags, you
+    spot a scientist whose papers you have quoted for years, standing alone.
+  choices:
+    - label: "Walk over and introduce yourself"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          They love your poster. You leave with a business card and an open invitation to visit
+          their lab.
+        effects: {network: 2, rep: 4, contacts: 1}
+      failure:
+        text: >-
+          They are polite, distracted, and looking over your shoulder. You survive.
+        effects: {network: 0, energy: -4}
+    - label: "Stick to the poster and talk to whoever comes by"
+      result:
+        text: >-
+          A few thoughtful conversations. You make a couple of useful contacts.
+        effects: {network: 1, rep: 2}
+    - label: "Skip the reception and rest at the hotel"
+      result:
+        text: >-
+          The bed is wonderful. Your network is unchanged.
+        effects: {energy: 15}
+
+- id: happy_hour
+  title: "Happy Hour with the VP"
+  art: handshake
+  ranks: [0, 4]
+  text: >-
+    Friday happy hour. The VP of Research is at the bar, uncharacteristically alone, ordering a
+    seltzer.
+  choices:
+    - label: "Ask about their career path"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          They tell a great story about their first failed program. They remember your name Monday.
+        effects: {network: 1, rep: 5}
+      failure:
+        text: >-
+          You accidentally ask a question about their ex-employer. Awkward.
+        effects: {rep: -2}
+    - label: "Stay with the team and keep it casual"
+      result:
+        text: >-
+          Fun, low stakes, and you feel a little more like part of the crew.
+        effects: {leadership: 1, energy: 5}
+    - label: "Leave early and get some sleep"
+      result:
+        text: >-
+          You wake up rested. The social capital ledger stays flat.
+        effects: {energy: 10}
+
+- id: authorship
+  title: "Authorship Dispute"
+  art: document
+  ranks: [0, 2]
+  text: >-
+    A draft manuscript circulates. Your name is missing from the author list, though you did nearly
+    half the experiments.
+  choices:
+    - label: "Politely but firmly bring it up with the PI"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          The PI is embarrassed, adds you as co-first author, and thanks you for speaking up.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          You end up as the fourth author, which is technically a win. The tension lingers.
+        effects: {rep: 1, energy: -8}
+    - label: "Get a mentor to advocate for you"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Your mentor makes one phone call. Suddenly there is a spot for you.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          Your mentor is too busy. You have to settle for an acknowledgment.
+        effects: {rep: 0}
+    - label: "Let it go and focus on the next project"
+      result:
+        text: >-
+          You keep the peace and lose a line on your CV.
+        effects: {energy: 5, rep: -1}
+
+- id: recruiter
+  title: "The Recruiter Calls"
+  art: phone
+  ranks: [1, 5]
+  weight: 0.8
+  text: >-
+    An unfamiliar number. It's a recruiter for a hot Series B startup working on a modality your
+    current company keeps calling "too risky." They offer more equity, a fancier title... and a
+    shorter runway.
+  choices:
+    - label: "Take the job"
+      result:
+        text: >-
+          You pack your desk. The new place has better snacks, a nice title, and a pipeline that is
+          half in your head. Program progress carries over partially.
+        effects: {hop: 0.3, rep: 8, business: 1, network: 1, energy: -10, runway: 0}
+    - label: "Use the offer to negotiate a raise"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Your boss finds a sudden budget miracle. You get a promotion-sized raise and a public
+          thank-you.
+        effects: {rep: 8, runway: 0, energy: 5}
+      failure:
+        text: >-
+          They call your bluff. Awkward.
+        effects: {rep: -4}
+    - label: "Politely decline"
+      result:
+        text: >-
+          Loyalty noted. Your boss buys you a coffee.
+        effects: {rep: 2}
+
+- id: team_conflict
+  title: "Two Alphas"
+  art: boardroom
+  ranks: [2, 6]
+  text: >-
+    Two of your best scientists are no longer speaking to each other. One says the other stole a
+    figure. The other says the first one is a "cancer on the team".
+  choices:
+    - label: "Mediate a frank conversation between them"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          After two hours and a lot of tissues, they agree on a shared plan. The team applauds you.
+        effects: {leadership: 2, rep: 5, energy: -8}
+      failure:
+        text: >-
+          The mediation goes sideways. One of them takes a job elsewhere.
+        effects: {leadership: 1, rep: -3, program: -2}
+    - label: "Separate them onto different projects"
+      result:
+        text: >-
+          Peace at the cost of some inefficiency.
+        effects: {program: -1, energy: -4, leadership: 1}
+    - label: "Send it to HR"
+      result:
+        text: >-
+          HR handles it, slowly. You avoid the fallout and the credit.
+        effects: {energy: 0, rep: 0}
+
+- id: kol
+  title: "A KOL Wants to Collaborate"
+  art: handshake
+  ranks: [2, 6]
+  text: >-
+    A renowned academic, a true key opinion leader, has read your poster and wants to collaborate.
+    Their lab holds rare patient samples that could de-risk your target.
+  choices:
+    - label: "Negotiate a smart, balanced collaboration"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A tidy agreement gives you access to the samples and them a co-authorship. Everybody's
+          happy.
+        effects: {program: 4, network: 1, rep: 5}
+      failure:
+        text: >-
+          Legal takes six months. The moment passes.
+        effects: {program: 0, energy: -6}
+    - label: "Charm them with an in-person visit"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Dinner goes brilliantly. They become an advisor and a friend.
+        effects: {network: 2, program: 3, rep: 4}
+      failure:
+        text: >-
+          They cancel at the last minute. The trip costs you money.
+        effects: {runway: -2, energy: -6}
+    - label: "Say thanks, not now"
+      result:
+        text: >-
+          You have enough on your plate. They will remember that, maybe.
+        effects: {energy: 3}
+
+- id: key_hire
+  title: "The Key Hire"
+  art: handshake
+  ranks: [3, 6]
+  text: >-
+    You have a headcount for one senior hire. One candidate is a brilliant but abrasive scientist.
+    Another is a steady, collaborative operator with a lighter CV.
+  choices:
+    - label: "Hire the brilliant scientist and manage the ego"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          They deliver a breakthrough in three months. The abrasive part is real, but manageable.
+        effects: {program: 5, rep: 5, leadership: 1}
+      failure:
+        text: >-
+          Two people resign the first quarter. The breakthrough never comes.
+        effects: {program: -1, rep: -4, leadership: 1}
+    - label: "Hire the steady operator"
+      result:
+        text: >-
+          They make the whole team better. The program advances at a comfortable pace.
+        effects: {program: 3, leadership: 1, rep: 2}
+    - label: "Leave the position open and save the money"
+      result:
+        text: >-
+          The team is stretched and morale is worse. Finance loves you.
+        effects: {runway: 6, energy: -6, rep: -1}
+
+- id: keynote
+  title: "Keynote Invitation"
+  art: plane
+  ranks: [3, 7]
+  text: >-
+    You are invited to give a keynote at a major industry conference. The audience includes
+    investors, journalists, and probably your future co-founder.
+  choices:
+    - label: "Give the talk of your life"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Standing ovation. Three unsolicited job offers and two term-sheet DMs arrive by dinner.
+        effects: {rep: 12, network: 2, leadership: 1}
+      failure:
+        text: >-
+          The slides freeze at slide 4. You improvise gamely.
+        effects: {rep: 1, network: 1, energy: -8}
+    - label: "Send a deputy instead"
+      result:
+        text: >-
+          They do fine. You do not get the visibility.
+        effects: {leadership: 1, energy: 6}
+    - label: "Decline politely"
+      result:
+        text: >-
+          You are busy, and that is fair.
+        effects: {energy: 4}
+
+- id: lucky_paper
+  title: "Accepted With Minor Revisions"
+  art: trophy
+  ranks: [0, 7]
+  weight: 0.35
+  text: >-
+    A manuscript you contributed to, submitted months ago and nearly forgotten, comes back from a
+    well-regarded journal: accepted with minor revisions. Two reviewers liked it. The third wants
+    one more control, which you already have.
+  choices:
+    - label: "Turn the revisions around quickly and celebrate"
+      result:
+        text: >-
+          The paper is published a month later. A few groups get in touch about collaborating.
+        effects: {rep: 10, network: 1}
+    - label: "Use the momentum to propose a follow-up project"
+      result:
+        text: >-
+          The publication gives your follow-up idea credibility, and it gets a small budget.
+        effects: {rep: 6, program: 3, science: 1}
+
+- id: parking_wars
+  title: "Parking Wars"
+  art: building
+  ranks: [0, 4]
+  weight: 0.8
+  text: >-
+    The company lot has 40 spaces for 65 employees. A passive-aggressive sticky note war has broken
+    out. Yesterday someone left a laminated sign.
+  choices:
+    - label: "Organize a carpool and shuttle schedule"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          A spreadsheet solves everything. Peace returns. You are briefly the most popular person in
+          the building.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          The carpool has seven rules and one participant.
+        effects: {energy: -4}
+    - label: "Start biking to work"
+      result:
+        text: >-
+          You arrive sweaty, smug, and full of energy.
+        effects: {energy: 8, rep: -1}
+    - label: "Join the sticky note war"
+      result:
+        text: >-
+          Your notes are punchy. The war escalates to a group email. HR is watching.
+        effects: {rep: -2, network: 1}
+
+- id: slack_wrong_channel
+  title: "#all-company"
+  art: phone
+  ranks: [0, 6]
+  weight: 0.8
+  text: >-
+    You post a brutally honest opinion about a vendor. In #all-company. Not the DM. Four hundred
+    people are typing.
+  choices:
+    - label: "Apologize with an excellent meme"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The meme lands. Two hundred emoji reactions. HR asks if you want to run the culture
+          committee.
+        effects: {rep: 3, network: 1}
+      failure:
+        text: >-
+          The meme is misread. It is now a second, worse incident.
+        effects: {rep: -4}
+    - label: "Own it and pivot to the real point"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You say the honest thing, respectfully. The vendor changes its contract. Somehow you win.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The vendor sees it. So does your VP. It's a great week for gossip.
+        effects: {rep: -3}
+    - label: "Delete it and pretend it never happened"
+      result:
+        text: >-
+          Deleted messages are a legend in and of themselves. Screenshots exist.
+        effects: {rep: -2}
+
+- id: lab_dog
+  title: "The Dog Policy"
+  art: bench
+  ranks: [0, 6]
+  weight: 0.7
+  text: >-
+    The company is debating whether to allow dogs on the office floors. Safety has already said
+    never in the labs. Half the building is thrilled; the other half has allergies or a fear of
+    dogs, and one person has brought a dog in anyway "as a trial".
+  choices:
+    - label: "Support a limited pilot: office floors only, registered dogs, clear rules"
+      result:
+        text: >-
+          The pilot works well enough. The rules stay and the dogs are popular.
+        effects: {energy: 8, rep: 1}
+    - label: "Speak up for the colleagues with allergies"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You make the case calmly. The policy adds dog-free zones, and several people thank you
+          privately.
+        effects: {rep: 3, leadership: 1}
+      failure:
+        text: >-
+          You make the case, and a few people think you are anti-dog. The policy passes unchanged.
+        effects: {rep: 0, energy: -3}
+    - label: "Stay out of it and walk the trial dog at lunch"
+      result:
+        text: >-
+          A pleasant walk and a new friend in finance.
+        effects: {energy: 6, network: 1}
+
+- id: vacation_email
+  title: "Out of Office (Ignored)"
+  art: beach
+  ranks: [0, 7]
+  weight: 0.8
+  text: >-
+    You are on a beach. Your phone lights up with a "quick question" that is actually a project.
+    Your out-of-office says "no email access", but the sender does not believe it.
+  choices:
+    - label: "Answer from the beach"
+      result:
+        text: >-
+          You type with sunscreen fingers. Your boss loves you. Your vacation does not.
+        effects: {rep: 4, energy: -6}
+    - label: "Ignore it and finish your book"
+      result:
+        text: >-
+          The book is excellent. The project waits. You feel wonderful.
+        effects: {energy: 14, rep: -1}
+    - label: "Delegate with clear instructions and turn off the phone"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Your delegate nails it. You return to a completed task and a coconut.
+        effects: {energy: 12, rep: 3, leadership: 1}
+      failure:
+        text: >-
+          The delegate misunderstands. You return to a small fire and a very tan boss.
+        effects: {energy: 4, rep: -1}
+
+- id: karaoke_offsite
+  title: "The Offsite"
+  art: boardroom
+  ranks: [2, 6]
+  text: >-
+    The leadership offsite ends with karaoke. The VP has chosen "Bohemian Rhapsody". You are next.
+  choices:
+    - label: "Give it everything you've got"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A hushed silence, then a roar. You hit the high note. You are now known as "the one who
+          did the thing."
+        effects: {rep: 7, network: 2, energy: -4}
+      failure:
+        text: >-
+          You crack the high note. The room sings it back. You leave with dignity and a story.
+        effects: {rep: 2, network: 1}
+    - label: "Retreat to the bar and take notes"
+      result:
+        text: >-
+          You learn a lot about your colleagues. You also learn a lot about the bartender.
+        effects: {energy: 6, network: 1}
+    - label: "Sing a duet with the VP"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You harmonize surprisingly well. The VP says, "Let's talk about your future next week."
+        effects: {rep: 9, leadership: 1}
+      failure:
+        text: >-
+          You harmonize like two cats in a bag. Everyone loves it, and no one says a word about it
+          Monday.
+        effects: {rep: 2}
+
+- id: rival_poach
+  title: "The Counteroffer"
+  art: phone
+  ranks: [3, 7]
+  text: >-
+    Your best scientist tells you, in confidence, that a competitor has offered a 30% raise, a
+    director title, and a larger team. They would prefer to stay, but they have a mortgage and a
+    deadline on Friday.
+  choices:
+    - label: "Make a counteroffer with a real growth path"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          You lay out a concrete path to a bigger role, and HR matches most of the raise. They stay,
+          and they tell you it was the plan that mattered.
+        effects: {program: 3, rep: 6, leadership: 1}
+      failure:
+        text: >-
+          They take the other job. You part on good terms and rethink how you develop people.
+        effects: {program: -3, rep: -1}
+    - label: "Get approval for a retention grant"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A retention grant with a two-year vest is approved in a day. They stay.
+        effects: {program: 3, business: 1, rep: 4, runway: -3}
+      failure:
+        text: >-
+          Finance says the budget is frozen. They leave.
+        effects: {program: -3, rep: -1}
+    - label: "Wish them well and start hiring"
+      result:
+        text: >-
+          You keep the relationship and lose the scientist. Replacing them takes six months.
+        effects: {program: -2, rep: 1, energy: -4}
+
+- id: exec_coach
+  title: "The Executive Coach"
+  art: coffee
+  ranks: [4, 7]
+  text: >-
+    The company hires an executive coach for the leadership team. She wears a scarf. She asks you to
+    "sit with your discomfort". You are sitting with your discomfort. It is a plastic chair.
+  choices:
+    - label: "Engage fully and try the exercises"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A surprisingly good insight lands: you are much better at listening than at delegating.
+          You start delegating, and your calendar blooms.
+        effects: {leadership: 2, rep: 4, energy: 8}
+      failure:
+        text: >-
+          The exercises feel awkward. You tolerate them with rigid dignity.
+        effects: {leadership: 1, energy: -4}
+    - label: "Politely decline the \"vulnerability retreat\""
+      result:
+        text: >-
+          You spend the retreat weekend working. You make one of the best decisions of the quarter.
+          You also miss some very good cheese.
+        effects: {rep: 2, energy: -6}
+    - label: "Turn the exercises into a team bonding game"
+      result:
+        text: >-
+          The team plays "Two Truths and a Regulatory Filing." It is the best event of the year.
+        effects: {network: 1, rep: 3, energy: 4}
+
+- id: patient_advocates
+  title: "The Patient Advocates Visit"
+  art: handshake
+  ranks: [2, 7]
+  weight: 0.8
+  text: >-
+    A patient advocacy group visits your lab. A mother tells the team about her daughter's disease.
+    The room is very quiet. Afterward, someone quietly rewrites the wall calendar to read "MORE
+    URGENT".
+  choices:
+    - label: "Let the team absorb the moment and take a breath"
+      result:
+        text: >-
+          No slides, no speeches. The team returns to the bench with a different look in their eyes.
+        effects: {rep: 4, energy: 6, leadership: 1}
+    - label: "Turn the visit into concrete changes for the program"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You use the day's energy to cut a needless six-week delay. The team rallies.
+        effects: {program: 3, rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The energy fades before it hits the schedule. Good intentions, weak calendar.
+        effects: {rep: 1}
+    - label: "Invite the group to join an advisory panel"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The advocates become partners. The trial design improves. So does patient recruitment.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The panel meets once. The advocates are polite and busy. So are you.
+        effects: {rep: 2}
+
+- id: office_move
+  title: "Moving Day"
+  art: building
+  ranks: [2, 6]
+  weight: 0.8
+  text: >-
+    The company is moving to a new building. The movers have scheduled the -80 freezers on the same
+    truck as the furniture, with no backup power, on a Friday afternoon in July.
+  choices:
+    - label: "Take charge of the lab move plan"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Dry ice, a validated temperature log, freezers moved first and plugged in within 40
+          minutes. Not a single sample warms up.
+        effects: {rep: 6, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          The freezers survive, but two instruments need recalibration for weeks.
+        effects: {rep: 0, energy: -10}
+    - label: "Pack your own samples on dry ice and carry them yourself"
+      result:
+        text: >-
+          Your samples are safe. You spend Saturday helping everyone else with theirs.
+        effects: {energy: 4, rep: 0}
+    - label: "Volunteer to set up the new shared spaces"
+      result:
+        text: >-
+          A good coffee area and working meeting rooms from day one. People notice.
+        effects: {network: 1, energy: 2, rep: 2}
+
+- id: compliance_training
+  title: "Mandatory Training (Again)"
+  art: document
+  ranks: [0, 6]
+  weight: 0.8
+  text: >-
+    You have 14 compliance training modules due by Friday. They are narrated by a cheerful voice and
+    an increasingly unconvincing stock photo. Module 11 is titled "Recognizing Fraud". It has a
+    quiz.
+  choices:
+    - label: "Click through as fast as possible"
+      result:
+        text: >-
+          You finish in 40 minutes. You retain nothing. You pass everything.
+        effects: {energy: 2, rep: 0}
+    - label: "Actually pay attention and learn something"
+      check: {skill: science, dc: 10}
+      success:
+        text: >-
+          You notice a real gap in your lab's procedures and fix it before it becomes a problem. The
+          trainers are thrilled.
+        effects: {rep: 4, science: 1}
+      failure:
+        text: >-
+          You learn very little. The stock photo learns nothing.
+        effects: {energy: -6}
+    - label: "Write a joke into the free-text feedback field"
+      result:
+        text: >-
+          The joke is read by nobody. A month later, someone quotes it in an all-hands.
+        effects: {rep: 1, network: 1}
+
+- id: pharma_lunch
+  title: "The Lunch-and-Learn"
+  art: handshake
+  ranks: [0, 3]
+  weight: 0.8
+  text: >-
+    A vendor offers free lunch for a "quick 45-minute product overview". The sandwiches are
+    excellent. The product overview is 86 minutes. There is a raffle for a really nice pipette.
+  choices:
+    - label: "Go, eat, and pay attention"
+      result:
+        text: >-
+          You learn a genuinely useful tip about the product. You also learn that the sandwiches
+          were not free after all: you now have a follow-up call.
+        effects: {science: 1, energy: 4}
+    - label: "Use the event to network with other scientists"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          A scientist from another company shares an excellent troubleshooting trick. You win the
+          raffle. You give the pipette to the intern.
+        effects: {network: 1, rep: 3}
+      failure:
+        text: >-
+          The scientists all sit together, and you eat with the vendor. It is fine.
+        effects: {energy: 2}
+    - label: "Skip it and eat at your bench"
+      result:
+        text: >-
+          Your lunch is a sad sandwich and a beautiful gel. You made the right decision, some might
+          say.
+        effects: {energy: 2, rep: 1}
+
+- id: security_phish
+  title: "Click Here for Your Bonus"
+  art: phone
+  ranks: [3, 7]
+  text: >-
+    An email arrives from the "CEO": "Urgent. Are you at your desk? I need you to buy gift cards."
+    The email is well written, apart from the words "gift cards" and "urgent" and the sender's
+    address. A colleague has already replied.
+  choices:
+    - label: "Spot the phish and warn the whole company"
+      check: {skill: technical, dc: 12}
+      success:
+        text: >-
+          A quick, clear, friendly warning goes out. IT names you "Employee of the Week" and offers
+          you a very small trophy.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          Your warning is technically correct but includes 14 acronyms. Nobody reads it.
+        effects: {rep: 1}
+    - label: "Call the colleague who replied and help them"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          The colleague is embarrassed and relieved. You help lock everything down. Trust grows.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          They already bought the gift cards. A small chapter of your life closes.
+        effects: {rep: 0, energy: -4}
+    - label: "Delete it and hope everyone else does too"
+      result:
+        text: >-
+          A hopeful choice. The phish lands on 40 more people.
+        effects: {rep: -2}
+
+- id: poster_scoop
+  title: "They Presented Your Data"
+  art: plane
+  ranks: [2, 6]
+  text: >-
+    At a conference, you notice a competitor's poster. It shows data that look suspiciously like
+    yours. The presenter is smiling. A crowd is forming. Somebody whispers "Wow".
+  choices:
+    - label: "Introduce yourself calmly and discuss the overlap"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          They are gracious and, it turns out, independent. You agree to swap data and co-publish a
+          comparison.
+        effects: {rep: 7, network: 1, program: 2}
+      failure:
+        text: >-
+          They are polite, but their body language says "competitor". You leave with a business card
+          and a headache.
+        effects: {rep: 1, energy: -6}
+    - label: "Move your own paper forward immediately"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A fast-track submission gets accepted in record time. You beat them to publication by two
+          weeks.
+        effects: {rep: 8, science: 1, program: 2, energy: -10}
+      failure:
+        text: >-
+          The rush produces a sloppy draft. A reviewer notices.
+        effects: {rep: -2, energy: -10}
+    - label: "Congratulate them and take notes"
+      result:
+        text: >-
+          You learn something from their approach. You do not tell anyone how much you noticed.
+        effects: {network: 1, science: 1, energy: 2}
+
+- id: mentee_promotion
+  title: "Your Mentee Gets the Promotion"
+  art: trophy
+  ranks: [3, 7]
+  text: >-
+    A junior colleague you have mentored for years is promoted to a role you had your eye on. You
+    are proud. You are also a little jealous. You are mostly hungry, because it is 3 PM.
+  choices:
+    - label: "Congratulate them and mean it"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Your sincerity lands. They thank you in front of the whole team. It is a good day, in
+          spite of the jealousy.
+        effects: {rep: 6, leadership: 1, energy: 4}
+      failure:
+        text: >-
+          You congratulate them. Your smile is slightly too wide.
+        effects: {rep: 1, energy: -4}
+    - label: "Use the moment to ask about your own next step"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Your manager appreciates the directness. A clear plan for your own growth appears.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          Your manager says "Great timing", and then, "Not yet."
+        effects: {rep: 0}
+    - label: "Take a long lunch"
+      result:
+        text: >-
+          The sandwich helps. It always helps.
+        effects: {energy: 8}
+
+- id: sabbatical_offer
+  title: "The Sabbatical Offer"
+  art: beach
+  ranks: [3, 7]
+  weight: 0.7
+  text: >-
+    HR sends a polite email: "You have accrued eight weeks of paid time off. Please use it before it
+    expires." You look at the number. You look at your calendar. The calendar looks back and does
+    not blink.
+  choices:
+    - label: "Take the full eight weeks"
+      result:
+        text: >-
+          You return tanned, rested, and mildly dangerous. The team managed fine without you, which
+          is a relief and an insult.
+        effects: {energy: 40, rep: -3}
+    - label: "Take two weeks and keep an eye on email"
+      result:
+        text: >-
+          A compromise, and the classic one. You come back with a tan line and a slight twitch.
+        effects: {energy: 20, rep: 1}
+    - label: "Let it expire and stay on the critical path"
+      result:
+        text: >-
+          The program advances. The days pile up. Your coworkers wish they could tell you something.
+        effects: {program: 2, rep: 2, energy: -12}
+
+- id: award_nomination
+  title: "You Have Been Nominated"
+  art: trophy
+  ranks: [3, 7]
+  text: >-
+    You are nominated for an industry award: "Rising Star in Translational Science (Under 40)". You
+    are, technically, under 40. The gala is black tie. The organizer asks you to send a "brief bio"
+    of 600 words.
+  choices:
+    - label: "Write a modest and funny acceptance speech"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          You do not win. The runner-up's speech is a standing ovation, and it is yours. Everyone
+          remembers you.
+        effects: {rep: 8, network: 2}
+      failure:
+        text: >-
+          Your joke falls flat. A small cough echoes across the ballroom.
+        effects: {rep: 1, energy: -4}
+    - label: "Send your team to the gala instead"
+      result:
+        text: >-
+          They have the best night of their year. They return with photos, business cards, and a
+          strange sense of loyalty.
+        effects: {leadership: 1, rep: 3, energy: 4}
+    - label: "Politely decline the whole thing"
+      result:
+        text: >-
+          A quiet evening at home. A good movie. The bio remains unwritten.
+        effects: {energy: 8}

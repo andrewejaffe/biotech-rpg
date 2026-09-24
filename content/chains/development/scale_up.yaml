@@ -1,0 +1,116 @@
+# Chain: Will It Scale?
+# Starts with "scale_request"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: scale_request
+  title: "Will It Scale?"
+  art: flask
+  track: bench
+  unlock: 7
+  phase: translation
+  ranks: [2, 5]
+  weight: 0.9
+  text: >-
+    Manufacturing has read your bench protocol and likes it, with one small concern: it requires "a
+    person with steady hands, in a good mood, on a Tuesday". They want it running in a 500 L tank.
+  choices:
+    - label: "Sit down with them and rewrite it for scale"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          You replace three magic steps with three measurable ones. Manufacturing says it is the
+          best tech transfer they have ever seen.
+        effects: {science: 1, rep: 5, flag: scaleup_good}
+      failure:
+        text: >-
+          The rewrite is thorough but leaves two open questions. You promise to be reachable.
+        effects: {energy: -10, flag: scaleup_rough}
+    - label: "Hand over the protocol and hope for the best"
+      result:
+        text: >-
+          You pass the protocol along with a hopeful note. Hope is not a documented process.
+        effects: {rep: -1, flag: scaleup_rough}
+    - label: "Tell them it will never scale"
+      result:
+        text: >-
+          You are correct in some universe. In this one, they build a workaround around you.
+        effects: {rep: -2}
+
+- id: pilot_batch
+  title: "Midnight at the Pilot Plant"
+  art: flask
+  phase: translation
+  ranks: [3, 6]
+  weight: 8
+  once: true
+  when: {any: [{after: [scaleup_good, 2]}, {after: [scaleup_rough, 2]}]}
+  text: >-
+    At midnight the pilot bioreactor's dissolved-oxygen reading starts dropping and the operator
+    calls you. It could be sensor drift, a clogged sparger, or the start of a contamination. The
+    batch is worth a quarter of the year's budget.
+  choices:
+    - label: "Go in and troubleshoot it with the operator"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A drifting probe, confirmed against the backup sensor. You adjust the control loop and the
+          batch finishes in spec.
+        effects: {rep: 8, science: 1, energy: -14, flag: gmp_ready, unflag: [scaleup_good, scaleup_rough]}
+      failure:
+        text: >-
+          You save the batch, but the root cause is never fully clear.
+        effects: {rep: 2, energy: -14, flag: gmp_shaky, unflag: [scaleup_good, scaleup_rough]}
+    - label: "Talk the operator through the checks by phone"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Calm, step-by-step guidance. The operator finds the problem and fixes it.
+        effects: {rep: 6, leadership: 1, flag: gmp_ready, unflag: [scaleup_good, scaleup_rough]}
+      failure:
+        text: >-
+          The call drops during a critical step. The batch survives, mostly.
+        effects: {rep: 0, energy: -6, flag: gmp_shaky, unflag: [scaleup_good, scaleup_rough]}
+    - label: "Tell the operator to follow the deviation procedure and check in the morning"
+      result:
+        text: >-
+          The procedure works. The operator notes that nobody from development picked up.
+        effects: {energy: 8, rep: -1, flag: gmp_shaky, unflag: [scaleup_good, scaleup_rough]}
+
+- id: gmp_audit
+  title: "The Auditor Says \"Hm\""
+  art: document
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {any: [{after: [gmp_ready, 2]}, {after: [gmp_shaky, 2]}]}
+  text: >-
+    A quality auditor spends three days combing through your batch records and says nothing except
+    "Hm." The word hangs in the air like a small, judgmental cloud.
+  choices:
+    - label: "Answer every question with data"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          Every "Hm" turns into a "Hm, good". The audit closes with zero major findings. You frame
+          the report.
+        effects: {rep: 10, program: 5, science: 1, unflag: [gmp_ready, gmp_shaky]}
+      failure:
+        text: >-
+          One "Hm" becomes a minor finding. Nothing terrible, but the CAPA has your name on it.
+        effects: {rep: 2, energy: -8, unflag: [gmp_ready, gmp_shaky]}
+    - label: "Lead the corrective-action response"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You run the CAPA like a well-oiled machine. The auditor mutters "Hm!" with real warmth.
+        effects: {rep: 9, leadership: 1, program: 3, unflag: [gmp_ready, gmp_shaky]}
+      failure:
+        text: >-
+          The CAPA is on time but not elegant. The auditor says, "Hm."
+        effects: {rep: 1, energy: -8, unflag: [gmp_ready, gmp_shaky]}
+    - label: "Ask the auditor to put the \"Hm\" in writing"
+      result:
+        text: >-
+          The auditor does. It is now a legal document. It reads: "Hm."
+        effects: {rep: -1, energy: 2, unflag: [gmp_ready, gmp_shaky]}

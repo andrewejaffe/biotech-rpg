@@ -1,0 +1,73 @@
+# Chain: The Same Noise Twice
+# Starts with "colleague_misconduct"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: colleague_misconduct
+  title: "The Same Noise Twice"
+  art: chart
+  ranks: [2, 5]
+  weight: 0.9
+  text: >-
+    You notice a colleague's figures contain the same suspicious noise pattern in two different
+    experiments. Their career is going great. Your stomach is not.
+  choices:
+    - label: "Quietly ask them about it"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          They admit it was a copy-paste error and correct the record. Awkward, but the science is
+          intact.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          They deny everything and tell others you're "difficult".
+        effects: {rep: -4, energy: -6}
+    - label: "Report it to research integrity"
+      result:
+        text: >-
+          The process is slow and lonely, and it is the right thing to do.
+        effects: {rep: 2, energy: -10, flag: whistle}
+    - label: "Say nothing"
+      result:
+        text: >-
+          You keep your friends and your unease. The unease gets a lot of screen time.
+        effects: {energy: -4}
+
+- id: whistle_fallout
+  title: "The Report Comes Out"
+  art: document
+  ranks: [3, 6]
+  weight: 8
+  once: true
+  when: {after: [whistle, 3]}
+  text: >-
+    The integrity committee concludes its review. Word gets around that you raised the concern. Some
+    colleagues will not meet your eyes. Others send you quiet, warm thank-you notes.
+  choices:
+    - label: "Hold your head high and stay professional"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your composure earns respect all the way up. Leadership notes that you are exactly the
+          kind of person they want.
+        effects: {rep: 12, leadership: 1, unflag: whistle}
+      failure:
+        text: >-
+          You stay professional, but the chill lingers for a few months.
+        effects: {rep: 2, energy: -6, unflag: whistle}
+    - label: "Build alliances with the people who thanked you"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A quiet coalition forms around good practice. It feels like a small revolution.
+        effects: {network: 2, rep: 6, unflag: whistle}
+      failure:
+        text: >-
+          The alliance is warm but small.
+        effects: {network: 1, rep: 1, unflag: whistle}
+    - label: "Take a vacation"
+      result:
+        text: >-
+          A week of sun and silence. By the time you return, the office has moved on to something
+          newer.
+        effects: {energy: 22, rep: -2, unflag: whistle}

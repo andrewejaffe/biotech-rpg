@@ -1,0 +1,28 @@
+# System events
+# Events the engine triggers directly (not drawn at random).
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: layoff
+  title: "Out of Runway"
+  art: handout
+  ranks: [0, 7]
+  text: >-
+    The all-hands invite says "Important Update." The company has run out of cash. The CEO uses the
+    phrase "difficult decision" four times. Boxes are being distributed.
+  choices:
+    - label: "Take the severance and find a new job"
+      result:
+        text: >-
+          Three weeks of stress and a dozen coffees later, you land somewhere new. Some of your
+          program work follows you, some does not.
+        effects: {hop: 0.5, rep: -4, energy: -10, network: 1}
+    - label: "Help with a bridge financing to keep the doors open"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Your pitch and your team's data buy another few quarters. The company survives, barely.
+        effects: {runway: 40, rep: 10, business: 1}
+      failure:
+        text: >-
+          The bridge falls apart. You are out of a job with your name on a failed pitch.
+        effects: {hop: 0.5, rep: -8, energy: -10}

@@ -1,0 +1,112 @@
+# Chain: Nobody Knows How the Disease Progresses
+# Starts with "natural_history"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: natural_history
+  title: "Nobody Knows How the Disease Progresses"
+  art: document
+  track: clinical
+  unlock: 6
+  phase: early
+  ranks: [0, 4]
+  text: >-
+    For your rare disease, there is no good data on how patients progress without treatment. Without
+    that, it will be hard to design a trial or show that the drug changes anything. A patient
+    foundation offers to help start a natural history study.
+  choices:
+    - label: "Design the study with the foundation and three expert centers"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A simple protocol with standardized assessments. Patients enroll eagerly; the foundation
+          says it has waited years for this.
+        effects: {clinical: 1, rep: 6, flag: nh}
+      failure:
+        text: >-
+          The protocol takes longer than planned, but the study launches.
+        effects: {energy: -8, flag: nh}
+    - label: "Fund it as a pre-competitive consortium with other companies"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Three companies share the cost and the data. Nobody owns it and everybody benefits.
+        effects: {business: 1, rep: 5, runway: -2, flag: nh}
+      failure:
+        text: >-
+          The consortium agreement takes nine months of legal review.
+        effects: {runway: -2, energy: -6, flag: nh}
+    - label: "Rely on published case reports"
+      result:
+        text: >-
+          There are 40 case reports, measured 40 different ways.
+        effects: {rep: -1}
+
+- id: nh_growing
+  title: "The Registry Grows"
+  art: chart
+  ranks: [1, 6]
+  weight: 7
+  once: true
+  when: {after: [nh, 4]}
+  text: >-
+    The natural history study now has 150 patients followed for two years. The data show that a
+    walking test declines steadily, which makes it a candidate endpoint. Academic groups are asking
+    for access.
+  choices:
+    - label: "Publish the first analysis and share the data responsibly"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          The paper becomes the standard reference for the disease. Your company is now the natural
+          partner for anyone working in it.
+        effects: {clinical: 1, rep: 7, network: 1, flag: nh_mature, unflag: nh}
+      failure:
+        text: >-
+          The paper takes a year to get through review, but the data are solid.
+        effects: {rep: 3, flag: nh_mature, unflag: nh}
+    - label: "Validate the walking test as an endpoint with the regulator"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          The regulator agrees in a formal meeting that the endpoint is acceptable. That alone is
+          worth years.
+        effects: {data: 1, rep: 7, flag: nh_mature, unflag: nh}
+      failure:
+        text: >-
+          The regulator wants more validation data. The study continues.
+        effects: {energy: -6, flag: nh_mature, unflag: nh}
+
+- id: nh_external_control
+  title: "An External Control Arm"
+  art: chart
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {after: [nh_mature, 3], program_at_least: 40}
+  text: >-
+    Your pivotal study in this rare disease could use the natural history data as an external
+    comparison, so fewer patients have to receive placebo. The regulator is open to it, provided the
+    populations are truly comparable.
+  choices:
+    - label: "Build a rigorous matched external control"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Careful matching and pre-specified methods convince the regulator. Half as many patients
+          get placebo.
+        effects: {program: 6, data: 1, rep: 9}
+      failure:
+        text: >-
+          The regulator accepts it as supportive evidence, not the primary comparison. Still
+          helpful.
+        effects: {program: 3, rep: 4}
+    - label: "Make the patient case to the regulator"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Patient testimony about placebo burden, together with the data, carries the day.
+        effects: {program: 5, clinical: 1, rep: 8}
+      failure:
+        text: >-
+          The regulator is sympathetic but asks for a small randomized arm anyway.
+        effects: {program: 2, rep: 3}

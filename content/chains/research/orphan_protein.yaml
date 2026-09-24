@@ -1,0 +1,154 @@
+# Chain: The Orphan Protein
+# Starts with "orphan_target"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: orphan_target
+  title: "The Orphan Protein"
+  art: microscope
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  weight: 0.9
+  text: >-
+    While troubleshooting something unrelated, you notice a little-studied protein that lights up in
+    exactly the wrong tissue at exactly the right time. Nobody works on it. Its gene name is a
+    fruit-fly joke that has not aged well.
+  choices:
+    - label: "Chase it quietly on the side"
+      result:
+        text: >-
+          You order a knockout construct and tell no one. No one is surprised. No one was watching.
+        effects: {energy: -8, science: 1, flag: orphan}
+    - label: "Pitch it to the PI at group meeting"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          The PI says "Huh. Weird. Do it." Two words, worth a year of hype.
+        effects: {rep: 4, science: 1, flag: orphan}
+      failure:
+        text: >-
+          The PI says "Focus." The word lands like a lab notebook on a bench.
+        effects: {rep: -1}
+    - label: "Note it in the margin and move on"
+      result:
+        text: >-
+          The margin note is very neat. That is all it will ever be.
+        effects: {}
+
+- id: orphan_knockout
+  title: "A Subtle Phenotype"
+  art: mouse
+  phase: early
+  ranks: [1, 4]
+  weight: 8
+  once: true
+  when: {after: [orphan, 2]}
+  text: >-
+    The knockout mice are born and look completely normal. But home-cage monitoring shows they are
+    about 20% less active at night. It could be biology, or it could be that their cages sit next to
+    the rack that gets changed on Thursdays.
+  choices:
+    - label: "Run a proper phenotyping panel with randomized housing"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          With cages randomized and blinded scoring, the effect holds. Something real is going on
+          with circadian activity.
+        effects: {science: 1, rep: 3, flag: orphan_hit, unflag: orphan}
+      failure:
+        text: >-
+          With randomized housing, the effect shrinks to noise. It was probably the cage changes.
+        effects: {energy: -8, flag: orphan_miss, unflag: orphan}
+    - label: "Ask a behavioral phenotyping core to take a look"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The core has seen this pattern before in a related gene. They think it is real and offer
+          to help.
+        effects: {network: 1, rep: 4, flag: orphan_hit, unflag: orphan}
+      failure:
+        text: >-
+          The core points out that the monitoring started the week the cages were moved.
+        effects: {energy: -4, flag: orphan_miss, unflag: orphan}
+    - label: "Breed a second cohort to be certain"
+      result:
+        text: >-
+          Four months of waiting. The second cohort shows the same effect. Now you believe it.
+        effects: {energy: -10, science: 1, flag: orphan_hit, unflag: orphan}
+
+- id: orphan_paper
+  title: "A Journal Wants the Orphan"
+  art: document
+  phase: early
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [orphan_hit, 2]}
+  text: >-
+    A top journal is interested in your orphan protein paper. The reviewers want two more
+    experiments, one of which requires a mouse that does not exist yet. Your PI asks who should be
+    first author, in a tone that suggests the answer is already known.
+  choices:
+    - label: "Run both experiments in six weeks"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          Six weeks, two experiments, one collapsed sleep schedule. The reviewers are satisfied. The
+          paper is a hit.
+        effects: {rep: 12, program: 4, science: 1, energy: -14, unflag: orphan_hit}
+      failure:
+        text: >-
+          One of the two experiments works. The paper lands in a solid journal instead of a great
+          one.
+        effects: {rep: 5, program: 2, energy: -14, unflag: orphan_hit}
+    - label: "Negotiate co-first authorship"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You make a calm, fair case. The PI agrees and thanks you for being professional about it.
+        effects: {rep: 8, leadership: 1, network: 1, unflag: orphan_hit}
+      failure:
+        text: >-
+          The PI compromises on "second author with a footnote". Progress, in font size 6.
+        effects: {rep: 2, unflag: orphan_hit}
+    - label: "Let the PI lead, and quietly pursue a patent"
+      result:
+        text: >-
+          The paper goes out with the PI first. A provisional patent goes out with you on it.
+        effects: {rep: 4, runway: 4, business: 1, unflag: orphan_hit}
+
+- id: orphan_dud
+  title: "It Was the Cage Changes"
+  art: mouse
+  phase: early
+  ranks: [2, 6]
+  weight: 8
+  once: true
+  when: {after: [orphan_miss, 2]}
+  text: >-
+    A colleague from the animal facility looks at your activity data and says, "That's the
+    cage-change effect. Activity drops for a day or two after every change." With changes accounted
+    for, the knockout phenotype disappears.
+  choices:
+    - label: "Write a short methods note documenting the artifact"
+      result:
+        text: >-
+          A brief, honest paper. Other groups cite it when they run into the same effect.
+        effects: {rep: 6, science: 1, unflag: orphan_miss}
+    - label: "Reuse the tools on a better-supported target"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The monitoring setup, analysis code and breeding plan transfer directly. The next question
+          gets a faster start.
+        effects: {program: 3, rep: 5, unflag: orphan_miss}
+      failure:
+        text: >-
+          The pivot is sensible but slow.
+        effects: {energy: -8, unflag: orphan_miss}
+    - label: "Add cage-change timing to the lab's standard analysis checklist"
+      result:
+        text: >-
+          A small, permanent improvement. New lab members learn it in their first week.
+        effects: {leadership: 1, rep: 2, unflag: orphan_miss}

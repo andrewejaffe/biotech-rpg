@@ -1,0 +1,112 @@
+# Chain: A Request for Expanded Access
+# Starts with "expanded_access"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: expanded_access
+  title: "A Request for Expanded Access"
+  art: phone
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  when: {program_at_least: 45}
+  text: >-
+    A physician writes on behalf of a patient who does not qualify for the trial and has no other
+    options. They ask for access to your drug under an expanded access program. Supply is limited,
+    and the safety data are still early.
+  choices:
+    - label: "Set up a fair expanded access policy and evaluate the request"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Clear criteria and an independent review. The patient qualifies and receives the drug
+          under a single-patient protocol.
+        effects: {clinical: 1, rep: 7, flag: ea_yes}
+      failure:
+        text: >-
+          The policy takes three weeks to finalize. The request is approved, but late.
+        effects: {energy: -8, flag: ea_yes}
+    - label: "Decline: the trial must come first"
+      result:
+        text: >-
+          A defensible decision that you will think about for a long time.
+        effects: {energy: -6, flag: ea_no}
+    - label: "Check whether a nearby trial site can enroll the patient under an amendment"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A site agrees to open a small expansion cohort. The patient enrolls properly, with full
+          monitoring.
+        effects: {network: 1, rep: 6, flag: ea_yes}
+      failure:
+        text: >-
+          No site can take them. You decline, with regret.
+        effects: {flag: ea_no}
+
+- id: ea_outcome
+  title: "The Patient Is Doing Better"
+  art: document
+  ranks: [2, 7]
+  weight: 7
+  once: true
+  when: {after: [ea_yes, 2]}
+  text: >-
+    The expanded access patient is doing better. The treating physician writes a thank-you note.
+    Then three more requests arrive, and a patient advocacy group asks whether you will publish your
+    expanded access policy.
+  choices:
+    - label: "Publish the policy and a simple request process"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          A transparent policy, posted online with a contact address. Requests become manageable and
+          fair.
+        effects: {clinical: 1, rep: 7, unflag: ea_yes}
+      failure:
+        text: >-
+          The policy is published, and a wave of requests arrives. You staff up.
+        effects: {energy: -8, rep: 3, unflag: ea_yes}
+    - label: "Handle requests case by case"
+      result:
+        text: >-
+          Flexible, and inconsistent. An advocacy group notices the inconsistency.
+        effects: {rep: -1, unflag: ea_yes}
+
+- id: ea_public
+  title: "The Campaign"
+  art: phone
+  ranks: [2, 7]
+  weight: 7
+  once: true
+  when: {after: [ea_no, 2]}
+  text: >-
+    The patient's family has started an online campaign asking your company to reconsider. It has
+    40,000 signatures and a local news segment. Your decision was reasonable. It does not look
+    reasonable on television.
+  choices:
+    - label: "Meet with the family and explain the decision honestly"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A hard, human conversation. The family does not agree, but they understand. You create an
+          expanded access policy the next month.
+        effects: {clinical: 1, rep: 5, energy: -8}
+      failure:
+        text: >-
+          The meeting goes badly. The campaign continues.
+        effects: {rep: -4, energy: -10}
+    - label: "Issue a clear public statement and a policy"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your statement explains the trade-off with compassion. Most coverage becomes fair.
+        effects: {leadership: 1, rep: 4}
+      failure:
+        text: >-
+          The statement reads like a legal document. The coverage gets worse.
+        effects: {rep: -5}
+    - label: "Say nothing publicly"
+      result:
+        text: >-
+          The story runs for two more weeks without your side of it.
+        effects: {rep: -6}

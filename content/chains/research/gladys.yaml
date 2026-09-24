@@ -1,0 +1,112 @@
+# Chain: Subject 14 Has a Name
+# Starts with "mouse_name"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: mouse_name
+  title: "Subject 14 Has a Name"
+  art: mouse
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 3]
+  weight: 0.8
+  text: >-
+    In your long-running aging cohort, one control mouse has outlived all her cage mates. The
+    technicians have started calling her "Gladys". Facility guidance discourages names on cage
+    cards, but everyone knows which cage is hers.
+  choices:
+    - label: "Let the nickname stand, off the cage card"
+      result:
+        text: >-
+          A small kindness in a long study. The technicians check on her carefully, which is good
+          for the data too.
+        effects: {energy: 6, rep: 2, flag: gladys}
+    - label: "Talk with the team about attachment and consistent care"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          You set clear expectations: nicknames are fine, but every animal gets identical handling.
+          The team appreciates being taken seriously.
+        effects: {rep: 4, leadership: 1, flag: gladys}
+      failure:
+        text: >-
+          The conversation is a little awkward, but the point lands.
+        effects: {rep: 1, flag: gladys}
+    - label: "Remind everyone to follow the naming guidance"
+      result:
+        text: >-
+          Correct, and slightly deflating.
+        effects: {rep: 1, energy: -2}
+
+- id: gladys_merch
+  title: "Can Gladys Be Adopted?"
+  art: mouse
+  phase: early
+  ranks: [2, 5]
+  weight: 6
+  once: true
+  when: {after: [gladys, 3]}
+  text: >-
+    Gladys is a control animal and is not needed for the study's terminal endpoints. A technician
+    asks whether she could go home with someone through the institution's research-animal adoption
+    program. The program exists, but it has paperwork, a veterinary sign-off, and a committee that
+    meets monthly.
+  choices:
+    - label: "Sponsor the adoption request through the animal care committee"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          The vet signs off, the committee approves, and Gladys goes home with the technician. Two
+          other labs ask how you did it.
+        effects: {leadership: 1, rep: 5, energy: -2}
+      failure:
+        text: >-
+          The committee asks for a protocol amendment first. It takes two months, but it goes
+          through.
+        effects: {energy: -4, rep: 1}
+    - label: "Support the animal care team's enrichment budget instead"
+      result:
+        text: >-
+          Better bedding and nesting material for the whole colony. The care staff notice, and so do
+          the data: fewer stress outliers.
+        effects: {rep: 6, leadership: 1}
+    - label: "Keep to the protocol: study animals are not adopted"
+      result:
+        text: >-
+          A defensible decision. The technician is quiet for a week.
+        effects: {rep: -1, energy: -2}
+
+- id: gladys_memorial
+  title: "The Remembrance"
+  art: mouse
+  phase: early
+  ranks: [3, 6]
+  weight: 6
+  once: true
+  when: {after: [gladys, 6]}
+  text: >-
+    The institution holds its annual research-animal remembrance, a short, quiet event for the
+    people who work with animals every day. The care staff ask whether you would say a few words
+    this year. Gladys's cohort has just finished its study.
+  choices:
+    - label: "Speak about the work the animals make possible"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You keep it short, honest and specific. Several technicians thank you afterward; one says
+          nobody from research had ever come before.
+        effects: {rep: 8, leadership: 1, unflag: gladys}
+      failure:
+        text: >-
+          You get through it, a little shakily. It still matters that you came.
+        effects: {rep: 3, unflag: gladys}
+    - label: "Back the care staff's proposal for better housing and enrichment"
+      result:
+        text: >-
+          The budget is approved. The animals get better housing, and the staff feel heard.
+        effects: {rep: 5, network: 1, energy: -4, unflag: gladys}
+    - label: "Attend quietly and go back to work"
+      result:
+        text: >-
+          You stand at the back. It is the right amount, and it is enough.
+        effects: {energy: 6, unflag: gladys}

@@ -1,0 +1,74 @@
+# Chain: Seven Years Left
+# Starts with "patent_cliff"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: patent_cliff
+  title: "Seven Years Left"
+  art: chart
+  track: business
+  unlock: 8
+  ranks: [3, 7]
+  when: {marketed: true}
+  text: >-
+    The main patent on your marketed drug expires in seven years. After that, generics will take
+    most of the revenue within months. The board asks what the plan is.
+  choices:
+    - label: "Build a lifecycle plan: new formulation, new indications, pipeline timing"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A credible plan that times the next program's launch to replace the revenue. The board
+          approves it.
+        effects: {business: 1, rep: 8, flag: cliff}
+      failure:
+        text: >-
+          The plan is reasonable, but the pipeline timing is tight.
+        effects: {rep: 3, energy: -6, flag: cliff}
+    - label: "Accelerate the next program to fill the gap"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          More resources move to the next program, and its timeline shortens by a year.
+        effects: {leadership: 1, pipeline: 8, rep: 5, flag: cliff}
+      failure:
+        text: >-
+          The acceleration helps a little. Moving people between programs is harder than it looks.
+        effects: {pipeline: 3, energy: -6, flag: cliff}
+    - label: "File secondary patents on every small improvement"
+      result:
+        text: >-
+          A dozen minor patents. Critics call it evergreening, and a newspaper agrees.
+        effects: {rep: -4, runway: 3, flag: cliff}
+
+- id: generic_entry
+  title: "The Generics Arrive"
+  art: money
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [cliff, 6]}
+  text: >-
+    The patent has expired and four generic versions launched on the same day. Sales of your drug
+    fall by 80% in two quarters. The company still has the same number of employees.
+  choices:
+    - label: "Restructure calmly around the pipeline"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          A hard but fair restructuring, done once. The company emerges smaller and focused.
+        effects: {leadership: 1, rep: 8, runway: 8, energy: -10}
+      failure:
+        text: >-
+          The restructuring is necessary and painful. Morale drops for a year.
+        effects: {rep: 1, runway: 8, energy: -12}
+    - label: "Launch an authorized generic to keep some of the revenue"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Your own generic captures a third of the generic market. The revenue cliff becomes a
+          slope.
+        effects: {business: 1, rep: 5, runway: 12}
+      failure:
+        text: >-
+          The authorized generic arrives late and captures little.
+        effects: {runway: 3}

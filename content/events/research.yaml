@@ -1,0 +1,1898 @@
+# Research events
+# Discovery and preclinical science: targets, assays, chemistry, animal work. Mostly Bench-track.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: mycoplasma
+  title: "Mycoplasma!"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    The cell culture room smells faintly of despair. Your cells look... off. A quick PCR confirms
+    it: mycoplasma. Your milestone experiment is due in two weeks.
+  choices:
+    - label: "Toss everything, thaw fresh vials, and start over"
+      result:
+        text: >-
+          Painful, but clean. You lose a week and gain a reputation for doing things properly.
+        effects: {energy: -15, rep: 3, science: 1}
+    - label: "Try to rescue the cultures with antibiotics"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The treatment works. Nobody ever needs to know how close it was.
+        effects: {rep: 4, program: 1, science: 1}
+      failure:
+        text: >-
+          The contamination persists and spreads to a neighbor's plates. Apology cookies are baked.
+        effects: {rep: -3, energy: -10}
+    - label: "Borrow clean cells from the lab down the hall"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          A friendly postdoc hands over a vial. You owe her lunch for a year.
+        effects: {network: 1, rep: 2, energy: -4}
+      failure:
+        text: >-
+          Their cells are contaminated too. That explains the smell.
+        effects: {rep: -2, energy: -10}
+
+- id: irreproducible
+  title: "It Does Not Replicate"
+  art: chart
+  phase: early
+  ranks: [0, 3]
+  text: >-
+    Your exciting result from last quarter is not reproducible. Three repeats, three different
+    answers. The group meeting slide with the beautiful bar chart is already in a draft manuscript.
+  choices:
+    - label: "Report it honestly and propose troubleshooting"
+      result:
+        text: >-
+          It stings, but your manager appreciates the candor. Science is a marathon, not a Western
+          blot.
+        effects: {rep: 4, program: -2, energy: -8, science: 1}
+    - label: "Quietly drop the worst replicate"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          You get away with it. You sleep poorly anyway.
+        effects: {rep: 3, program: 1, integrity: 0}
+      failure:
+        text: >-
+          Someone notices the missing data. Your integrity is now a formal topic of conversation.
+        effects: {rep: -15, integrity: 1, energy: -10}
+    - label: "Ask for help redesigning the experiment"
+      result:
+        text: >-
+          A senior colleague adds a control you never thought of. It's humbling and useful.
+        effects: {network: 1, science: 1, energy: -8}
+    - label: "Re-analyze the raw data with a proper statistical model"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          A mixed-effects model reveals a plate-position artifact. The real effect is smaller but
+          genuine. You get to write the honest version of the story.
+        effects: {rep: 6, data: 1, program: 1, energy: -6}
+      failure:
+        text: >-
+          The stats confirm the bad news, in more decimal places than anyone wanted.
+        effects: {rep: 1, data: 1, energy: -10}
+
+- id: freezer
+  title: "The -80 Alarm"
+  art: freezer
+  track: bench
+  unlock: 6
+  ranks: [0, 3]
+  text: >-
+    2:14 AM. Your phone buzzes: freezer alarm. The -80 that holds three years of samples is warming.
+    Nobody else has picked up.
+  choices:
+    - label: "Drive in and move the samples yourself"
+      result:
+        text: >-
+          You save most of them, and your sleep schedule takes the hit. Word gets around.
+        effects: {energy: -20, rep: 6}
+    - label: "Call facilities and talk them through it"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          A facilities tech you once helped shows up in ten minutes. Crisis averted.
+        effects: {network: 1, rep: 3, energy: -4}
+      failure:
+        text: >-
+          Nobody answers until 6 AM. Some samples are lost.
+        effects: {rep: -6}
+    - label: "Mute the phone and go back to sleep"
+      result:
+        text: >-
+          You wake up to a group email with a subject line in ALL CAPS. Ouch.
+        effects: {rep: -8, program: -2, energy: 8}
+
+- id: new_assay
+  title: "A Better Assay"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 3]
+  text: >-
+    You have an idea: a cheaper, faster assay that could cut screening time in half. It's a gamble
+    on your own time.
+  choices:
+    - label: "Build it after hours and validate it"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          It works! The whole team switches to your assay. Your name goes on the SOP.
+        effects: {science: 1, rep: 6, program: 3}
+      failure:
+        text: >-
+          It's a promising failure. You learn a lot; the team politely nods.
+        effects: {science: 1, energy: -12}
+    - label: "Pitch it to your manager and let them decide"
+      result:
+        text: >-
+          They like it and add it to next quarter's plan. You get partial credit.
+        effects: {rep: 2, program: 1}
+    - label: "Keep doing things the old way"
+      result:
+        text: >-
+          Nothing changes. Nothing breaks. Nothing happens.
+        effects: {}
+
+- id: tox_signal
+  title: "Tox Signal"
+  art: mouse
+  phase: preclinical
+  ranks: [2, 6]
+  when: {program_at_least: 20}
+  text: >-
+    The rat GLP-tox study shows an unexpected liver enzyme bump at the high dose. Not dramatic, but
+    it is there. Regulatory affairs is asking what you plan to do about it.
+  choices:
+    - label: "Model the exposure-response and design a follow-up study"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          The follow-up shows the effect is reversible and dose-dependent. The team relaxes.
+        effects: {program: 4, science: 1, rep: 5, runway: -3}
+      failure:
+        text: >-
+          The follow-up muddies the water. You lose a quarter.
+        effects: {program: -3, runway: -5, energy: -8}
+    - label: "Pause and reassess the whole dosing plan"
+      result:
+        text: >-
+          Cautious and slow. It costs a few months but nobody gets hurt.
+        effects: {program: -1, runway: -3, rep: 2}
+    - label: "Downplay it in the update deck"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          The deck goes over smoothly. You are not sure you did the right thing.
+        effects: {program: 2, rep: 2, integrity: 0}
+      failure:
+        text: >-
+          A regulator reads the appendix. You get a stern letter and a very public correction.
+        effects: {rep: -14, integrity: 1, program: -4}
+
+- id: shortage
+  title: "Reagent Shortage"
+  art: tubes
+  ranks: [0, 7]
+  weight: 0.8
+  text: >-
+    The vendor you rely on for a critical reagent has a six-month backlog. Your entire team's plan
+    depends on it.
+  choices:
+    - label: "Call around and source it from another vendor"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A friend at another biotech gives you half their stock in exchange for a favor to be named
+          later.
+        effects: {network: 1, rep: 3, program: 1}
+      failure:
+        text: >-
+          Nobody has any. You end up rerouting your experiments.
+        effects: {program: -1, energy: -8}
+    - label: "Redesign the experiment around what you have"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your workaround is elegant. It's now the official protocol.
+        effects: {science: 1, rep: 5, program: 2}
+      failure:
+        text: >-
+          The new design is noisy. You spend weeks debugging.
+        effects: {program: -2, energy: -10}
+    - label: "Pay the broker's premium"
+      result:
+        text: >-
+          Expensive, but effective.
+        effects: {runway: -6, program: 1}
+
+- id: mystery_band
+  title: "The Mystery Band"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    Your Western blot has a clean band at the expected size... and a second, very confident band at
+    37 kDa that should not exist. The PI has called it "probably nothing", which in science means it
+    is definitely something.
+  choices:
+    - label: "Validate the antibody and run proper controls"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The second band is a real splice variant. The PI goes quiet, then asks for a figure.
+        effects: {science: 1, rep: 6, program: 1}
+      failure:
+        text: >-
+          The controls come back ambiguous. You have three new blots and one new gray hair.
+        effects: {science: 1, energy: -10}
+    - label: "Crop the image to just the band you like"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The figure looks gorgeous. Nobody asks about the missing half of the gel. Yet.
+        effects: {rep: 3, program: 1}
+      failure:
+        text: >-
+          A reviewer zooms in on your crop. You are now the subject of a very polite email.
+        effects: {rep: -12, integrity: 1}
+    - label: "Ask the postdoc who has seen every band there is"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          "Oh, that one. It's keratin. From your hair." You wash your hair. Mystery solved.
+        effects: {network: 1, rep: 2, science: 1}
+      failure:
+        text: >-
+          They diagnose it as "vibes". You spend the week anyway.
+        effects: {energy: -6}
+
+- id: centrifuge_incident
+  title: "The Walking Centrifuge"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    A rotor is badly unbalanced. The centrifuge starts to "walk" across the bench, hums a rising
+    note, and sheds sticky notes. The whole bay watches. Nobody moves.
+  choices:
+    - label: "Hit the emergency stop and slide it back"
+      check: {skill: science, dc: 10}
+      success:
+        text: >-
+          You act before your brain can object. A nearby PI applauds. You are now known as the hero
+          of Bay 3.
+        effects: {rep: 5, science: 1}
+      failure:
+        text: >-
+          You stop it, but not before it eats a rack of samples and your dignity.
+        effects: {rep: -2, energy: -6}
+    - label: "Shout \"EVERYONE DOWN\" and dive behind the freezer"
+      result:
+        text: >-
+          Dramatic, safe, and captured on three phones. It becomes lab legend by lunch.
+        effects: {rep: 1, network: 1}
+    - label: "Calmly evacuate the bay and call EHS"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          Textbook. The safety officer asks if you'd like to join the safety committee. This is a
+          mixed blessing.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          Your calm evacuation is mistaken for a fire drill. Half the floor goes to lunch.
+        effects: {rep: 0, energy: -4}
+
+- id: crystal_hit
+  title: "Crystals at 3 AM"
+  art: flask
+  track: bench
+  unlock: 7
+  phase: early
+  ranks: [1, 4]
+  text: >-
+    A crystallization drop shows sharp, glittering crystals: a real hit for your target protein.
+    They are also roughly the size of dust, and it is 3 AM.
+  choices:
+    - label: "Optimize conditions through the night"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          By sunrise you have diffraction-quality crystals. You cry a little into a pipette tip box.
+        effects: {program: 4, rep: 6, science: 1, energy: -14}
+      failure:
+        text: >-
+          The crystals dissolve at dawn, as if embarrassed. You go home and sleep like the dead.
+        effects: {energy: -8, science: 1}
+    - label: "Call in a favor for emergency beamline time"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Your contact finds a slot. The structure is stunning and you get a co-authorship out of
+          it.
+        effects: {program: 3, rep: 5, network: 1}
+      failure:
+        text: >-
+          The beamline is booked for three months. The crystals do not wait.
+        effects: {energy: -4}
+    - label: "Photograph them and go to bed"
+      result:
+        text: >-
+          The crystals are gone by morning. The photograph is beautiful. It will hang in your heart
+          forever.
+        effects: {energy: 6, rep: 1}
+
+- id: assay_z_prime
+  title: "Z-Prime of Doom"
+  art: tubes
+  track: bench
+  unlock: 8
+  phase: early
+  ranks: [2, 5]
+  text: >-
+    Your screening assay has a Z-prime of 0.3, which in screening means "a slot machine". The
+    program needs real hits by quarter end, and the automation team is asking whether you want to
+    run 100,000 compounds through a slot machine.
+  choices:
+    - label: "Rebuild the assay with better controls and a new readout"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          Z-prime climbs to 0.75. The hit list is clean, and the screening group buys you a very
+          expensive coffee.
+        effects: {program: 6, science: 1, rep: 7, energy: -12}
+      failure:
+        text: >-
+          Your fix is real but takes a quarter. The deadline slides.
+        effects: {program: 2, energy: -12}
+    - label: "Convince the team to run a smaller pilot first"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A sensible compromise. The pilot exposes the flaw early and saves 200 plates.
+        effects: {program: 3, rep: 5, runway: 3, leadership: 1}
+      failure:
+        text: >-
+          The team pushes ahead anyway. The data are noisy and nobody is happy.
+        effects: {program: -1, rep: -2}
+    - label: "Screen everything and sort it out in the analysis"
+      result:
+        text: >-
+          The analysis team sighs for a full week. Somewhere, a statistician weeps.
+        effects: {program: 1, runway: -4, rep: -1}
+
+- id: sop_wizard
+  title: "Step 31"
+  art: document
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [1, 4]
+  text: >-
+    Your SOP has 84 steps and one crucial trick on step 31 that only you know. A new hire is about
+    to run it alone tomorrow.
+  choices:
+    - label: "Rewrite it properly and record a training video"
+      result:
+        text: >-
+          The video has 11,000 views on the internal wiki. It is your greatest work.
+        effects: {leadership: 1, rep: 4, energy: -8}
+    - label: "Train them hands-on, step by step"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          They nail it on the first try. They send you a thank-you card with a pipette on it.
+        effects: {leadership: 1, rep: 4, energy: -4}
+      failure:
+        text: >-
+          They nod politely and misunderstand everything. You redo half of it.
+        effects: {energy: -10}
+    - label: "Keep the trick to yourself for job security"
+      result:
+        text: >-
+          Their run fails on step 31. You are indispensable and also deeply unloved.
+        effects: {rep: -3, program: -1}
+
+- id: cold_room_lunch
+  title: "The Cold Room Sandwich"
+  art: freezer
+  phase: early
+  ranks: [0, 3]
+  weight: 0.8
+  text: >-
+    Someone has been storing a turkey sandwich in the 4 C cold room, between the antibodies and the
+    sterile media. A sticky note reads: DO NOT EAT - SCIENCE. Nobody can prove it isn't.
+  choices:
+    - label: "Hold a diplomatic lab meeting about food storage"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          The lab agrees to a Fridge Constitution. The sandwich is moved to a designated shelf with
+          a small memorial.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          The meeting derails into a debate about whether hummus is "science".
+        effects: {energy: -5}
+    - label: "Eat it. Science demands it."
+      result:
+        text: >-
+          It is an okay sandwich. You are now infamous and somehow better-fed.
+        effects: {energy: 5, rep: -1, network: 1}
+    - label: "Quietly throw it out"
+      result:
+        text: >-
+          Someone asks, "Has anyone seen my science?" for three days.
+        effects: {rep: 0, energy: 1}
+
+- id: mouse_escape
+  title: "The Loose Cage Lid"
+  art: mouse
+  track: bench
+  unlock: 5
+  phase: early
+  ranks: [0, 3]
+  weight: 0.8
+  text: >-
+    The vivarium emails: a cage lid in your study was not seated properly and four mice are loose in
+    the procedure room. Facility rules require that you help recover them, file an incident report,
+    and tell the animal care committee what went wrong.
+  choices:
+    - label: "Help recover them calmly and properly"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          With the facility staff, live traps and a quiet room, all four are back in an hour and
+          unharmed.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          Three are recovered quickly. The fourth takes until the next morning.
+        effects: {rep: 1, energy: -8}
+    - label: "Find the root cause for the incident report"
+      check: {skill: technical, dc: 11}
+      success:
+        text: >-
+          A new cage style with a different lid latch, and no training on it. You write it up and
+          the facility changes the training.
+        effects: {rep: 4, science: 1}
+      failure:
+        text: >-
+          The report says "human error" and changes nothing. You suspect it will happen again.
+        effects: {energy: -6}
+    - label: "Let the facility staff handle it and send an apology"
+      result:
+        text: >-
+          The staff recover the mice. They also notice you were not there.
+        effects: {network: 1, energy: 2, rep: -1}
+
+- id: marathon_experiment
+  title: "The 36-Hour Time Course"
+  art: coffee
+  ranks: [0, 7]
+  weight: 0.8
+  text: >-
+    A 36-hour time-course experiment has to be sampled every two hours. You could sleep in the
+    hallway, recruit friends to cover shifts, or skip half the time points and hope the curve is
+    smooth.
+  choices:
+    - label: "Sleep in the hallway and sample the whole thing"
+      result:
+        text: >-
+          The data are gorgeous. You wake up with a tube rack imprint on your cheek.
+        effects: {energy: -20, rep: 5, science: 1}
+    - label: "Recruit friends to cover shifts"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Six friends, a pizza rota, and a cheerful group chat. The experiment completes, and so
+          does your friendship's bonding.
+        effects: {energy: -6, rep: 4, network: 1}
+      failure:
+        text: >-
+          Two friends bail. You cover the gaps with a lot of coffee.
+        effects: {energy: -14, rep: 2}
+    - label: "Skip half the time points"
+      result:
+        text: >-
+          The curve looks smooth enough. A reviewer will disagree, eventually.
+        effects: {program: -1, rep: -2}
+
+- id: pathology_mixup
+  title: "Slide 3 Is a Different Rat"
+  art: mouse
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [2, 5]
+  text: >-
+    A pathologist calls: "Quick question. Is Slide 3 supposed to be from a treated rat or an
+    untreated rat? Because it looks like both." Two slide labels have been swapped. It is either a
+    small mistake or a very large one.
+  choices:
+    - label: "Reconstruct the chain of custody from your notebooks"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your notebook is a thing of beauty. In an hour you trace every slide and confirm the swap.
+          The conclusions actually get stronger.
+        effects: {rep: 6, science: 1, program: 2}
+      failure:
+        text: >-
+          The notebook has a gap. You have to re-section three samples.
+        effects: {energy: -10}
+    - label: "Disclose it immediately to the study director"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          The study director appreciates the honesty. A deviation report is filed, and everyone
+          moves on.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The disclosure triggers a mini-investigation. It is all fine, and also exhausting.
+        effects: {rep: 2, energy: -10}
+    - label: "Quietly fix the label and hope no one notices"
+      result:
+        text: >-
+          Somebody notices eventually. It always ends with a very long email.
+        effects: {rep: -6, integrity: 1}
+
+- id: cryoem_queue
+  title: "The Microscope Queue"
+  art: microscope
+  track: bench
+  unlock: 7
+  phase: early
+  ranks: [3, 6]
+  text: >-
+    The cryo-EM facility has a four-month wait. Your structure could tell the team whether the lead
+    compound binds where you think. The facility manager has a soft spot for good snacks.
+  choices:
+    - label: "Call in a favor with the facility manager"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They squeeze you in on a Sunday. The structure arrives, and it is gorgeous.
+        effects: {program: 5, rep: 6, network: 1}
+      failure:
+        text: >-
+          The manager is out on parental leave. The queue does not care.
+        effects: {energy: -4}
+    - label: "Optimize your sample so one session is enough"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          Your sample is so clean that a single session gives a near-atomic structure. The facility
+          uses your data as a training example.
+        effects: {program: 5, science: 1, rep: 6}
+      failure:
+        text: >-
+          The grid is a little thick. The session is only half useful.
+        effects: {program: 1, energy: -8}
+    - label: "Wait your turn and work on something else"
+      result:
+        text: >-
+          Patience. The queue advances at the speed of grants.
+        effects: {energy: 4, program: 1}
+
+- id: iacuc_visit
+  title: "The Animal Welfare Inspection"
+  art: mouse
+  track: bench
+  unlock: 7
+  phase: preclinical
+  ranks: [3, 6]
+  text: >-
+    The animal-welfare committee is doing a surprise inspection of your suite. One inspector looks
+    very closely at a cage card. It is a great cage card. It is also from 2021.
+  choices:
+    - label: "Show the paperwork and walk them through your procedures"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          Every protocol is in order. The inspectors praise your team's practices and ask to use
+          your checklist.
+        effects: {rep: 8, science: 1, leadership: 1}
+      failure:
+        text: >-
+          Two forms are out of date. A follow-up is scheduled, and your team tidies up in a flurry.
+        effects: {rep: 1, energy: -8}
+    - label: "Rally the team and stay calm"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your calm is contagious. The inspection is a triumph of humility and a very good binder.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          Your team panics slightly. The inspectors are kind about it.
+        effects: {rep: 1, energy: -6}
+    - label: "Distract them with excellent snacks"
+      result:
+        text: >-
+          They are not distracted. They are, however, impressed by the snacks.
+        effects: {rep: -1, energy: -2}
+
+- id: tissue_bank_favor
+  title: "The Tissue Bank"
+  art: freezer
+  track: bench
+  unlock: 7
+  phase: early
+  ranks: [2, 6]
+  text: >-
+    A hospital biobank has exactly the samples your project needs. Access requires a scientific
+    proposal, a material transfer agreement, and approval from an access committee that meets once a
+    month. The next meeting is in nine days.
+  choices:
+    - label: "Submit a rigorous, focused proposal in time"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your proposal is approved at the first meeting. The samples arrive within a month.
+        effects: {program: 4, science: 1, rep: 5}
+      failure:
+        text: >-
+          The committee approves half the samples requested and asks for a narrower plan.
+        effects: {program: 2, rep: 2}
+    - label: "Collaborate with a hospital investigator who can champion it"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          An investigator at the hospital co-leads the request. It sails through, and the
+          collaboration continues.
+        effects: {program: 3, network: 1, rep: 5}
+      failure:
+        text: >-
+          The investigator is interested but busy. You miss this month's meeting.
+        effects: {rep: -2}
+    - label: "Find a commercial sample supplier instead"
+      result:
+        text: >-
+          Faster to obtain, less well annotated, and more expensive.
+        effects: {energy: -6, program: 1}
+
+- id: plate_reader_haunting
+  title: "The Haunted Plate Reader"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 4]
+  text: >-
+    The plate reader has been producing random readings on Thursdays, sometimes with a decimal point
+    in an unhelpful place. A colleague says it is haunted. A different colleague says it is "just
+    old". Both have theories about the ghost.
+  choices:
+    - label: "Run systematic controls and find the actual fault"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          A failing lamp. You replace it and the "haunting" ends. The lab holds a small, sincere
+          memorial for the ghost.
+        effects: {science: 1, rep: 5}
+      failure:
+        text: >-
+          The controls point to the lamp, the software, and possibly the moon. You escalate to the
+          vendor.
+        effects: {energy: -6}
+    - label: "Organize a lab-wide \"reader etiquette\" campaign"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          Posters, laminated sheets, and a friendly ghost mascot. Reader misuse falls sharply.
+          Morale rises.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          The posters are read by no one. The ghost is unimpressed.
+        effects: {rep: 0}
+    - label: "Bring a small offering to the reader"
+      result:
+        text: >-
+          A cookie. The reader works. Nobody speaks of it again.
+        effects: {energy: 2, rep: 0}
+
+- id: fume_hood_drill
+  title: "The Fume Hood Fire Drill"
+  art: flask
+  track: bench
+  unlock: 6
+  ranks: [1, 5]
+  text: >-
+    The fire alarm goes off mid-experiment. Your colleague says "It's just a drill." Your other
+    colleague says "It's never just a drill." An apologetic voice on the intercom announces that it
+    is a drill, a real fire, and a drill about a fire.
+  choices:
+    - label: "Secure your experiment properly before you leave"
+      check: {skill: science, dc: 11}
+      success:
+        text: >-
+          You cap, lock, and label everything in ninety seconds. The safety officer names you "Bench
+          of the Month".
+        effects: {rep: 5, science: 1}
+      failure:
+        text: >-
+          You secure most of it. The rest is a nice lesson in humility.
+        effects: {energy: -4}
+    - label: "Lead the evacuation for your bay"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          A crisp, calm evacuation. Everybody meets at the assembly point, where a person with a
+          clipboard smiles for the first time.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          Half of your bay heads to the cafe. You do not lose anyone. You do lose a sandwich.
+        effects: {rep: 0}
+    - label: "Take your sandwich and go"
+      result:
+        text: >-
+          The most reasonable course of action. The sandwich is happy.
+        effects: {energy: 2}
+
+- id: instrument_capex
+  title: "The Instrument Request"
+  art: microscope
+  track: bench
+  unlock: 7
+  ranks: [3, 6]
+  text: >-
+    Your group needs a new mass spectrometer. It costs as much as a small house, the sales rep is
+    extremely friendly, and the capital request form has fourteen fields, one of which is "strategic
+    alignment".
+  choices:
+    - label: "Build a business case with usage data and payback"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          You show that outsourcing costs more within two years. The request is approved.
+        effects: {business: 1, rep: 5, program: 2, runway: -4}
+      failure:
+        text: >-
+          Finance approves a refurbished model instead. It works. It also beeps.
+        effects: {runway: -2, rep: 1}
+    - label: "Share the instrument with two other groups to split the cost"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Three groups, one instrument, one booking calendar. Everyone wins, and the core facility
+          is born.
+        effects: {network: 1, rep: 5, runway: -2}
+      failure:
+        text: >-
+          The other groups say yes and then book it every Tuesday forever.
+        effects: {energy: -4}
+    - label: "Keep sending samples to the CRO"
+      result:
+        text: >-
+          No capital spend, and a two-week turnaround on every experiment.
+        effects: {program: -1, runway: 1}
+
+- id: stability_oos
+  title: "Out of Specification at 18 Months"
+  art: document
+  track: bench
+  unlock: 8
+  ranks: [3, 7]
+  when: {marketed: true}
+  text: >-
+    A routine stability test on a marketed batch comes back out of specification at the 18-month
+    timepoint. The product may need a shorter shelf life, a recall, or a very good explanation. The
+    quality head wants an answer by Friday.
+  choices:
+    - label: "Lead the laboratory investigation"
+      check: {skill: science, dc: 15}
+      success:
+        text: >-
+          It was an analytical error: a degraded reference standard. The retest is clean and the
+          investigation closes with no product impact.
+        effects: {rep: 9, science: 1}
+      failure:
+        text: >-
+          The result is real. A shorter shelf life is filed. Painful, but handled properly.
+        effects: {rep: 3, runway: -5, energy: -8}
+    - label: "Coordinate the response with quality and regulatory"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The response is fast, calm, and fully documented. The regulator accepts the plan without
+          questions.
+        effects: {rep: 8, leadership: 1}
+      failure:
+        text: >-
+          The response is thorough but slow. A field alert report is filed late.
+        effects: {rep: -2, energy: -8}
+    - label: "Retest until you get a passing result"
+      result:
+        text: >-
+          This is called testing into compliance, and regulators have a word for it. The word is not
+          "good".
+        effects: {rep: -10, integrity: 1}
+
+- id: cell_line_drift
+  title: "The Cells Have Changed"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: early
+  ranks: [0, 2]
+  text: >-
+    The cell line your whole assay depends on has been passaged 60 times. It no longer responds to
+    the positive control the way it did in your thesis-era data. The lab's frozen stock is labeled
+    "early?" in handwriting no one recognizes.
+  choices:
+    - label: "Authenticate and re-derive a clean, low-passage bank"
+      check: {skill: science, dc: 11}
+      success:
+        text: >-
+          STR profiling confirms identity, and a fresh master bank restores the assay window. You
+          set a passage limit and a labeling rule.
+        effects: {science: 1, rep: 5}
+      failure:
+        text: >-
+          The "early?" vials are the wrong line entirely. You buy a new stock and lose a month.
+        effects: {energy: -10}
+    - label: "Order a fresh vial from the cell bank"
+      result:
+        text: >-
+          Two weeks and a shipping fee later, the assay works again.
+        effects: {runway: -1, energy: -4}
+    - label: "Adjust the analysis to the new response"
+      result:
+        text: >-
+          The numbers look fine. The comparison to last year's data does not.
+        effects: {rep: -2}
+
+- id: core_facility_head
+  title: "Running the Core"
+  art: building
+  track: bench
+  unlock: 9
+  ranks: [4, 7]
+  text: >-
+    You now oversee the company's shared lab facilities: sequencing, imaging, mass spec and the
+    vivarium. Every program believes its samples are the most urgent. The queue is six weeks long
+    and politically charged.
+  choices:
+    - label: "Set transparent priority rules tied to program milestones"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A clear, published policy ends most arguments. Turnaround drops to two weeks.
+        effects: {rep: 8, leadership: 1, program: 2}
+      failure:
+        text: >-
+          The policy is clear. Two VPs ask for exceptions on day one.
+        effects: {rep: 2, energy: -8}
+    - label: "Automate sample intake and tracking"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          A simple LIMS and barcodes cut the handling time in half. Techs send you a thank-you cake.
+        effects: {data: 1, rep: 7, runway: -3}
+      failure:
+        text: >-
+          The software rollout is bumpy. The techs keep the paper backup.
+        effects: {energy: -8}
+    - label: "Hire two more technicians"
+      result:
+        text: >-
+          The queue shrinks. The budget does too.
+        effects: {runway: -5, program: 1}
+
+- id: portfolio_review
+  title: "The Portfolio Review"
+  art: boardroom
+  phase: early
+  ranks: [4, 7]
+  text: >-
+    Twelve research projects compete for the budget of eight. Each team leader has five minutes and
+    one slide. Every slide ends with the words "high unmet need".
+  choices:
+    - label: "Rank projects on clear criteria: biology, tractability, differentiation"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Four projects are stopped, with respect and clear reasons. The remaining eight are
+          properly funded. Research morale holds.
+        effects: {leadership: 1, rep: 8, program: 3}
+      failure:
+        text: >-
+          The ranking is sound, but one stopped project had a vocal champion on the board.
+        effects: {rep: 2, energy: -8}
+    - label: "Use data from past projects to calibrate the odds"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Your analysis of the company's own history shows which early signals predicted success.
+          The review becomes much less political.
+        effects: {data: 1, rep: 8, program: 2}
+      failure:
+        text: >-
+          The history is too short to be conclusive. Still, it starts a good habit.
+        effects: {data: 1, rep: 2}
+    - label: "Cut every budget by a third"
+      result:
+        text: >-
+          Nobody is stopped, and nobody has enough money to succeed.
+        effects: {rep: -2, program: -1}
+
+- id: target_committee
+  title: "The Target Selection Committee"
+  art: microscope
+  phase: discovery
+  ranks: [4, 7]
+  text: >-
+    The committee must choose the next target to take into drug discovery. The genetics evidence
+    favors one target, the chemistry team favors another that "looks tractable", and a board member
+    favors a third after reading an article about it.
+  choices:
+    - label: "Weigh the human genetics evidence most heavily"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Targets with human genetic support are roughly twice as likely to succeed. The committee
+          agrees, and the program starts on solid ground.
+        effects: {rep: 8, program: 3}
+      failure:
+        text: >-
+          The genetics target turns out to be hard to drug. The chemists are polite about it.
+        effects: {rep: 2, energy: -6}
+    - label: "Ask for a small tractability experiment on the top two targets"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A quick screen finds good starting points for the genetics target. Both camps are
+          satisfied.
+        effects: {science: 1, rep: 6, program: 2}
+      failure:
+        text: >-
+          Both screens are weak. The decision comes down to judgment anyway.
+        effects: {energy: -6}
+    - label: "Choose the board member's target"
+      result:
+        text: >-
+          The board member is pleased. The scientists are not.
+        effects: {rep: -3, leadership: -1}
+
+- id: research_budget_split
+  title: "Platform or Programs?"
+  art: money
+  phase: early
+  ranks: [4, 7]
+  text: >-
+    The research budget can go to the discovery platform, which feeds every future program, or to
+    accelerating the current program. The platform team argues long-term. The program team argues
+    survival.
+  choices:
+    - label: "Split it with explicit milestones for each side"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Clear milestones make the trade-off visible. Both teams deliver, and the next program
+          starts with a head start.
+        effects: {leadership: 1, rep: 7, pipeline: 8}
+      failure:
+        text: >-
+          The split works, but the platform milestones slip.
+        effects: {pipeline: 3, energy: -6}
+    - label: "Fund the platform with a partnership"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A partner pays for access to the platform. You fund it without touching the program
+          budget.
+        effects: {business: 1, runway: 12, pipeline: 6, rep: 6}
+      failure:
+        text: >-
+          The partner wants exclusivity over too much of the platform. You pass.
+        effects: {energy: -6}
+    - label: "Put everything into the current program"
+      result:
+        text: >-
+          The current program speeds up. The next one will start from scratch.
+        effects: {program: 3, rep: 1}
+
+- id: head_of_chemistry
+  title: "Hiring a Head of Chemistry"
+  art: handshake
+  phase: discovery
+  ranks: [4, 7]
+  text: >-
+    Your head of chemistry is retiring. The two finalists are a brilliant medicinal chemist from big
+    pharma who has never managed more than five people, and an experienced leader from a CRO who is
+    excellent at delivery but less creative.
+  choices:
+    - label: "Hire the pharma chemist and pair them with a strong operations lead"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The pairing works well: creative design and reliable delivery. The next series of
+          compounds is the best in years.
+        effects: {leadership: 1, rep: 7, pipeline: 6, program: 2}
+      failure:
+        text: >-
+          The chemist struggles with management for a year before finding their feet.
+        effects: {energy: -8, rep: 1}
+    - label: "Check references deeply through your network"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          References reveal that the CRO leader had built creative teams before. You hire them with
+          confidence.
+        effects: {network: 1, rep: 6, program: 2}
+      failure:
+        text: >-
+          The references are all glowing and all unhelpful.
+        effects: {energy: -4}
+    - label: "Promote the most senior internal chemist"
+      result:
+        text: >-
+          A safe choice. Things continue as before, which is good and bad.
+        effects: {rep: 1}
+
+- id: research_offsite
+  title: "The Research Strategy Offsite"
+  art: building
+  phase: early
+  ranks: [5, 7]
+  text: >-
+    The leadership team spends two days deciding the company's research strategy for the next five
+    years. There are sticky notes. There are breakout groups. There is a facilitator who keeps
+    asking what you would do if money were no object.
+  choices:
+    - label: "Focus the company on two disease areas"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          A clear, focused strategy. Everyone can explain it in one sentence, which is the real
+          test.
+        effects: {leadership: 1, rep: 9, pipeline: 6}
+      failure:
+        text: >-
+          The strategy is focused, but two senior scientists feel left out.
+        effects: {rep: 3, energy: -6}
+    - label: "Bring external experts to challenge the plan"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Two outside experts point out a gap in the competitive analysis. The strategy is better
+          for it.
+        effects: {network: 1, rep: 7}
+      failure:
+        text: >-
+          The experts each recommend their own specialty.
+        effects: {energy: -4}
+    - label: "Keep all current areas and add one more"
+      result:
+        text: >-
+          Everyone is happy at the offsite. The budget is less happy afterwards.
+        effects: {rep: 1, runway: -3}
+
+- id: kill_decision
+  title: "Stop It Now or Later?"
+  art: skull
+  phase: preclinical
+  ranks: [4, 7]
+  text: >-
+    A preclinical program has consumed two years and shows only modest efficacy in animals. The team
+    believes one more study will prove it. You have seen this pattern before.
+  choices:
+    - label: "Stop it and move the team to a stronger program"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A hard, clean decision. The team is disappointed for a week and productive for a year.
+        effects: {leadership: 1, rep: 8, pipeline: 5}
+      failure:
+        text: >-
+          The decision is right, but two scientists leave in protest.
+        effects: {rep: 2, energy: -8}
+    - label: "Define one decisive experiment with a pre-agreed stop criterion"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          The experiment gives a clear answer: stop. Because the criterion was agreed in advance,
+          nobody argues.
+        effects: {science: 1, rep: 7, pipeline: 3}
+      failure:
+        text: >-
+          The result is borderline, exactly at the criterion. The argument begins again.
+        effects: {energy: -8}
+    - label: "Give it one more year"
+      result:
+        text: >-
+          One more year becomes two.
+        effects: {runway: -5, rep: -1}
+
+- id: academic_alliance
+  title: "The University Alliance"
+  art: handshake
+  phase: discovery
+  ranks: [4, 7]
+  text: >-
+    A leading university proposes a five-year alliance: your funding and drug-discovery expertise,
+    their biology and first look at new targets. Their tech transfer office has already drafted a
+    term sheet that gives them most of the intellectual property.
+  choices:
+    - label: "Negotiate a fair split of rights and a joint steering committee"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A balanced agreement. The alliance produces two new target ideas in its first year.
+        effects: {business: 1, rep: 7, pipeline: 6, runway: -3}
+      failure:
+        text: >-
+          The agreement is fair but slow to finalize.
+        effects: {runway: -3, energy: -6}
+    - label: "Start with two small projects to build trust"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          The small projects go well, and the alliance grows naturally from there.
+        effects: {network: 1, rep: 6, pipeline: 4}
+      failure:
+        text: >-
+          The projects are fine but unremarkable. The alliance stalls.
+        effects: {energy: -4}
+    - label: "Decline and keep research in-house"
+      result:
+        text: >-
+          The university partners with a competitor instead.
+        effects: {rep: -1}
+
+- id: modality_bet
+  title: "A New Modality"
+  art: flask
+  phase: discovery
+  ranks: [5, 7]
+  text: >-
+    Your scientists want to move into a new therapeutic modality: RNA-based drugs that could reach
+    targets small molecules cannot. It would require new people, new equipment, and three years
+    before the first candidate.
+  choices:
+    - label: "Build it through a small acquisition"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          You buy a small company with the platform and the people. The new modality is running
+          within a year.
+        effects: {business: 1, rep: 8, pipeline: 8, runway: -8}
+      failure:
+        text: >-
+          The acquisition is expensive and the integration is slow.
+        effects: {runway: -10, energy: -8}
+    - label: "Grow it internally with a dedicated team"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A small team, protected budget, and clear milestones. The first candidate arrives on
+          schedule.
+        effects: {leadership: 1, rep: 7, pipeline: 6, runway: -4}
+      failure:
+        text: >-
+          The team makes progress, but slower than planned.
+        effects: {runway: -4, pipeline: 2}
+    - label: "Stay focused on small molecules"
+      result:
+        text: >-
+          Focus has value. So does being early to a new field.
+        effects: {rep: 0}
+
+- id: sar_wall
+  title: "The SAR Wall"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: discovery
+  ranks: [0, 5]
+  text: >-
+    The medicinal chemists have made 140 analogs. Every time potency goes up, solubility falls off a
+    cliff. Every time solubility improves, the compound becomes as potent as tap water. The
+    whiteboard now has a sad drawing of a seesaw.
+  choices:
+    - label: "Step back and redesign the scaffold"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A bolder change to the core gives you both potency and solubility. The chemists call it
+          "the good idea we were afraid to have".
+        effects: {program: 4, science: 1, rep: 6}
+      failure:
+        text: >-
+          The new core is elegant and inactive. Back to the seesaw.
+        effects: {program: 0, energy: -10}
+    - label: "Use the data to find the property trade-off sweet spot"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          A quick multi-parameter model finds a narrow window, and three compounds land inside it.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The model finds a sweet spot that is exactly one compound wide.
+        effects: {program: 1, energy: -6}
+    - label: "Keep making analogs and hope"
+      result:
+        text: >-
+          Hope is not a design strategy but it does use a lot of reagents.
+        effects: {program: 1, runway: -3, energy: -6}
+
+- id: pains_compound
+  title: "The Too-Good Hit"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: discovery
+  ranks: [0, 4]
+  text: >-
+    Your best screening hit is potent, cheap to make, and active in every assay you own, including
+    the negative controls. The chemistry team lifts an eyebrow. "It's a PAINS compound," someone
+    whispers, in the tone of a doctor naming a very common infection.
+  choices:
+    - label: "Run orthogonal assays to check if it is real"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The compound is a fluorescent nuisance. You catch it before three months of optimization.
+          You are the hero of the screening group.
+        effects: {rep: 6, science: 1, program: 1}
+      failure:
+        text: >-
+          The orthogonal assays are inconclusive. You decide to run five more.
+        effects: {energy: -8}
+    - label: "Ask the chemists to make a clean analog"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A clean analog is active and lacks the pest-like behavior. The hit becomes a real series.
+        effects: {program: 3, network: 1, rep: 4}
+      failure:
+        text: >-
+          The analog is clean and inert. It is a beautiful zero.
+        effects: {energy: -4}
+    - label: "Advance it and see what happens"
+      result:
+        text: >-
+          Everything is fine until the counter-screen. It's not fine at the counter-screen.
+        effects: {program: -2, rep: -3}
+
+- id: synthesis_route
+  title: "Eleven Steps, Two Hundred Milligrams"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    Your lead compound takes eleven synthetic steps and yields 200 milligrams a month. The
+    toxicology group wants 40 grams. The process chemist has drawn a route that is, in her words,
+    "not for the faint of heart or the thin of budget".
+  choices:
+    - label: "Redesign the route with the process chemists"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A convergent six-step route cuts cost by 80% and time by two-thirds. The toxicology group
+          sends you a very small, very sincere fruit basket.
+        effects: {program: 5, science: 1, rep: 7}
+      failure:
+        text: >-
+          The new route is elegant and fails at step four. You have four more ideas and two weeks.
+        effects: {energy: -10, program: 1}
+    - label: "Outsource to a specialty CRO and manage tightly"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The CRO delivers 45 grams in ten weeks. Your spreadsheet is your greatest ally.
+        effects: {program: 3, runway: -4, business: 1, rep: 4}
+      failure:
+        text: >-
+          The CRO delivers 12 grams and several excuses.
+        effects: {program: 0, runway: -4, energy: -6}
+    - label: "Make it in-house and accept the delay"
+      result:
+        text: >-
+          Slow, steady, and full of rotary evaporators. You get there.
+        effects: {program: 1, energy: -10}
+
+- id: chiral_center
+  title: "The Mirror Image Problem"
+  art: flask
+  track: bench
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    Your lead has one chiral center. The racemate works well. One enantiomer, it turns out, is the
+    active one, and the other is possibly doing something else entirely. The chiral separation costs
+    a fortune. A senior chemist says, "Kind of a mirror-image problem, that."
+  choices:
+    - label: "Develop an asymmetric synthesis for the active enantiomer"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A clean, selective route gives you the single enantiomer. Both the FDA and your budget are
+          happier.
+        effects: {program: 4, science: 1, rep: 8}
+      failure:
+        text: >-
+          The asymmetric route works at 70% ee. It's a start, and a sigh.
+        effects: {program: 1, energy: -10}
+    - label: "Explain the tradeoffs to the team and choose a strategy together"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Everyone leaves understanding the plan, including the intern. It's a small miracle.
+        effects: {rep: 5, leadership: 1, program: 2}
+      failure:
+        text: >-
+          The meeting yields nine opinions, one plan, and a strong desire for lunch.
+        effects: {energy: -6}
+    - label: "Advance the racemate and address it later"
+      result:
+        text: >-
+          The FDA will have questions. The questions will have questions.
+        effects: {program: 1, rep: -2}
+
+- id: herg_flag
+  title: "The hERG Flag"
+  art: chart
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    Your lead compound binds the hERG channel, a classic way to make a heart unhappy. The safety
+    pharmacologist says, "It's not a dealbreaker, just a very loud warning." The compound is
+    otherwise beautiful.
+  choices:
+    - label: "Redesign to reduce hERG binding while keeping potency"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A single fluorine and a lot of thinking gives a 30-fold hERG margin. The safety group nods
+          in relief.
+        effects: {program: 4, science: 1, rep: 7}
+      failure:
+        text: >-
+          hERG is reduced, but potency falls with it. Progress in one direction.
+        effects: {program: 1, energy: -10}
+    - label: "Build the safety margin case with the data"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your exposure-response analysis shows an ample margin. The safety group signs off.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The margin is adequate on paper and uncomfortable in your gut.
+        effects: {program: 1, rep: 1}
+    - label: "Ignore it and hope for the best"
+      result:
+        text: >-
+          The safety pharmacologist stops sending you emails. That's not a good sign.
+        effects: {program: 1, rep: -4}
+
+- id: clearance_problem
+  title: "Cleared in Twelve Minutes"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [0, 5]
+  text: >-
+    The lead is potent, selective, and gone from rat plasma in twelve minutes. Someone jokes that it
+    has "excellent onset and even better offset". The DMPK team asks whether you have a plan or a
+    prayer.
+  choices:
+    - label: "Block the metabolic hot spot with a targeted change"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A tiny methyl group extends the half-life from 12 minutes to five hours. The DMPK group
+          tells the whole floor.
+        effects: {program: 4, science: 1, rep: 7}
+      failure:
+        text: >-
+          The modification helps but the compound now sticks to everything. Another round.
+        effects: {program: 1, energy: -8}
+    - label: "Use metabolite ID data to guide the design"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          A clear metabolic map points to the culprit. You fix it in one round.
+        effects: {program: 3, data: 1, rep: 6}
+      failure:
+        text: >-
+          The metabolite map shows twelve culprits. They are, technically, all guilty.
+        effects: {energy: -6}
+    - label: "Plan for a higher, more frequent dose"
+      result:
+        text: >-
+          The clinical team gasps in a small, polite way.
+        effects: {program: 1, rep: -2}
+
+- id: salt_screen
+  title: "Salt Selection"
+  art: tubes
+  track: bench
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    The free base is oily, hard to handle, and smells faintly of regret. The formulation team wants
+    a salt form. There are eleven candidates and one very cautious scientist who has run a salt
+    screen before and now refuses to discuss it.
+  choices:
+    - label: "Design a smart salt and polymorph screen"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A crystalline, stable, soluble hydrochloride salt appears on day three. The formulation
+          team names a beaker after you.
+        effects: {program: 4, science: 1, rep: 6}
+      failure:
+        text: >-
+          Everything crystallizes into an amorphous glass. The glass is beautiful and useless.
+        effects: {energy: -8}
+    - label: "Consult a formulation expert early"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          An outside consultant recommends the right salt in an hour. It works and costs a coffee.
+        effects: {program: 3, network: 1, rep: 4}
+      failure:
+        text: >-
+          The consultant says "It depends." You pay for it.
+        effects: {runway: -3}
+    - label: "Take the free base forward and manage"
+      result:
+        text: >-
+          Oil is a state of matter. You will learn to live with it.
+        effects: {program: 0, energy: -4}
+
+- id: remote_chemistry_cro
+  title: "Twelve Time Zones Away"
+  art: plane
+  phase: discovery
+  ranks: [0, 5]
+  weight: 0.9
+  text: >-
+    Your chemistry CRO is twelve time zones away. Every question takes a day. Every answer includes
+    the words "kindly revert". The compounds arrive in a beautiful cardboard box that has been
+    opened, inspected, and taped by at least four people.
+  choices:
+    - label: "Build a tight communication rhythm with the team"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          A daily 7 AM handoff and a shared tracker turn the delay into a daily rhythm. The
+          compounds improve, and so do the boxes.
+        effects: {program: 3, leadership: 1, rep: 5}
+      failure:
+        text: >-
+          The rhythm works until a holiday nobody warned you about.
+        effects: {energy: -6}
+    - label: "Fly out and visit the lab"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          A week in the lab, a very good dinner, and a tour of the compound library. The
+          relationship changes overnight.
+        effects: {program: 3, network: 1, rep: 5, energy: -8}
+      failure:
+        text: >-
+          You land, jet-lagged and vaguely lost. The visit is warm but scattered.
+        effects: {energy: -10}
+    - label: "Send longer emails with more bullets"
+      result:
+        text: >-
+          The bullets multiply. The answers do not.
+        effects: {energy: -4, rep: -1}
+
+- id: stench_incident
+  title: "The Smell"
+  art: flask
+  phase: early
+  ranks: [0, 4]
+  weight: 0.8
+  text: >-
+    A thiol-containing intermediate has escaped a hood. The smell is, by consensus, a cross between
+    rotten cabbage and a very bad idea. Two floors have been evacuated. A neighbor's dog is howling.
+    Someone has already called the fire department, who are now standing in the lobby, politely
+    sniffing.
+  choices:
+    - label: "Track down the source and neutralize it"
+      check: {skill: science, dc: 11}
+      success:
+        text: >-
+          A bleach wash and a sealed container solve it in twenty minutes. The fire captain shakes
+          your hand, holding his nose.
+        effects: {rep: 6, science: 1}
+      failure:
+        text: >-
+          You neutralize most of it. The rest becomes a permanent part of the building's character.
+        effects: {rep: 1, energy: -6}
+    - label: "Manage the evacuation and communication"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You keep everyone calm, informed, and outdoors. People remember your composure. They also
+          remember the smell.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          The communication is clear. The smell is clearer.
+        effects: {rep: 0, energy: -4}
+    - label: "Open all the windows and hope"
+      result:
+        text: >-
+          The smell moves to the neighbors. The neighbors write a letter.
+        effects: {rep: -3}
+
+- id: paper_that_wasnt
+  title: "The Paper That Didn't Exist"
+  art: document
+  phase: discovery
+  ranks: [0, 6]
+  weight: 0.8
+  text: >-
+    A summary produced by an AI assistant cites a beautiful paper that strongly supports your
+    target. It has authors, a journal, and a DOI. You look it up. The DOI leads nowhere. The authors
+    do not exist. The journal exists but suspects nothing.
+  choices:
+    - label: "Track down the real literature the summary was hallucinating from"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          You find the real papers. They are actually more supportive than the imaginary one.
+          Reality, for once, wins.
+        effects: {rep: 5, data: 1}
+      failure:
+        text: >-
+          The real literature is less flattering. You adjust your expectations and your slides.
+        effects: {rep: 2, energy: -4}
+    - label: "Turn it into a training moment for the team"
+      check: {skill: leadership, dc: 10}
+      success:
+        text: >-
+          You launch a "verify your citations" mini-workshop. It becomes a running joke and a
+          running habit.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          The workshop is fine. Half the team asks the AI to summarize it.
+        effects: {rep: 1}
+    - label: "Quietly drop the citation and move on"
+      result:
+        text: >-
+          A quiet fix. The imaginary paper receives a small, unmarked burial.
+        effects: {rep: 1}
+
+- id: assay_transfer
+  title: "Moving the Assay"
+  art: tubes
+  phase: early
+  ranks: [0, 4]
+  text: >-
+    Your best assay must move to a CRO for high-throughput work. The CRO has read your protocol and
+    made two "small improvements" that change everything. Their data are beautiful. They are also,
+    mysteriously, ten-fold different.
+  choices:
+    - label: "Run a bridging study and align the methods"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          A careful bridging study finds one buffer difference and fixes it. The two labs are now in
+          tune and on speaking terms.
+        effects: {program: 3, science: 1, rep: 5}
+      failure:
+        text: >-
+          The bridging study raises three new discrepancies. The CRO sends a very long email with a
+          graph.
+        effects: {energy: -8}
+    - label: "Build a shared data-quality dashboard"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The dashboard exposes the discrepancy in a glance. The CRO fixes it in a day.
+        effects: {program: 2, data: 1, rep: 5}
+      failure:
+        text: >-
+          The dashboard shows both labs are equally noisy. Good news for the CRO.
+        effects: {energy: -4}
+    - label: "Use the CRO's numbers and rescale"
+      result:
+        text: >-
+          Rescaling is the oldest trick in the book. It works. It always works. Until it doesn't.
+        effects: {rep: -1, program: 1}
+
+- id: animal_model_choice
+  title: "Which Mouse?"
+  art: mouse
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [0, 5]
+  text: >-
+    Three animal models of your disease are available. One is cheap and translates poorly. One is
+    expensive and translates well. One was created by a professor who is very proud of it and would
+    like to collaborate, extensively, on all decisions.
+  choices:
+    - label: "Design a study that uses the best-translating model"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Your careful design gives clear, convincing efficacy data. A translational scientist says
+          "Now that's a model." You blush.
+        effects: {program: 4, science: 1, rep: 7, runway: -3}
+      failure:
+        text: >-
+          The model is great but slow. You wait, and you learn patience.
+        effects: {program: 1, energy: -8, runway: -3}
+    - label: "Collaborate with the professor"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A well-structured collaboration opens a good model and a friendly co-author. Everyone
+          wins.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The collaboration is warm but slow. The professor sends many emails and one very good
+          paper.
+        effects: {energy: -6}
+    - label: "Use the cheap model and be open about its limits"
+      result:
+        text: >-
+          Honest, economical, and a little wobbly. A reviewer will have opinions.
+        effects: {program: 1, runway: 3, rep: -1}
+
+- id: tox_species
+  title: "Two Species, One Surprise"
+  art: mouse
+  track: bench
+  unlock: 7
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    A GLP tox study in rats looks clean. The dog study, which was supposed to be a formality, shows
+    a subtle effect in the kidney. The pathologist describes it as "interesting". You have learned
+    to fear the word "interesting" from pathologists.
+  choices:
+    - label: "Investigate the mechanism and its human relevance"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          The effect is dog-specific and unrelated to your target. The pathologist agrees. The
+          safety package holds.
+        effects: {program: 4, science: 1, rep: 8}
+      failure:
+        text: >-
+          The mechanism is unclear. You commission a follow-up study.
+        effects: {program: -1, energy: -10, runway: -3}
+    - label: "Consult an independent expert pathologist"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          The expert's review is thorough and reassuring. The FDA will appreciate the extra look.
+        effects: {program: 3, network: 1, rep: 6}
+      failure:
+        text: >-
+          The expert asks for more sections. The sections are in another country.
+        effects: {energy: -6}
+    - label: "Lower the dose in the clinic to be safe"
+      result:
+        text: >-
+          Safe, prudent, and a bit slower. Your medical monitor sighs contentedly.
+        effects: {program: 0, rep: 1}
+
+- id: formulation_vehicle
+  title: "Just Dissolve It in DMSO"
+  art: tubes
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [0, 4]
+  text: >-
+    Your compound is a lovely, potent, insoluble brick. A colleague suggests dissolving it in DMSO
+    for the animal study. Another colleague points out that the animals are rather fond of not being
+    pickled. A third has already ordered a lot of cyclodextrin.
+  choices:
+    - label: "Develop a proper formulation with a good vehicle"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          A clean cyclodextrin-based vehicle gives stable, injectable doses. The animals are happy.
+          So is the vet.
+        effects: {program: 3, science: 1, rep: 5}
+      failure:
+        text: >-
+          The vehicle works but the compound crashes out at higher doses. Back to work.
+        effects: {energy: -8}
+    - label: "Ask the formulation team for their help"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The formulation team runs a screen overnight and gives you three options. You choose the
+          best. It's a beautiful day.
+        effects: {program: 2, network: 1, rep: 4}
+      failure:
+        text: >-
+          The team is booked for three weeks. You bring cookies and the wait is bearable.
+        effects: {energy: -4}
+    - label: "Go with a DMSO-heavy mix and small doses"
+      result:
+        text: >-
+          The results are hard to interpret. The animal-care committee sends a polite, pointed
+          email.
+        effects: {rep: -4, program: -1}
+
+- id: glp_lab_inspection
+  title: "The GLP Lab Inspection"
+  art: document
+  phase: preclinical
+  ranks: [1, 6]
+  text: >-
+    The tox lab that runs your GLP studies is being inspected by a regulatory agency. The inspector
+    asks for the raw data for your study. The lab manager shows the data, the audit trail, and a
+    stack of paper that looks like it was assembled by monks.
+  choices:
+    - label: "Support the lab with a well-prepared data package"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Everything is in order. The inspector writes "no significant findings". The lab manager
+          weeps a little.
+        effects: {program: 3, rep: 7, science: 1}
+      failure:
+        text: >-
+          One minor observation is noted. The lab manager's stress dissolves into acceptance.
+        effects: {rep: 2}
+    - label: "Coordinate the response as the sponsor"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your calm, organized response impresses everyone. The lab manager names their next boat
+          after you.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The response is fine. Some paperwork is late. The lab manager doesn't say anything.
+        effects: {rep: 1, energy: -6}
+    - label: "Stay out of it and let the lab handle it"
+      result:
+        text: >-
+          The lab handles it. You feel like a bystander at your own study.
+        effects: {energy: 2, rep: -1}
+
+- id: noael_debate
+  title: "The NOAEL Debate"
+  art: chart
+  phase: preclinical
+  ranks: [2, 6]
+  text: >-
+    The team is arguing about the no-observed-adverse-effect level. A toxicologist argues one dose.
+    A pharmacologist argues another. A regulatory scientist has brought a laminated table. The room
+    contains three strongly held opinions and one clock.
+  choices:
+    - label: "Guide the group to a defensible, data-based decision"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Three graphs and one careful paragraph end the debate. The laminated table is retired with
+          honors.
+        effects: {program: 4, rep: 8}
+      failure:
+        text: >-
+          The decision is made but not everyone agrees. Progress, with side effects.
+        effects: {program: 2, rep: 2, energy: -8}
+    - label: "Run a small bridging study to settle it"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A four-week bridging study gives a clean answer. The group breathes out.
+        effects: {program: 3, science: 1, rep: 6, runway: -3}
+      failure:
+        text: >-
+          The bridging study produces yet another opinion.
+        effects: {energy: -6, runway: -3}
+    - label: "Choose the more conservative dose and go"
+      result:
+        text: >-
+          The safest choice and, frankly, the most defensible. It costs a little in the clinic.
+        effects: {program: 1, rep: 2}
+
+- id: candidate_nomination
+  title: "Nominating the Candidate"
+  art: boardroom
+  phase: preclinical
+  ranks: [2, 7]
+  text: >-
+    It is time to nominate a development candidate. Three compounds are in contention. Each has
+    supporters who are not shy. One compound is the best on paper, one in animals, and one in the
+    heart of a senior scientist who named it "Fred".
+  choices:
+    - label: "Set clear criteria and let the data decide"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The criteria are agreed in advance. Fred loses graciously. The team leaves with one
+          candidate and a fresh sense of fairness.
+        effects: {program: 5, rep: 9, leadership: 1}
+      failure:
+        text: >-
+          The criteria are agreed, but Fred is beloved. You get through it.
+        effects: {program: 3, rep: 3, energy: -8}
+    - label: "Commission a final head-to-head study"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A clean head-to-head study picks the winner. The winner is not Fred. Fred sends a farewell
+          email.
+        effects: {program: 5, science: 1, rep: 7, runway: -4}
+      failure:
+        text: >-
+          The study is a tie. The team is exhausted.
+        effects: {runway: -4, energy: -8}
+    - label: "Let the most senior scientist decide"
+      result:
+        text: >-
+          The senior scientist chooses Fred. Everyone moves on.
+        effects: {program: 2, rep: 0, leadership: -1}
+
+- id: sab_meeting
+  title: "The Scientific Advisory Board"
+  art: boardroom
+  phase: early
+  ranks: [1, 6]
+  text: >-
+    The scientific advisory board meets: five academic experts and a former head of research from
+    big pharma. They review the program for a day and deliver twelve suggestions. Four contradict
+    each other. One of them is excellent.
+  choices:
+    - label: "Identify the best suggestion and test it quickly"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          An advisor's passing comment about a biomarker leads to a cheap experiment that confirms
+          it. The program moves faster.
+        effects: {program: 4, rep: 8}
+      failure:
+        text: >-
+          The suggestion you pursue turns out to be a dead end.
+        effects: {rep: 1, energy: -4}
+    - label: "Build relationships with the advisors between meetings"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A follow-up call and a shared paper. One advisor introduces you to a leading clinician.
+        effects: {network: 2, rep: 6}
+      failure:
+        text: >-
+          The advisors are busy. The relationships stay formal.
+        effects: {network: 1}
+    - label: "Thank them and continue as planned"
+      result:
+        text: >-
+          Polite and safe. Next year they ask what happened to their suggestions.
+        effects: {rep: 1}

@@ -1,0 +1,72 @@
+# Chain: We Should Do a Deal
+# Starts with "handshake_deal"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: handshake_deal
+  title: "We Should Do a Deal"
+  art: handshake
+  track: business
+  unlock: 7
+  ranks: [3, 6]
+  weight: 0.9
+  text: >-
+    At a conference dinner, the CEO of a tiny biotech shakes your hand and says, "We should do a
+    deal." You are not sure whether this is a contract or a compliment.
+  choices:
+    - label: "Follow up and start negotiating"
+      result:
+        text: >-
+          They are serious. Diligence begins next quarter.
+        effects: {business: 1, network: 1, energy: -6, flag: handshake}
+    - label: "Suggest a small joint pilot instead of a full deal"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Smart. Low risk, real information. You like each other more with every email.
+        effects: {business: 1, rep: 4, flag: handshake}
+      failure:
+        text: >-
+          They lose interest when the term "pilot" enters the chat.
+        effects: {energy: -2}
+    - label: "Send a polite email and let it fade"
+      result:
+        text: >-
+          The email is very polite. It fades.
+        effects: {}
+
+- id: due_diligence
+  title: "Item 412"
+  art: document
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [handshake, 3]}
+  text: >-
+    Due diligence arrives with a 900-item request list. Item 412 reads: "Any and all documents
+    relating to the founding of the universe." You suspect a template error. You cannot be sure.
+  choices:
+    - label: "Run the data room like a well-oiled machine"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          The partner's diligence team calls it "the cleanest data room we've seen." Terms improve.
+        effects: {runway: 25, rep: 10, business: 1, unflag: handshake}
+      failure:
+        text: >-
+          The data room is thorough but slow. The deal fizzles into a smaller agreement.
+        effects: {runway: 8, rep: 2, energy: -10, unflag: handshake}
+    - label: "Bring the CSO in to hold the science line"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          The science holds up perfectly. You look like a professional with backup.
+        effects: {runway: 18, rep: 8, unflag: handshake}
+      failure:
+        text: >-
+          The CSO overshares. A minor issue becomes a deal-shaping concern.
+        effects: {runway: 5, rep: -3, unflag: handshake}
+    - label: "Dump everything into a shared folder called \"Stuff\""
+      result:
+        text: >-
+          It works, technically. The other side's associate has not slept in four days.
+        effects: {runway: 10, rep: -3, unflag: handshake}

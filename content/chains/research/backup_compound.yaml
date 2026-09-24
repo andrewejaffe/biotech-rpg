@@ -1,0 +1,63 @@
+# Chain: Keep the Backup Alive?
+# Starts with "backup_compound"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: backup_compound
+  title: "Keep the Backup Alive?"
+  art: flask
+  track: bench
+  unlock: 6
+  phase: preclinical
+  ranks: [1, 5]
+  text: >-
+    Your lead compound is heading toward the clinic. A second, structurally different compound from
+    the same project is almost as good. Finance wants to know why you are still spending money on
+    "the understudy".
+  choices:
+    - label: "Argue for a lean backup program"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          You keep two chemists and a small budget on the backup. It is cheap insurance.
+        effects: {science: 1, rep: 3, runway: -2, flag: backup}
+      failure:
+        text: >-
+          You get half a chemist. It is a very determined half.
+        effects: {runway: -1, flag: backup}
+    - label: "Freeze it: document everything and store the samples"
+      result:
+        text: >-
+          The compound goes into the freezer with an excellent report. Future you will be grateful.
+        effects: {energy: -4, flag: backup}
+    - label: "Drop it and focus on the lead"
+      result:
+        text: >-
+          Focus is a strategy. So is hope.
+        effects: {runway: 2}
+
+- id: backup_rescue
+  title: "The Understudy Goes On"
+  art: flask
+  ranks: [2, 7]
+  weight: 9
+  once: true
+  when: {after: [backup, 3], failed_before: true, program_below: 15}
+  text: >-
+    A program has failed, and the company needs a new candidate fast. Someone remembers the backup
+    compound you kept alive. The freezer still has 40 grams. Your report is still readable.
+  choices:
+    - label: "Restart the backup and fill the data gaps quickly"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The backup moves straight into lead optimization with a full data package. Months saved.
+        effects: {program: 10, rep: 8, science: 1, unflag: backup}
+      failure:
+        text: >-
+          The backup needs more work than hoped, but it is still a head start.
+        effects: {program: 5, rep: 3, unflag: backup}
+    - label: "Hand it to the new program team with your notes"
+      result:
+        text: >-
+          The new team is thrilled. You get credited in a slide titled "Institutional Memory".
+        effects: {program: 7, rep: 5, leadership: 1, unflag: backup}

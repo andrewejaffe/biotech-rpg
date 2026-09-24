@@ -1,0 +1,72 @@
+# Chain: Who Approved This Model?
+# Starts with "model_audit"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: model_audit
+  title: "Who Approved This Model?"
+  art: document
+  track: data
+  unlock: 8
+  ranks: [3, 7]
+  text: >-
+    Internal audit discovers that six machine-learning models are influencing decisions across the
+    company, from compound prioritization to site selection. None has documentation, validation
+    records, or an owner who still works here.
+  choices:
+    - label: "Build a model inventory and a lightweight validation process"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          A one-page model card for each model, plus a quarterly review. Audit is delighted and so,
+          surprisingly, are the modelers.
+        effects: {data: 1, rep: 8, flag: ai_gov}
+      failure:
+        text: >-
+          The inventory finds nine models, not six. The process is right; the backlog is long.
+        effects: {energy: -10, flag: ai_gov}
+    - label: "Convene a cross-functional governance group"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Legal, quality, IT and science agree on simple rules. It is the most productive committee
+          you have ever sat on.
+        effects: {leadership: 1, rep: 6, flag: ai_gov}
+      failure:
+        text: >-
+          The group meets, agrees on principles, and schedules another meeting.
+        effects: {energy: -6, flag: ai_gov}
+    - label: "Retire every model without documentation"
+      result:
+        text: >-
+          Three teams lose tools they depended on. The complaints arrive within the hour.
+        effects: {rep: -3}
+
+- id: ai_inspection
+  title: "The Inspector Asks About the Algorithm"
+  art: document
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [ai_gov, 3]}
+  text: >-
+    During a regulatory inspection, the inspector notices that trial sites were selected with the
+    help of a model and asks to see its validation records. Your governance work is about to be
+    tested.
+  choices:
+    - label: "Walk the inspector through the model card and validation"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          The inspector reads it, asks two questions, and moves on. That is what a good inspection
+          looks like.
+        effects: {data: 1, rep: 9, unflag: ai_gov}
+      failure:
+        text: >-
+          One validation record is missing. It is a minor observation, fixed in a week.
+        effects: {rep: 2, energy: -6, unflag: ai_gov}
+    - label: "Let quality handle it with your documents"
+      result:
+        text: >-
+          Quality presents your documents well. You get a thank-you note, and the inspection ends
+          without findings.
+        effects: {rep: 5, unflag: ai_gov}

@@ -1,0 +1,158 @@
+# Chain: 4:52 AM
+# Starts with "ae_report"; follow-ups fire a few quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: ae_report
+  title: "4:52 AM"
+  art: phone
+  track: clinical
+  unlock: 7
+  phase: clinical
+  ranks: [2, 6]
+  weight: 0.9
+  when: {program_at_least: 15}
+  text: >-
+    A patient has a serious adverse event: unexpected, unexplained, and timestamped 4:52 AM. The
+    site is on the phone. Safety reporting has a 24-hour clock and it has already started.
+  choices:
+    - label: "Escalate immediately and follow the safety process to the letter"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Every field completed, every call made, every box ticked. The medical monitor says,
+          "Textbook."
+        effects: {rep: 6, clinical: 1, flag: ae_handled}
+      failure:
+        text: >-
+          The report goes out on time, with one field blank. It comes back with a polite query.
+        effects: {rep: 1, energy: -8, flag: ae_delayed}
+    - label: "Convene the medical monitor and safety team on a call"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Six people, one call, and a decision in twenty minutes. You have never been prouder of a
+          conference line.
+        effects: {rep: 6, leadership: 1, flag: ae_handled}
+      failure:
+        text: >-
+          The call takes two hours and produces four action items and no decision.
+        effects: {energy: -8, flag: ae_delayed}
+    - label: "Wait for more information before reporting"
+      result:
+        text: >-
+          The clock keeps ticking. So does a very small, very cold voice in your head.
+        effects: {rep: -5, flag: ae_delayed}
+
+- id: ae_dsmb
+  title: "The Safety Board Meets"
+  art: boardroom
+  phase: clinical
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {any: [{after: [ae_handled, 2]}, {after: [ae_delayed, 2]}]}
+  text: >-
+    The independent safety board convenes about the event. Five physicians, one statistician, and a
+    reserved conference room. They will look at everything, and they have all the time in the world.
+  choices:
+    - label: "Present the case with data and clear timelines"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Your presentation is careful, honest, and complete. The chair says, "Thank you. That was
+          helpful."
+        effects: {rep: 7, clinical: 1, flag: ae_clear, unflag: [ae_handled, ae_delayed]}
+      failure:
+        text: >-
+          The board finds a gap in your timeline and frowns for a long time.
+        effects: {rep: -1, energy: -8, flag: ae_hold, unflag: [ae_handled, ae_delayed]}
+    - label: "Bring the medical monitor and a safety specialist to co-present"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Your experts are exactly what the board wanted to see. The mood softens.
+        effects: {rep: 6, network: 1, flag: ae_clear, unflag: [ae_handled, ae_delayed]}
+      failure:
+        text: >-
+          Your experts disagree in front of the board. The board takes notes.
+        effects: {rep: -2, flag: ae_hold, unflag: [ae_handled, ae_delayed]}
+    - label: "Let the safety team handle the presentation"
+      result:
+        text: >-
+          They do a solid job. You sit in the back and take neat notes.
+        effects: {energy: 4, flag: ae_clear, unflag: [ae_handled, ae_delayed]}
+
+- id: ae_cleared
+  title: "Continue As Planned"
+  art: trophy
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [ae_clear, 2]}
+  text: >-
+    The board recommends continuing with a small monitoring update. The patient is recovering. The
+    site sends a card with a drawing on it that is, on close inspection, a very hopeful heart-shaped
+    organ.
+  choices:
+    - label: "Share the news with the whole trial team"
+      result:
+        text: >-
+          The team cheers quietly, in the way people cheer in a hospital corridor.
+        effects: {rep: 8, leadership: 1, program: 2, unflag: ae_clear}
+    - label: "Use the moment to strengthen your safety processes"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A new safety checklist and a monthly review are put in place. Regulators later mention it
+          in a positive tone.
+        effects: {rep: 9, clinical: 1, program: 3, unflag: ae_clear}
+      failure:
+        text: >-
+          The process is good, but three people say "Another checklist?"
+        effects: {rep: 3, unflag: ae_clear}
+    - label: "Send the patient a get-well note"
+      result:
+        text: >-
+          A short, kind note. The patient writes back with a photo of a very large plant.
+        effects: {energy: 6, rep: 4, unflag: ae_clear}
+
+- id: ae_clinical_hold
+  title: "A Partial Clinical Hold"
+  art: document
+  phase: clinical
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [ae_hold, 2]}
+  text: >-
+    A partial clinical hold arrives from the FDA. It is polite, precise, and devastating. Dosing
+    stops at the highest level. The legal department orders coffee for everyone in bulk.
+  choices:
+    - label: "Deliver a complete response in record time"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          Your response is thorough and quick. The hold is lifted in three weeks. You sleep for a
+          day.
+        effects: {program: 2, rep: 9, clinical: 1, energy: -14, unflag: ae_hold}
+      failure:
+        text: >-
+          The response is good, but the FDA wants one more analysis. The hold stretches by two
+          months.
+        effects: {program: -3, rep: 1, energy: -14, unflag: ae_hold}
+    - label: "Lead the company through it with honest communication"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Your all-hands is calm, clear, and kind. People know exactly what happens next.
+        effects: {rep: 8, leadership: 1, unflag: ae_hold}
+      failure:
+        text: >-
+          The all-hands raises more questions than answers. The rumor mill has a lively week.
+        effects: {rep: 0, energy: -8, unflag: ae_hold}
+    - label: "Focus on the remaining dose levels while you wait"
+      result:
+        text: >-
+          A sensible workaround. The program crawls forward on the doses that are still allowed.
+        effects: {program: 1, runway: -4, unflag: ae_hold}
