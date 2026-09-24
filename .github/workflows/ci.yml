@@ -1,0 +1,49 @@
+# Continuous integration: runs on every push and pull request. See the Actions tab on GitHub for results.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.9 is what the production server runs; 3.12 keeps us honest on a current Python.
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Build and validate content
+        run: python content_build.py
+
+      - name: App and pipeline tests
+        run: pytest -q
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Game checks (content, careers, balance, puzzles)
+        run: node tools/ci_check.js
+
+  deploy-script:
+    name: Deploy script lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: shellcheck deploy.sh
+        run: shellcheck --severity=warning deploy.sh

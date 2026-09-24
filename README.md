@@ -13,6 +13,31 @@ flask --app app run --debug
 
 Then open http://127.0.0.1:5000. For production: `gunicorn app:app`.
 
+## Tests and CI
+
+Every push runs [GitHub Actions](.github/workflows/ci.yml) (see the repo's **Actions** tab) on Python 3.9 (what the
+production server runs) and 3.12: content build and validation, the app and pipeline tests, and the game checks
+(content, whole careers for every class, a balance floor, and every Situational Awareness puzzle). `deploy.sh` is
+linted with shellcheck. To run the same checks locally:
+
+```bash
+pip install -r requirements-dev.txt
+python content_build.py && pytest -q
+node tools/ci_check.js
+```
+
+## Deploying
+
+On the server, from the app directory:
+
+```bash
+./deploy.sh
+```
+
+It pulls `main`, installs requirements into the app's venv, builds the content, checks the app imports, restarts the
+`biotech-rpg` service and checks `/healthz` and the home page. If any step fails it restores the previous commit and
+restarts on that, so a bad deploy leaves the old version running rather than a 502.
+
 ## How it works
 
 Flask serves one page; the whole game runs in the browser and autosaves to `localStorage`.
