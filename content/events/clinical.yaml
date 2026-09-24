@@ -1566,3 +1566,84 @@
           Bold and a little risky. The safety team watches with the calm of a person waiting for a
           train.
         effects: {program: 2, rep: -1}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: vanished_truck
+  title: "The Truck That Vanished"
+  art: pill
+  track: clinical
+  phase: clinical
+  ranks: [1, 5]
+  once: true
+  text: >-
+    A full truckload of blinded study drug, active and placebo, was on its way to a group of sites abroad. The
+    truck never arrived. The tracker went dark at a border crossing two days ago. Four sites are about to run out of
+    drug, with patients due for dosing next week.
+  choices:
+    - label: "Emergency resupply from the depot, by air, today"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          You get courier shipments with temperature loggers moving within hours. No patient misses a dose. The
+          missing kits are flagged as compromised so they can never be used.
+        effects: {rep: 7, clinical: 1, runway: -4, energy: -12}
+      failure:
+        text: >-
+          Customs holds the air shipment too. Two patients miss a visit window, and you write two protocol
+          deviations.
+        effects: {rep: -2, program: -2, runway: -4, energy: -12}
+    - label: "Work the problem with the logistics vendor and local authorities"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          The vendor's local manager finds the truck, abandoned and empty. The police report and a new route with
+          security are in place within a week.
+        effects: {rep: 4, network: 1, energy: -8}
+      failure:
+        text: >-
+          Nobody knows anything. The truck is never found, and the vendor's insurance claim takes a year.
+        effects: {runway: -3, energy: -8}
+    - label: "Pause enrollment at the affected sites until supply is secure"
+      result:
+        text: >-
+          Safe, clean and slow. The regulators appreciate it; your timeline does not.
+        effects: {program: -3, rep: 3}
+
+- id: deadline_from_thin_air
+  title: "A Deadline From Thin Air"
+  art: chart
+  track: clinical
+  ranks: [1, 4]
+  text: >-
+    Leadership announces the study will reach first patient in by the end of the quarter. Nobody asked the study
+    team. The contracts are not signed, the drug is not labeled, and two sites have not finished their ethics
+    review.
+  choices:
+    - label: "Build the honest timeline and walk leadership through it"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Every dependency, every owner, every date. Leadership moves the goal by six weeks and gives you two things
+          you need to hit it. You hit it.
+        effects: {rep: 7, leadership: 1, program: 2, energy: -8}
+      failure:
+        text: >-
+          "We need a can-do attitude." The date stays, and it slips in public.
+        effects: {rep: -3, energy: -10}
+    - label: "Find the one site that can actually make it"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A fast, experienced site with its own ethics committee. One patient is dosed on the last day of the
+          quarter. The press release says "on schedule".
+        effects: {rep: 6, clinical: 1, program: 3, energy: -12}
+      failure:
+        text: >-
+          The site is fast until it is not. Nobody is dosed this quarter.
+        effects: {rep: -2, energy: -12}
+    - label: "Commit to the date and figure it out"
+      result:
+        text: >-
+          The team works nights for a month. You miss by two weeks, and everyone is exhausted.
+        effects: {program: 2, energy: -18}

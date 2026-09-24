@@ -1154,3 +1154,80 @@
         text: >-
           The launch mostly goes fine. One shipment is quarantined and replaced.
         effects: {rep: -3, runway: -4}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: price_before_spec
+  title: "Price It Before We Spec It"
+  art: money
+  track: business
+  ranks: [0, 3]
+  text: >-
+    A partner wants a new service added to the deal. You ask the team for a cost estimate. They need the
+    specifications. The partner will not write specifications until they see a price. Everyone asks you when it will
+    be done.
+  choices:
+    - label: "Offer a range with the assumptions written out"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Three scenarios, small to large, each with a price and a list of what it assumes. The partner picks the
+          middle one and writes a spec to match it.
+        effects: {rep: 5, business: 1, runway: 2, energy: -4}
+      failure:
+        text: >-
+          The partner hears only the low end of the range, and holds you to it.
+        effects: {rep: -2, runway: -2, energy: -6}
+    - label: "Propose a small paid scoping phase"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Six weeks, a fixed fee, and at the end a real spec and a real price. Both sides feel smart.
+        effects: {rep: 4, network: 1, runway: 1}
+      failure:
+        text: >-
+          The partner does not want to pay to find out what they want. The conversation stalls.
+        effects: {energy: -6}
+    - label: "Give them a number"
+      result:
+        text: >-
+          "Seventy trillion dollars," you do not say. You give a reasonable-sounding number. It turns out to be half
+          the real cost.
+        effects: {runway: -3, rep: -1}
+
+- id: equity_instead
+  title: "Below Market, Plus Equity"
+  art: handshake
+  ranks: [0, 4]
+  text: >-
+    A pre-revenue startup wants to hire you. The salary is well below market. "But the equity," says the founder,
+    "is where the real value is." The vesting schedule is four years, with a one-year cliff. They have eleven months
+    of cash.
+  choices:
+    - label: "Negotiate: more salary, or acceleration if they're acquired"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          You get a salary you can live on and a clause that protects your equity if they are bought. You take the
+          job, eyes open.
+        effects: {business: 1, rep: 4, network: 1, hop: 0.4}
+      failure:
+        text: >-
+          The founder is offended that you asked. That is useful information, and you decline.
+        effects: {business: 1, energy: -2}
+    - label: "Ask to see the cap table and the runway plan first"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          The numbers do not work: your slice would be diluted to almost nothing by the next round. You decline,
+          and recommend a friend it suits better.
+        effects: {business: 1, network: 1}
+      failure:
+        text: >-
+          "We don't share that with candidates." Also useful information.
+        effects: {energy: -2}
+    - label: "Stay where you are"
+      result:
+        text: >-
+          Eighteen months later the startup is either acquired or gone. You check. It is gone.
+        effects: {energy: 2}

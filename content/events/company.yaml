@@ -592,3 +592,294 @@
           A brief, energetic, and loud discussion. By lunch there is a truce and a shared
           spreadsheet.
         effects: {rep: 1, energy: 2}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: pre_meetings
+  title: "The Pre-Meeting for the Pre-Read"
+  art: boardroom
+  ranks: [2, 6]
+  text: >-
+    You want to change one step in a process. First you must present the idea to your function. Then to the
+    cross-functional team. Then to the governance committee's pre-read review, then to the governance committee.
+    Each group wants the same slides with one new box. You are on cycle four. The actual change would take a day.
+  choices:
+    - label: "Find the one person whose yes ends the cycle, and get it"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A fifteen-minute coffee with the committee chair. "Why is this even coming to us?" It is approved by
+          email that afternoon.
+        effects: {rep: 6, network: 1, program: 1}
+      failure:
+        text: >-
+          The chair likes the idea and asks you to "socialize it a bit more". Cycle five begins.
+        effects: {energy: -8}
+    - label: "Propose a fast lane for low-risk changes"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          A one-page rule: changes under a risk threshold need two signatures, not four meetings. Dozens of teams
+          use it within a year. People you have never met thank you.
+        effects: {rep: 9, leadership: 1, energy: -10}
+      failure:
+        text: >-
+          Your proposal for fewer meetings is scheduled for review at three meetings.
+        effects: {rep: -1, energy: -10}
+    - label: "Keep presenting; this is how it works here"
+      result:
+        text: >-
+          Cycle seven approves it. You have gotten very good at the slides.
+        effects: {rep: 2, energy: -12}
+
+- id: all_replaceable
+  title: "You Are All Replaceable"
+  art: boardroom
+  ranks: [2, 6]
+  once: true
+  text: >-
+    At an all-hands, a senior executive explains the new operating model and closes with: "Remember, everyone in
+    this room is replaceable." Afterward, your team's chat goes silent, which is worse than angry. Two of your best
+    people ask for "a quick chat" the next morning.
+  choices:
+    - label: "Tell your team plainly what you value in each of them, and mean it"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You meet with each of them. It is not a speech, it is specifics. Both of your best people stay, and one of
+          them tells you later that this was why.
+        effects: {rep: 6, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          It comes across as damage control, because it partly is. One of them takes the other offer.
+        effects: {rep: -2, energy: -8}
+    - label: "Give the executive candid feedback through your VP"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          The next all-hands opens with a correction: "I chose my words badly." Not an apology, but close. People
+          notice who made it happen.
+        effects: {rep: 7, network: 1}
+      failure:
+        text: >-
+          Your VP agrees with you privately and says nothing publicly. The executive hears that someone complained.
+        effects: {rep: -3}
+    - label: "Say nothing; it will blow over"
+      result:
+        text: >-
+          It does, eventually. It takes two resignations and a very quiet quarter.
+        effects: {rep: -2, program: -2}
+
+- id: closing_the_site
+  title: "Closing the Site"
+  art: building
+  ranks: [0, 4]
+  once: true
+  text: >-
+    The company is closing your site. Two thirds of the staff are laid off; the rest of you are asked to stay on and
+    close everything out, with a retention bonus and no defined end date. Nobody is supervising anything. Someone
+    has started jousting in the hallway with rolling chairs and mixing paddles. Perfectly good equipment is going
+    into dumpsters.
+  choices:
+    - label: "Take the retention bonus and run the close-out properly"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You build the decommissioning plan, find homes for the samples and ship the useful equipment to a
+          university lab instead of a landfill. The executives who wrote the closure memo remember who made it
+          painless.
+        effects: {rep: 7, leadership: 1, runway: 3, energy: -10}
+      failure:
+        text: >-
+          The close-out drags for eight months. The bonus arrives. So does a strong desire to never label another
+          box.
+        effects: {rep: 2, energy: -14}
+    - label: "Use the quiet months to line up your next job"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          You leave on good terms, with the bonus prorated and a better title waiting at a company across town.
+        effects: {network: 1, rep: 4, hop: 0.3}
+      failure:
+        text: >-
+          The job market is terrible. You stay until the end after all, slightly demoralized.
+        effects: {energy: -8}
+    - label: "Join the chair joust"
+      result:
+        text: >-
+          You win the final against a mixing paddle and a buffer tote lid. Morale, briefly, is excellent.
+        effects: {energy: 10, network: 1}
+
+- id: system_sprawl
+  title: "Three Systems, One Form"
+  art: document
+  ranks: [1, 5]
+  text: >-
+    The company rolled out a new quality system without retiring the old one. Deviations live in one system,
+    documents in another, training records in a third, and time is entered in two different payroll tools. Changing
+    a misspelled word on a form requires a full change control.
+  choices:
+    - label: "Map the mess and propose which system to retire first"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          One diagram: every system, every handoff, every duplicate entry. IT finally has something to budget
+          against. The first old system is switched off in the spring.
+        effects: {rep: 6, data: 1, energy: -8}
+      failure:
+        text: >-
+          The diagram is correct and so complicated nobody reads it.
+        effects: {energy: -8}
+    - label: "Write a one-page guide to which system is for what"
+      result:
+        text: >-
+          It gets bookmarked by half the site. New hires stop crying in their first week. Mostly.
+        effects: {rep: 4, network: 1, energy: -4}
+    - label: "File the change control for the typo, on principle"
+      result:
+        text: >-
+          Three signatures, two meetings and six weeks later, "recieve" is spelled correctly. You frame the approval.
+        effects: {energy: -6, rep: 1}
+
+- id: quality_mural
+  title: "The New Quality Policy"
+  art: building
+  ranks: [2, 6]
+  once: true
+  text: >-
+    Facilities paints the new corporate quality policy in giant letters where manufacturing meets the corridor. It is
+    about "delivering shareholder value", it does not mention patients, and it contains a grammar mistake visible
+    from forty feet away.
+  choices:
+    - label: "Propose a policy that starts with the patient, and get it adopted"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Two sentences, both about the patient and doing it right the first time. Leadership adopts it and repaints
+          the wall. The operators notice, and so do the auditors.
+        effects: {rep: 8, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          Leadership agrees that the grammar mistake should be fixed. The rest stays.
+        effects: {rep: 1, energy: -6}
+    - label: "Quietly send facilities the grammar correction"
+      result:
+        text: >-
+          The mistake is painted over in a slightly different shade of white. Now it is just a policy about
+          shareholder value, spelled correctly.
+        effects: {rep: 1}
+    - label: "Let it be; the operators know what matters"
+      result:
+        text: >-
+          They do. They also take photos of the wall for the group chat.
+        effects: {energy: 2}
+
+- id: twenty_vps
+  title: "Twenty New VPs"
+  art: boardroom
+  ranks: [1, 5]
+  text: >-
+    The company froze hiring for scientists in the spring. Since then it has hired twenty vice presidents, three of
+    whom have "AI" in their titles. Your team's one open technician requisition has been "under review" for nine
+    months.
+  choices:
+    - label: "Make the case for the technician in the new VPs' language"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Cost per assay, cycle time, the milestone at risk, all on one slide. One of the new VPs adopts it as their
+          first win. You get the technician.
+        effects: {rep: 6, business: 1, program: 2, energy: -6}
+      failure:
+        text: >-
+          The VP asks whether AI could do the technician's job. It cannot pipette.
+        effects: {energy: -8}
+    - label: "Pitch a real AI project that actually helps the bench"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Automated plate QC that saves your team six hours a week. It becomes the demo in the VP's board deck, and
+          you get the budget for it.
+        effects: {rep: 7, data: 1, program: 1, energy: -8}
+      failure:
+        text: >-
+          The pilot is approved, rescoped, renamed and assigned to a consultant.
+        effects: {rep: -1, energy: -6}
+    - label: "Absorb the work and keep going"
+      result:
+        text: >-
+          Your team covers the missing technician with overtime. The milestone slips anyway.
+        effects: {energy: -12, program: -1}
+
+- id: layoff_script
+  title: "The Script"
+  art: document
+  ranks: [3, 6]
+  once: true
+  text: >-
+    A reduction in force is coming, and three of your people are on the list. HR sends the plan: fifteen-minute video
+    calls, a three-minute script, email access cut at the moment the call starts, and an agreement that forfeits
+    severance if they talk to current employees about it.
+  choices:
+    - label: "Push for a humane version: in person, with time, and references"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You get thirty-minute conversations, access for a day to say goodbye and move personal files, and your
+          personal commitment to be a reference. All three thank you, which you will think about for a long time.
+        effects: {rep: 7, leadership: 1, energy: -14}
+      failure:
+        text: >-
+          HR will not move. You deliver the script as kindly as the script allows and write the references anyway.
+        effects: {rep: 2, energy: -16}
+    - label: "Help them land somewhere before the date"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Without breaking confidentiality, you steer two of them toward roles you know are opening. Both land within
+          a month of the layoff.
+        effects: {rep: 5, network: 1, energy: -10}
+      failure:
+        text: >-
+          There is not much out there. You do what you can, and it is not much.
+        effects: {energy: -10}
+    - label: "Follow the plan exactly"
+      result:
+        text: >-
+          It is fast and clean and awful. The people who stayed watched how it was done.
+        effects: {rep: -3, energy: -10}
+
+- id: forever_contractor
+  title: "The Five-Year Contractor"
+  art: money
+  ranks: [3, 6]
+  text: >-
+    The best technician on your team has been a contractor for five years. No benefits, renewed every six months,
+    trains every new full-time hire. The budget structure is designed so the role is never converted.
+  choices:
+    - label: "Fight to convert them to a full-time role"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          You show that the agency markup costs more than the salary would. Finance converts the role. Your
+          technician cries in the good way, and stays another decade.
+        effects: {rep: 7, business: 1, runway: 1, energy: -8}
+      failure:
+        text: >-
+          "Not this cycle." You tell the technician honestly. They start interviewing, and you do not blame them.
+        effects: {rep: 1, energy: -6}
+    - label: "Get them a raise through the agency and a real title"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Not the fix, but a real improvement. They know you went to bat for them.
+        effects: {rep: 3, network: 1}
+      failure:
+        text: >-
+          The agency takes the raise and passes on half of it.
+        effects: {energy: -4}
+    - label: "Leave it; it is how the budget works"
+      result:
+        text: >-
+          Six months later, a competitor hires your technician full time. Training the replacement takes a quarter.
+        effects: {program: -2, energy: -6}

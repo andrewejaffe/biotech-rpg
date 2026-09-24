@@ -549,3 +549,310 @@
         text: >-
           A bold approach. Some of it works.
         effects: {program: 1, rep: -2}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: calibrate_until_pass
+  title: "Calibrate Until It Passes"
+  art: document
+  ranks: [0, 4]
+  text: >-
+    You are overseeing the calibration of new equipment for a manufacturing suite. The metrology contractors spent
+    three days testing one flow meter, repeating the measurement until they got a number they liked, then recorded
+    a pass. They are doing the same with everything.
+  choices:
+    - label: "Stop the work and write up what you saw"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          QA takes it seriously. The contractor is replaced, the equipment is requalified properly, and two meters
+          turn out to be genuinely out of tolerance. You probably saved a batch, or an inspection.
+        effects: {rep: 8, leadership: 1, program: -1, energy: -10}
+      failure:
+        text: >-
+          Your manager says the vendor is "certified" and you are "not a metrologist". You put your concerns in
+          writing anyway, with a date.
+        effects: {rep: -1, energy: -8}
+    - label: "Rewrite the protocol so a pass has to be a pass"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Predefined acceptance criteria, a limit on repeats, and a required investigation when a measurement
+          fails. The contractors complain, then comply.
+        effects: {rep: 6, science: 1, energy: -8}
+      failure:
+        text: >-
+          Your protocol is technically right and politically dead: it would delay start-up by a month.
+        effects: {energy: -8}
+    - label: "Sign off; they are the experts"
+      check: {skill: network, dc: 16}
+      success:
+        text: >-
+          Nothing comes of it, this time. You do not sleep especially well.
+        effects: {program: 1, energy: -4}
+      failure:
+        text: >-
+          An inspector pulls the calibration records a year later. Your signature is on all of them.
+        effects: {rep: -10, integrity: 1}
+
+- id: post_it_results
+  title: "Write It on a Post-it"
+  art: document
+  ranks: [0, 4]
+  text: >-
+    A study result has come in slightly out of range. A senior person from technical operations asks you to write
+    the numbers on a sticky note instead of in the notebook, "so we can discuss whether we want to redo the study
+    before anything is official".
+  choices:
+    - label: "Record it in the notebook, then discuss"
+      result:
+        text: >-
+          "It's already in the notebook," you say, kindly. The study is investigated properly. It was a sample
+          handling error with a clean explanation. Nobody asks you for a sticky note again.
+        effects: {rep: 5, energy: -4}
+    - label: "Record it, and quietly tell QA about the request"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          QA opens a data integrity review. It is uncomfortable for a month. Then the practice stops, for everyone.
+        effects: {rep: 7, leadership: 1, energy: -10}
+      failure:
+        text: >-
+          QA files it. Operations finds out who called. Your next few requests move slowly.
+        effects: {rep: 1, energy: -10}
+    - label: "Use the sticky note"
+      check: {skill: network, dc: 17}
+      success:
+        text: >-
+          The study is quietly redone and the first result never existed. You know it did.
+        effects: {program: 1, energy: -6}
+      failure:
+        text: >-
+          During an audit, a photo of a whiteboard shows the original numbers. The investigation lands on everyone
+          involved, including you.
+        effects: {rep: -12, integrity: 1}
+
+- id: blame_the_operator
+  title: "The Root Cause Is Always the Operator"
+  art: document
+  ranks: [2, 5]
+  text: >-
+    A huge flowchart has gone up outside the locker rooms: a decision tree for deviation investigations. Every one of
+    its dozens of paths ends in "operator error" and retraining. Your operators have started hiding small problems
+    instead of reporting them.
+  choices:
+    - label: "Redesign the tree so systems and procedures can be root causes"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          The new version asks "what made this error easy to make?" Reports of small problems triple, and major
+          deviations fall. The auditors call it a mature quality culture.
+        effects: {rep: 8, leadership: 1, program: 1, energy: -10}
+      failure:
+        text: >-
+          Your redesign is "under consideration". The poster stays up. You now have a reputation among the operators
+          as someone on their side, at least.
+        effects: {rep: 1, energy: -8}
+    - label: "Show the data: blame-first investigations keep finding the same problems"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          The same five failure modes, recurring for years, each closed as retraining. The site head takes the poster
+          down personally.
+        effects: {rep: 7, data: 1, energy: -6}
+      failure:
+        text: >-
+          The data are messy and the argument is too subtle for the meeting it lands in.
+        effects: {energy: -6}
+    - label: "Leave it; it closes investigations on time"
+      result:
+        text: >-
+          On-time closure looks great. The same deviation happens again in the spring, bigger.
+        effects: {program: -2, rep: -2}
+
+- id: overnight_batch
+  title: "Twenty-Six Hours in the Suite"
+  art: flask
+  ranks: [0, 3]
+  text: >-
+    You gowned into the GMP suite at 8 AM Tuesday. The batch has had one problem after another, and it is now 9 AM
+    Wednesday. The batch record still needs review. Your relief is stuck in traffic.
+  choices:
+    - label: "Hand over properly and go home"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          A careful handover, every open item written down. The batch finishes clean and your supervisor starts a
+          fatigue policy the following week.
+        effects: {rep: 4, leadership: 1, energy: -10}
+      failure:
+        text: >-
+          The handover misses one detail and it costs an hour. Nobody blames you, but you blame you.
+        effects: {energy: -14}
+    - label: "Stay and review the batch record yourself"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          You catch two documentation errors before they become deviations. Then you sleep for fourteen hours.
+        effects: {rep: 5, program: 1, energy: -22}
+      failure:
+        text: >-
+          Tired eyes miss a signature. QA finds it at release. It is minor, and it is yours.
+        effects: {rep: -3, energy: -22}
+    - label: "Ask for this never to happen again, in writing"
+      result:
+        text: >-
+          Your email proposes a maximum shift length and a relief roster. It becomes policy three months later,
+          after someone else's even longer shift.
+        effects: {rep: 3, energy: -12}
+
+- id: literature_fix
+  title: "The Literature Fix"
+  art: flask
+  phase: preclinical
+  ranks: [1, 4]
+  text: >-
+    The fermentation keeps failing. You hand your managers four published studies describing the same failure and
+    the same remedy. Instead, they run their own experiment. Its negative control fails, and they conclude the
+    problem is an antibiotic at micromolar levels chelating an ion present at millimolar levels.
+  choices:
+    - label: "Run the literature fix in parallel, quietly, on a spare bioreactor"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Their fix fails; yours works. You present both side by side with no commentary. The next campaign uses
+          yours. Somebody still gets a commendation for their experiment.
+        effects: {rep: 6, science: 1, program: 3, energy: -10}
+      failure:
+        text: >-
+          Your parallel run is contaminated. Now there are two failed experiments and one of them is yours.
+        effects: {rep: -2, energy: -10}
+    - label: "Explain, respectfully, why their result can't be right"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You walk through the failed control and the concentrations with the math on a whiteboard. One of the
+          managers says "huh". The literature fix goes in next.
+        effects: {rep: 7, leadership: 1, program: 2, energy: -6}
+      failure:
+        text: >-
+          You are told you "embarrassed" the managers. Their fix is applied. The fermentation fails again.
+        effects: {rep: -3, program: -2, energy: -8}
+    - label: "Let their fix fail first, then offer yours"
+      result:
+        text: >-
+          It fails. They are more open to your idea the second time, and you lose a month.
+        effects: {program: 1, rep: 2}
+
+- id: stat_sample_night
+  title: "The STAT Sample at 3 AM"
+  art: tubes
+  ranks: [2, 4]
+  text: >-
+    You supervise the QC lab. At 3 AM a STAT sample arrives that has to be tested immediately to release a batch. The
+    analyst scheduled for STAT testing cannot be found. Twenty minutes later someone finds him asleep under a lab
+    bench.
+  choices:
+    - label: "Run the test yourself now, and deal with the analyst in the morning"
+      check: {skill: technical, dc: 12}
+      success:
+        text: >-
+          The batch is released on time. In the morning you learn he has been working a second job to cover rent.
+          You fix his schedule, and he never falls asleep on shift again.
+        effects: {rep: 6, leadership: 1, program: 1, energy: -12}
+      failure:
+        text: >-
+          You are rusty and the first run fails system suitability. The batch is released four hours late.
+        effects: {rep: 1, energy: -12}
+    - label: "Send him home and start a formal process"
+      result:
+        text: >-
+          HR handles it by the book. The night shift gets the message, and a little quieter.
+        effects: {rep: 2, energy: -6}
+    - label: "Fire him on the spot"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Harsh, but documented and upheld by HR. Nobody sleeps under a bench again.
+        effects: {rep: 2, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          HR reverses it: no prior warnings on file. You now have an analyst who resents you and a team that noticed.
+        effects: {rep: -5, energy: -8}
+
+- id: count_off_by_one
+  title: "The Count Is Off by One"
+  art: pill
+  ranks: [0, 4]
+  once: true
+  text: >-
+    The quarterly controlled-substance inventory is off by a single bottle. Per the procedure, the building goes into
+    lockdown and the state police are called. Nobody leaves. Hour six: lockers. Hour ten: cars. Hour fourteen:
+    somebody orders pizza.
+  choices:
+    - label: "Organize a systematic recount by lot and location"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Your reconciliation narrows it to one shelf and one shift. At hour sixteen, one person comes forward. You
+          did not solve a crime, exactly, but you ended the lockdown.
+        effects: {rep: 6, data: 1, energy: -14}
+      failure:
+        text: >-
+          Your recount agrees with the first one: one bottle short. At hour eighteen, someone confesses anyway.
+        effects: {energy: -16}
+    - label: "Keep people calm and fed"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You arrange food, rotate breaks and keep people informed. When it ends, several colleagues tell you it was
+          the only reason they stayed sane.
+        effects: {rep: 4, leadership: 1, network: 1, energy: -12}
+      failure:
+        text: >-
+          Nobody is calm. Nobody would be.
+        effects: {energy: -14}
+    - label: "Sit quietly and cooperate"
+      result:
+        text: >-
+          You are home at 2 AM. The review of the storage procedure starts the next week, and you are not on it.
+        effects: {energy: -16}
+
+- id: now_24_7
+  title: "We're Running 24/7 Now"
+  art: flask
+  ranks: [1, 3]
+  once: true
+  text: >-
+    You were hired as manufacturing supervisor for weekday shifts. One month in, the plant moves to around-the-clock
+    production. No new supervisors will be hired. Your manager's advice: "Sometimes you have to make sacrifices to
+    succeed." You are now the night and weekend supervisor as well.
+  choices:
+    - label: "Train two lead operators as shift leads, with a clear escalation path"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Two strong operators step up, and you only get called for real emergencies. They earn promotions, and so
+          do you, eventually.
+        effects: {rep: 7, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          One lead is great; the other calls you every night at 2 AM to ask whether things are fine.
+        effects: {energy: -16}
+    - label: "Put the cost of the missing supervisors in front of the site head"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Overtime, deviation rates on nights and one near-miss, in dollars. Two supervisor requisitions open the
+          next week.
+        effects: {rep: 5, business: 1, energy: -6}
+      failure:
+        text: >-
+          "Noted." Nothing changes, except that you are now known as "the one who complains about staffing".
+        effects: {rep: -1, energy: -10}
+    - label: "Cover it yourself for now"
+      result:
+        text: >-
+          You keep the plant running and stop seeing daylight. It is not sustainable, and everyone knows it but your
+          manager.
+        effects: {program: 2, rep: 2, energy: -20}

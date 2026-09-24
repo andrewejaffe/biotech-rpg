@@ -834,3 +834,441 @@
         text: >-
           A quiet evening at home. A good movie. The bio remains unwritten.
         effects: {energy: 8}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: heads_i_win
+  title: "Heads I Win, Tails You Lose"
+  art: boardroom
+  ranks: [0, 3]
+  text: >-
+    Two updates go up to the leadership team this month. The assay that finally worked is presented by your manager
+    as "a direction I set in Q2". The run that failed is presented as "an execution issue on the team", with your
+    initials in small print in the footnote.
+  choices:
+    - label: "Send a short, factual recap to your manager and your skip-level"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Three bullet points, no adjectives, dates attached. Your skip-level replies "Great work on the assay" to
+          you by name and adds you to the next review. The footnotes get bigger.
+        effects: {rep: 6, leadership: 1, energy: -4}
+      failure:
+        text: >-
+          Your manager reads it as an ambush. The next month's one-on-ones are very short and very cold.
+        effects: {rep: -2, energy: -8}
+    - label: "Make your work visible elsewhere: a lunch talk, a lab meeting slot"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Forty people see the assay data with your name on the title slide. Nobody has to argue about whose idea
+          it was.
+        effects: {rep: 5, network: 1, energy: -6}
+      failure:
+        text: >-
+          The lunch talk is scheduled against the all-hands. Six people come, four for the sandwiches.
+        effects: {rep: 1, energy: -6}
+    - label: "Let it go and keep your head down"
+      result:
+        text: >-
+          Nobody fights with you. Nobody remembers your name in the calibration meeting, either.
+        effects: {rep: -3, energy: 4}
+
+- id: technique_audit
+  title: "The Technique Audit"
+  art: bench
+  track: bench
+  ranks: [0, 2]
+  text: >-
+    A release test keeps failing spec. Your manager decides the problem is you, and stands at your elbow for the
+    whole prep "just in case". Halfway through the dilution series, he takes the pipette out of your hand to show
+    you how he would have done it.
+  choices:
+    - label: "Hand it over and suggest he runs the whole prep himself"
+      result:
+        text: >-
+          He runs it start to finish, his way. It fails spec by exactly the same margin. The room gets quiet, then
+          productive: it was never the technique.
+        effects: {rep: 5, science: 1, energy: -6}
+    - label: "Propose a side-by-side: your prep, his prep, same reagents"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          Both preps fail identically, and your notes point at the reference standard lot. A new lot passes on the
+          first try. Your manager says "good thinking" through his teeth.
+        effects: {rep: 7, science: 1, program: 1, energy: -8}
+      failure:
+        text: >-
+          The side-by-side is inconclusive and takes two days. Everybody is annoyed with everybody.
+        effects: {rep: -1, energy: -10}
+    - label: "Swallow it and do it exactly his way from now on"
+      result:
+        text: >-
+          The test keeps failing, now in his style. You learn a lot about patience and nothing about the assay.
+        effects: {energy: -8}
+
+- id: ask_for_help
+  title: "Ask for Help (But Not Like That)"
+  art: coffee
+  ranks: [0, 2]
+  text: >-
+    In your review, your manager says you should ask for help more. So on Tuesday you ask for help. The answer:
+    "You're a scientist. You should be able to figure this out."
+  choices:
+    - label: "Ask what kind of help they had in mind, with examples"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          It turns out "ask for help" meant "tell me early when something is going sideways". You agree on a
+          weekly heads-up email. It works surprisingly well.
+        effects: {rep: 4, leadership: 1, energy: -2}
+      failure:
+        text: >-
+          "Just use your judgment." You leave with the same instructions and a new headache.
+        effects: {energy: -6}
+    - label: "Find a peer mentor on another team"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          A senior scientist down the hall answers in five minutes what took you a week to not ask. Coffee becomes a
+          standing Thursday thing.
+        effects: {network: 1, rep: 3, science: 1}
+      failure:
+        text: >-
+          Everyone you ask is also drowning. You swap sympathy, not answers.
+        effects: {energy: -4}
+    - label: "Figure it out yourself, at night"
+      result:
+        text: >-
+          You solve it. It takes three late evenings and costs you some sleep and some goodwill toward humanity.
+        effects: {science: 1, energy: -14}
+
+- id: overheard_call
+  title: "The Overheard Phone Call"
+  art: phone
+  ranks: [0, 2]
+  once: true
+  text: >-
+    On your lunch break you call your father, who is also a scientist, and tell him about your new project with
+    real enthusiasm. The head of the lab walks by and you wave. The next week you are called into her office: she
+    believes you were passing proprietary information to a competitor.
+  choices:
+    - label: "Explain calmly, and offer to walk through what you said"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You describe the call, which was mostly about how excited you were. She relaxes and apologizes, a bit.
+          Legal sends everyone a refresher on what counts as confidential. You now call your dad from the car.
+        effects: {rep: 3, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          She says she believes you. Her face says otherwise. The next few months feel like being watched.
+        effects: {rep: -3, energy: -12}
+    - label: "Bring HR in to document it properly"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          HR asks two sensible questions, closes the matter and notes that no information was shared. It is on
+          paper, and it is over.
+        effects: {rep: 2, energy: -6}
+      failure:
+        text: >-
+          HR opens an "inquiry". Three meetings later it is closed with no finding, and everyone knows about it.
+        effects: {rep: -4, energy: -10}
+    - label: "Apologize and stop talking about work outside work"
+      result:
+        text: >-
+          It blows over. You never quite feel comfortable in that lab again.
+        effects: {energy: -8, rep: -1}
+
+- id: office_quota
+  title: "Three Days a Week, Badge-Verified"
+  art: building
+  ranks: [0, 5]
+  text: >-
+    A company-wide email: starting next month, everyone is in the office three days a week, and badge swipes will
+    be reported to managers. Your team does its best focused work from home, and the open-plan office has one
+    working phone booth.
+  choices:
+    - label: "Comply, and make the office days the meeting days"
+      result:
+        text: >-
+          You batch every meeting into Tuesday through Thursday and protect Monday and Friday for real work. It is
+          not what anyone intended, and it works.
+        effects: {rep: 2, leadership: 1, energy: -4}
+    - label: "Make a data-backed case for your team's schedule"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Output, cycle times and on-time delivery, before and after. Your VP forwards it upward. Your team gets an
+          exception "as a pilot".
+        effects: {rep: 6, data: 1, energy: -6}
+      failure:
+        text: >-
+          The reply is a link to the policy. Someone in HR now knows your name.
+        effects: {rep: -2, energy: -4}
+    - label: "Badge in, badge out, work from the car"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Nobody notices. Nobody ever notices anything in that parking lot.
+        effects: {energy: 4}
+      failure:
+        text: >-
+          Facilities notices a pattern of four-minute visits. So does your manager.
+        effects: {rep: -6, energy: -4}
+
+- id: unlimited_pto
+  title: "Unlimited PTO"
+  art: beach
+  ranks: [1, 5]
+  text: >-
+    The company switched to unlimited paid time off last year. Nobody on your team has taken more than four days
+    since. Somebody asked for two weeks for their wedding and was told "let's see how the quarter shapes up".
+  choices:
+    - label: "Take a full week, and say so loudly"
+      result:
+        text: >-
+          You book it, set the out-of-office and come back rested. Two teammates book time the following month.
+        effects: {energy: 22, rep: 1}
+    - label: "Push for a minimum-vacation policy"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          HR adopts a "minimum ten days" rule and managers are measured on it. People start taking Fridays. Morale
+          noticeably improves.
+        effects: {rep: 6, leadership: 1, energy: 6}
+      failure:
+        text: >-
+          The response is a survey about the survey. Nothing changes.
+        effects: {energy: -4}
+    - label: "Skip vacation this year; the milestone matters more"
+      result:
+        text: >-
+          You hit the milestone. You also spend a long weekend in October unable to remember what day it is.
+        effects: {program: 2, energy: -14}
+
+- id: remote_manager
+  title: "The Manager Who Is Never Here"
+  art: phone
+  ranks: [1, 3]
+  text: >-
+    Your new manager works remotely and manages a team that is entirely on site. He has asked that every request
+    from other groups go through him first. Thirty forwarded emails later, his only reply is "Do you know what your
+    job description says?", with a job description attached. It is not yours.
+  choices:
+    - label: "Propose a simple triage rule he can agree to"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Anything under an hour you handle directly; anything bigger goes to him. He agrees, mainly because it
+          means fewer emails. The team exhales.
+        effects: {rep: 5, leadership: 1, energy: -4}
+      failure:
+        text: >-
+          He hears "you're a bottleneck". The forwarding rule stays, and you are now "someone to watch".
+        effects: {rep: -3, energy: -8}
+    - label: "Quietly loop your skip-level into the bigger requests"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Your skip-level sees the delays firsthand. Within a quarter your manager is "moving to a strategic role".
+        effects: {rep: 6, network: 1, energy: -6}
+      failure:
+        text: >-
+          Your manager finds out. The next one-on-one is about "respecting the chain of command".
+        effects: {rep: -4, energy: -8}
+    - label: "Forward everything, exactly as asked"
+      result:
+        text: >-
+          Requests pile up in his inbox. Other teams stop asking you for things. It is quieter, and worse.
+        effects: {rep: -2, energy: 2}
+
+- id: mentor_of_the_year
+  title: "Mentor of the Year"
+  art: trophy
+  ranks: [1, 4]
+  once: true
+  text: >-
+    Your senior director has met with you for roughly forty-five minutes this year, spread across three rescheduled
+    one-on-ones. At a professional society dinner, she receives a major award for her mentoring. The speech
+    mentions "my incredible team". Your team exchanges looks.
+  choices:
+    - label: "Congratulate her and ask for a real development plan"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Maybe the award made her feel observed. She books monthly one-on-ones, and actually attends most of them.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          "Absolutely, let's find time." She does not find time.
+        effects: {energy: -4}
+    - label: "Find the mentoring you need somewhere else"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A director in another group takes you on informally. You learn more in two lunches than in a year of
+          canceled one-on-ones.
+        effects: {network: 1, rep: 3, leadership: 1}
+      failure:
+        text: >-
+          Everyone good is already mentoring three people.
+        effects: {energy: -4}
+    - label: "Clap politely and eat the dessert"
+      result:
+        text: >-
+          It is a very good dessert.
+        effects: {energy: 4}
+
+- id: teach_you_the_rest
+  title: "We'll Teach You the Rest"
+  art: document
+  ranks: [0, 2]
+  once: true
+  text: >-
+    You told the hiring manager you had never done this kind of work. "You know the science," they said, "we'll
+    teach you the rest." Three months in, nobody has taught you the rest, and your manager is frustrated that you
+    don't already know it.
+  choices:
+    - label: "Write your own training plan and ask your manager to sign it"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Six topics, a named expert for each, dates. Your manager signs, slightly embarrassed. By month six you are
+          the one training the next hire.
+        effects: {rep: 5, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          Signed, then ignored. You end up doing most of it on your own time anyway.
+        effects: {energy: -10}
+    - label: "Learn it from the people who do it every day"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          Two technicians and a QA reviewer teach you more in a month than any course. You bring doughnuts. You
+          bring a lot of doughnuts.
+        effects: {network: 1, science: 1, rep: 2}
+      failure:
+        text: >-
+          Everyone is too busy. You piece it together from old SOPs and a very long wiki page.
+        effects: {science: 1, energy: -10}
+    - label: "Start quietly looking for a role you were actually trained for"
+      result:
+        text: >-
+          You take a few calls. It is good to be reminded you have options, even if you stay.
+        effects: {network: 1, energy: -4}
+
+- id: forced_curve
+  title: "The Curve"
+  art: chart
+  ranks: [3, 6]
+  text: >-
+    Calibration season. HR hands you a spreadsheet: your nine direct reports must be spread across a bell curve,
+    and at least one of them has to land in "needs improvement". All nine hit their goals this year.
+  choices:
+    - label: "Push back with evidence that the whole team performed"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You bring the goals, the results and the peer feedback. The calibration committee grants an exception.
+          Your team never learns how close it was, which is how it should be.
+        effects: {rep: 6, leadership: 1, energy: -10}
+      failure:
+        text: >-
+          The committee holds the line. You spend the next month explaining to a good scientist why their rating
+          does not match their year.
+        effects: {rep: -2, energy: -14}
+    - label: "Trade with another manager: your stretch rating for their 'needs improvement'"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Horse-trading, but it keeps your people whole. Your peer owes you, and knows it.
+        effects: {rep: 3, network: 1, energy: -6}
+      failure:
+        text: >-
+          The trade falls apart in the room, loudly, in front of the VP.
+        effects: {rep: -4, energy: -8}
+    - label: "Follow the curve"
+      result:
+        text: >-
+          The spreadsheet is satisfied. One of your best people starts taking recruiter calls.
+        effects: {rep: 1, energy: -4}
+
+- id: unrelated_seminar
+  title: "The Seminar Speaker"
+  art: microscope
+  ranks: [0, 5]
+  weight: 0.7
+  once: true
+  text: >-
+    Your department lands a famous scientist for the Monday seminar series. Standing room only. The first slide is a
+    photograph of a toy dinosaur on a beach, pointing at chalk equations on a rock. It does not get more related to
+    the announced topic from there.
+  choices:
+    - label: "Ask a gracious question that steers back to the science"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          "Fascinating. How does this connect to your work on the assay?" For ten minutes, it does. People thank
+          you in the hallway.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          The answer involves the dinosaur again. Someone laughs at the wrong moment. It may have been you.
+        effects: {rep: -1}
+    - label: "Take notes; genius is sometimes oblique"
+      result:
+        text: >-
+          Most of the notes are about the dinosaur. One idea, about sampling, turns out to be genuinely useful.
+        effects: {science: 1, energy: 2}
+    - label: "Slip out and get some work done"
+      result:
+        text: >-
+          You finish an analysis. Later you hear it was the most talked-about seminar in years.
+        effects: {program: 1}
+
+- id: day_one_no_badge
+  title: "Day One, No Badge"
+  art: building
+  ranks: [0, 1]
+  once: true
+  text: >-
+    Your first day. Before you have a badge, safety training or a desk, you are put on a client project with a
+    two-week deadline. The scientist who knows the project starts parental leave tomorrow. You cannot get back into
+    the lab after using the bathroom without someone letting you in. The client's raw material has a sharp solvent
+    smell.
+  choices:
+    - label: "Flag the smell to your supervisor and safety before touching anything"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Safety confirms a residual solvent and gets you proper ventilation and PPE. It costs a day. You are the
+          new hire who caught it, which is a very good thing to be.
+        effects: {rep: 6, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          Your supervisor tells you it is "probably fine" and to keep going. You insist on a respirator and get a
+          reputation for being difficult.
+        effects: {rep: -1, energy: -8}
+    - label: "Push through and hit the deadline"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          The data are good, the client is happy, and you have a headache for most of the second week.
+        effects: {rep: 5, program: 1, energy: -14}
+      failure:
+        text: >-
+          You rush, and the samples are processed wrong. The client meeting goes badly, and so does week two.
+        effects: {rep: -4, energy: -14}
+    - label: "Get a proper handover from the person going on leave"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A one-hour call the night before the baby arrives saves you a week of guessing. You send flowers.
+        effects: {rep: 3, network: 1, program: 1, energy: -4}
+      failure:
+        text: >-
+          Reasonably, they have other priorities. You spend your first evening hunting for zip-top bags in labs you
+          cannot get into.
+        effects: {energy: -10}

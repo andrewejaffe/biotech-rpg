@@ -1896,3 +1896,119 @@
         text: >-
           Polite and safe. Next year they ask what happened to their suggestions.
         effects: {rep: 1}
+
+# ---- Field reports: situations people in the industry describe again and again (written fresh, no real names).
+
+- id: quote_needs_nda
+  title: "The Quote Requires an NDA"
+  art: document
+  track: bench
+  phase: early
+  ranks: [0, 3]
+  text: >-
+    You need a tiny amount of one very specific reagent for two ELISA runs. You have asked the vendor for a ballpark
+    price four times since July. They insist on a mutual NDA before quoting. The NDA took two months. The quote
+    arrives today: one hundred and twenty-five thousand dollars.
+  choices:
+    - label: "Design around it with a reagent you can actually buy"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A slightly different standard, a bridging experiment, and a paragraph of justification. It works, and it
+          costs four hundred dollars.
+        effects: {rep: 6, science: 1, program: 2, energy: -8}
+      failure:
+        text: >-
+          The substitute behaves differently enough that QA wants a full comparability study. Months.
+        effects: {program: -1, energy: -10}
+    - label: "Call the vendor's scientist directly instead of sales"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Their application scientist laughs, finds a research-grade lot in the back of a freezer, and sends it as
+          an "evaluation sample".
+        effects: {rep: 4, network: 1, program: 1}
+      failure:
+        text: >-
+          The scientist is lovely and cannot help. The quote stands.
+        effects: {energy: -4}
+    - label: "Send the quote up the chain and let finance decide"
+      result:
+        text: >-
+          Finance says no, in a meeting you were not invited to. The experiment waits a quarter.
+        effects: {program: -1, energy: 2}
+
+- id: replacement_part
+  title: "The Replacement Part, Also Broken"
+  art: tubes
+  track: bench
+  ranks: [0, 3]
+  text: >-
+    The instrument went down in April. The first replacement part took two months to arrive. The second and third
+    arrived broken in shipping. It is now November. You are not angry. You are just very, very tired.
+  choices:
+    - label: "Borrow time on another group's instrument"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A lab two floors up gives you nights and weekends. It is not glamorous, but your backlog clears.
+        effects: {rep: 4, network: 1, program: 2, energy: -10}
+      failure:
+        text: >-
+          Their instrument is booked through March. They offer sympathy and a very old manual.
+        effects: {energy: -4}
+    - label: "Escalate with the vendor, with a timeline of every failure"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          Your timeline reaches a regional manager who is mortified. A field engineer arrives with a loaner unit
+          by Friday.
+        effects: {rep: 4, business: 1, program: 1}
+      failure:
+        text: >-
+          You get an apology, a survey, and a fourth part, estimated to arrive in six to eight weeks.
+        effects: {energy: -6}
+    - label: "Fix it yourself with the service manual and a borrowed tool kit"
+      check: {skill: science, dc: 15}
+      success:
+        text: >-
+          It turns out to be a cracked fitting worth nine dollars. The instrument runs. Word spreads that you can
+          fix things.
+        effects: {rep: 6, science: 1, program: 2, energy: -8}
+      failure:
+        text: >-
+          You void the service contract and the instrument still does not work.
+        effects: {rep: -3, runway: -2, energy: -8}
+
+- id: freezer_empanadas
+  title: "Empanadas in the Sample Freezer"
+  art: freezer
+  ranks: [0, 3]
+  once: true
+  text: >-
+    Doing inventory in a restricted freezer that holds study samples, you find a bag of beef empanadas, tucked
+    behind a rack. The freezer is only reachable through a badge-controlled area where food is banned. There is a
+    short list of suspects, and one strong one.
+  choices:
+    - label: "Remove them, document it and report it to your manager"
+      result:
+        text: >-
+          Done properly: photo, deviation, a sign on the freezer. Nobody confesses. The empanadas are never spoken
+          of again, officially.
+        effects: {rep: 3, energy: -2}
+    - label: "Turn it into a teachable moment at the next lab meeting"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          One slide, no names, a picture of the empanadas and the rule. Everyone laughs, and nobody ever does it
+          again.
+        effects: {rep: 4, leadership: 1}
+      failure:
+        text: >-
+          Everyone looks at the prime suspect. The prime suspect's manager is not amused, at you.
+        effects: {rep: -2}
+    - label: "Leave a note on the bag"
+      result:
+        text: >-
+          "These are not samples." The next day the bag is gone and the note has a reply: "Correct."
+        effects: {energy: 2}

@@ -3,7 +3,8 @@
  * Loads the built content and the engine exactly as the browser does, then checks:
  *   - content validation (art names, chain flags, schema) from tools/simulate.js
  *   - every class finishes whole careers under every bot without getting stuck
- *   - an expert player still reaches CEO on Standard most of the time (catches balance-breaking changes)
+ *   - an expert player still reaches CEO on Standard most of the time (catches balance-breaking changes):
+ *     at least 85% overall and 70% in every class (15 careers per class, so one class can swing by a career or two)
  *   - events rarely repeat in the first five years of a career
  *   - every Situational Awareness puzzle still verifies
  * Exits with status 1 and a list of problems if anything fails.
@@ -26,6 +27,7 @@ function runCiChecks(log) {
   log(`content: ${C.events.length} events, ${content.length} problems`);
 
   E.setDifficulty('standard');
+  let expertWins = 0, expertRuns = 0;
   for (const bot of ['expert', 'average', 'random']) {
     for (const cls of Object.keys(C.backgrounds)) {
       let wins = 0, stuck = 0;
@@ -36,10 +38,13 @@ function runCiChecks(log) {
         if (s.ended && s.ended.win) wins++;
       }
       if (stuck) problems.push(`careers: ${stuck} ${bot} ${cls} careers never ended`);
-      if (bot === 'expert' && wins / runs < 0.8) problems.push(`balance: expert ${cls} reached CEO in only ${wins}/${runs} careers on Standard`);
+      if (bot === 'expert') { expertWins += wins; expertRuns += runs; }
+      if (bot === 'expert' && wins / runs < 0.7) problems.push(`balance: expert ${cls} reached CEO in only ${wins}/${runs} careers on Standard`);
       log(`careers: ${bot.padEnd(7)} ${cls.padEnd(9)} CEO ${wins}/${runs}`);
     }
   }
+
+  if (expertWins / expertRuns < 0.85) problems.push(`balance: expert reached CEO in only ${expertWins}/${expertRuns} careers on Standard`);
 
   // Repeats: in the first 5 years (20 quarters) of a career, a player should almost never meet the same event twice.
   let repeats = 0;

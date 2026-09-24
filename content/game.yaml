@@ -437,7 +437,7 @@ difficulties:
     blurb: The intended challenge. A career to the top takes twenty-five years or more, and sloppy choices cost you
       the corner office.
     tuning:
-      repScale: 0.36
+      repScale: 0.375
       penaltyScale: 1.8
       dcOffset: 1
       sponsor: 0.04
@@ -445,7 +445,7 @@ difficulties:
     label: Hard
     blurb: For people who read every option. Checks are tougher, mistakes cost more, and the clock is unforgiving.
     tuning:
-      repScale: 0.34
+      repScale: 0.36
       penaltyScale: 2.1
       dcOffset: 2
       sponsor: 0.04
