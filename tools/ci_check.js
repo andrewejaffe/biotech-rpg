@@ -4,6 +4,7 @@
  *   - content validation (art names, chain flags, schema) from tools/simulate.js
  *   - every class finishes whole careers under every bot without getting stuck
  *   - an expert player still reaches CEO on Standard most of the time (catches balance-breaking changes)
+ *   - events rarely repeat in the first five years of a career
  *   - every Situational Awareness puzzle still verifies
  * Exits with status 1 and a list of problems if anything fails.
  */
@@ -39,6 +40,31 @@ function runCiChecks(log) {
       log(`careers: ${bot.padEnd(7)} ${cls.padEnd(9)} CEO ${wins}/${runs}`);
     }
   }
+
+  // Repeats: in the first 5 years (20 quarters) of a career, a player should almost never meet the same event twice.
+  let repeats = 0;
+  const careers = 20;
+  for (const cls of Object.keys(C.backgrounds)) {
+    for (let i = 0; i < careers; i++) {
+      E.setRng(seeded(i * 104729 + 7));
+      const s = E.newGame('Bot', cls);
+      const met = new Set();
+      for (let q = 0; q < 20 && !s.ended; q++) {
+        E.applyFocus(s, smartFocus(s));
+        const ev = E.drawEvent(s);
+        if (met.has(ev.id)) repeats++;
+        met.add(ev.id);
+        E.resolveChoice(s, ev, bestChoice(s, ev));
+        s.pending.length = 0;
+        const r = E.endQuarter(s);
+        if (r.forced && r.forced.type === 'layoff') E.resolveChoice(s, r.forced.event, 0);
+        s.pending.length = 0;
+      }
+    }
+  }
+  const perCareer = repeats / (careers * Object.keys(C.backgrounds).length);
+  if (perCareer > 0.5) problems.push(`repeats: ${perCareer.toFixed(2)} repeated events per career in the first 5 years (limit 0.5)`);
+  log(`repeats: ${perCareer.toFixed(2)} repeated events per career in the first 5 years`);
 
   const puzzles = verifyPuzzles();
   problems.push(...puzzles.map((p) => 'puzzle: ' + p));

@@ -400,9 +400,14 @@
     const st = stageOf(s.program);
     return st >= lo && st <= hi ? PHASE_IN : PHASE_OUT;
   }
+  // Events you have already met are much rarer than fresh ones (and rarer still the more often you have met
+  // them), so repeats wait until most of what fits your rank and phase has come up.
+  const SEEN_FACTOR = 0.08;
   function eventWeight(s, e) {
     let w = (e.weight || 1) * phaseFactor(s, e);
     if (e.track && e.track === s.cls && s.rank <= 3) w *= 2.5; // early careers lean on your class
+    const times = +s.seen[e.id] || 0; // older saves stored `true`, which counts as once
+    if (times) w *= Math.pow(SEEN_FACTOR, Math.min(times, 3));
     return w;
   }
 
@@ -419,9 +424,9 @@
     let r = rand() * total;
     let chosen = pool[pool.length - 1];
     for (const e of pool) { r -= eventWeight(s, e); if (r <= 0) { chosen = e; break; } }
-    s.seen[chosen.id] = true;
+    s.seen[chosen.id] = (+s.seen[chosen.id] || 0) + 1;
     s.recent.push(chosen.id);
-    if (s.recent.length > 12) s.recent.shift();
+    if (s.recent.length > 16) s.recent.shift();
     return chosen;
   }
 
