@@ -5,3 +5,5 @@ static/gen/
 notes/
 .claude/
 data/
+dist/
+biotech-rpg-offline.zip

@@ -7,7 +7,7 @@
   <meta name="description" content="A text and ASCII-art role-playing game about climbing the ladder in the biotech industry.">
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
 </head>
-<body>
+<body{% if stats %} data-stats="/api/event"{% endif %}>
   <div id="app">
     <aside id="side">
       <div id="status" aria-label="Character status" hidden></div>

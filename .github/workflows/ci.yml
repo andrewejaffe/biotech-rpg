@@ -47,3 +47,22 @@ jobs:
       - uses: actions/checkout@v5
       - name: shellcheck deploy.sh
         run: shellcheck --severity=warning deploy.sh
+
+  static-build:
+    name: Static build (no-server version)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - name: Build the static site and the offline zip
+        run: python build_static.py --zip
+      # Download from the run's Summary page: unzip, open biotech-rpg/index.html, play.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: biotech-rpg-offline
+          path: biotech-rpg-offline.zip

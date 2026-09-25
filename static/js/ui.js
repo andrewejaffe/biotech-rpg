@@ -37,11 +37,14 @@
 
   // ---------------------------------------------------------------- anonymous play stats
   // Counts like "a data scientist career ended at CEO on Standard". No ids, cookies or personal data (see stats.py).
+  // Only the Flask-served page has a stats endpoint (data-stats on <body>); the static build has none and sends nothing.
+  const STATS_URL = document.body.dataset.stats;
   function track(type, fields) {
+    if (!STATS_URL) return;
     try {
       const body = JSON.stringify({ type, ...fields });
-      if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
-      else fetch('/api/event', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+      if (navigator.sendBeacon) navigator.sendBeacon(STATS_URL, new Blob([body], { type: 'application/json' }));
+      else fetch(STATS_URL, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
     } catch (e) { /* stats are best-effort */ }
   }
 

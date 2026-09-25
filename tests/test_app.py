@@ -102,3 +102,23 @@ def test_stats_page_needs_the_password(stats_client, monkeypatch):
     assert stats_client.get('/stats', auth=('me', 'wrong')).status_code == 401
     monkeypatch.delenv('STATS_PASSWORD')
     assert stats_client.get('/stats', auth=('me', 'letmein')).status_code == 404  # no password set: no page
+
+
+def test_flask_page_reports_stats(client):
+    assert 'data-stats="/api/event"' in client.get('/').get_data(as_text=True)
+
+
+def test_static_build_is_self_contained(tmp_path):
+    import build_static
+    out = tmp_path / 'site'
+    build_static.main(['--out', str(out), '--zip'])
+    html = (out / 'index.html').read_text(encoding='utf-8')
+    assert 'data-stats' not in html  # no server, so no stats
+    refs = re.findall(r'(?:src|href)="([^"]+)"', html)
+    assert refs and all(r.startswith('static/') for r in refs), refs  # relative: works in a subfolder and offline
+    for ref in refs:
+        assert (out / ref.split('?')[0]).is_file(), ref
+    import zipfile
+    with zipfile.ZipFile(tmp_path / 'biotech-rpg-offline.zip') as z:
+        assert 'biotech-rpg/index.html' in z.namelist()
+        assert '?v=' not in z.read('biotech-rpg/index.html').decode()

@@ -38,6 +38,27 @@ It pulls `main`, installs requirements into the app's venv, builds the content, 
 `biotech-rpg` service and checks `/healthz` and the home page. If any step fails it restores the previous commit and
 restarts on that, so a bad deploy leaves the old version running rather than a 502.
 
+## Playing without a server (static build)
+
+The whole game runs in the browser as plain JavaScript; the Flask app only builds the content bundle, serves one
+page and collects the anonymous stats. So no server, Pyodide or WebAssembly is needed to run it elsewhere:
+
+```bash
+python build_static.py --zip
+```
+
+This writes `dist/` (an `index.html` plus six static files, all with relative paths) and
+`biotech-rpg-offline.zip`. Then either:
+
+- **Play offline:** unzip `biotech-rpg-offline.zip` and open `biotech-rpg/index.html` in a browser. Saves live in
+  that browser. CI builds this zip on every push (Actions tab, the run's Summary page, "biotech-rpg-offline").
+- **Host it anywhere static:** upload `dist/` to any static host. For hosts that build from the repo (Cloudflare
+  Pages, Netlify, Render static sites), use build command `pip install -r requirements.txt && python build_static.py`
+  and output folder `dist`.
+- **GitHub Pages:** `.github/workflows/pages.yml` publishes `dist/` (see the setup notes at the top of that file).
+
+The static build has no `/stats` page (nothing to receive the events); the game simply sends none.
+
 ## Play stats
 
 The game sends a few anonymous events to `/api/event`: a page load, a career started (class, difficulty), a

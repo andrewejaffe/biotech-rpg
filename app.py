@@ -29,7 +29,7 @@ content_build.ensure_built()
 @app.route("/")
 def index():
     content_build.ensure_built()
-    return render_template("index.html")
+    return render_template("index.html", stats=True)
 
 
 @app.route("/healthz")
