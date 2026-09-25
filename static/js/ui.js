@@ -35,6 +35,16 @@
     try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
   }
 
+  // ---------------------------------------------------------------- anonymous play stats
+  // Counts like "a data scientist career ended at CEO on Standard". No ids, cookies or personal data (see stats.py).
+  function track(type, fields) {
+    try {
+      const body = JSON.stringify({ type, ...fields });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/event', new Blob([body], { type: 'application/json' }));
+      else fetch('/api/event', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+    } catch (e) { /* stats are best-effort */ }
+  }
+
   // ---------------------------------------------------------------- small helpers
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -278,6 +288,7 @@
         `Promotion needs enough Reputation, the right skills, and a drug program that has reached a certain stage. Watch the "Next" box on the left.`,
         `Keep Energy above zero (burn out twice and it's over), keep Runway above zero (or the company runs out of cash), and keep your integrity: three scandals end your career.`,
         `Your career lasts thirty years. Your progress saves automatically in this browser.`,
+        { text: `The game counts a few anonymous totals (careers started, how they end, puzzles solved) to see what people play. No cookies, no personal data.`, cls: 'note' },
       ],
       choices: cont(titleScreen, 'Back'),
     });
@@ -342,7 +353,11 @@
       label: d.label,
       tag: dkey === 'standard' ? 'recommended' : '',
       sub: d.blurb,
-      pick: () => { E.setDifficulty(dkey); state = E.newGame(name, key, dkey); save(); planQuarter(); },
+      pick: () => {
+        E.setDifficulty(dkey); state = E.newGame(name, key, dkey); save();
+        track('career_start', { cls: key, difficulty: dkey });
+        planQuarter();
+      },
     }));
     opts.push({ label: 'Back', pick: () => confirmClass(name, key) });
     show({
@@ -539,6 +554,7 @@
 
   function promotionScreen(p, next) {
     const r = E.ladder(state.cls)[p.rank];
+    if (!puzzle) track('promotion', { cls: state.cls, rank: p.rank });
     show({
       art: r.art,
       title: `PROMOTION: ${r.title}`,
@@ -587,6 +603,7 @@
   function endingScreen() {
     const end = state.ended;
     clearSave();
+    track('career_end', { cls: state.cls, difficulty: state.difficulty, ending: end.type, rank: state.rank });
     const stats = [
       `Final rank: ${end.rank}`,
       `Career length: ${end.years} years`,
@@ -675,6 +692,7 @@
     puzzle = p;
     state = E.puzzleStart(p);
     state.name = 'You';
+    track('puzzle_start', { puzzle: p.id });
     planQuarter();
   }
 
@@ -698,6 +716,7 @@
     E.setDeterministic(false);
     const again = () => startPuzzle(p);
     const nextP = BR.puzzles[BR.puzzles.indexOf(p) + 1];
+    track('puzzle_end', { puzzle: p.id, result: st.result === 'win' ? 'win' : 'lose' });
     if (st.result === 'win') {
       markSolved(p.id);
       show({
@@ -724,5 +743,6 @@
   }
 
   // ---------------------------------------------------------------- go
+  track('visit', {});
   titleScreen();
 })();

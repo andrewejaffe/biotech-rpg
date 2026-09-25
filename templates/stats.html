@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Biotech RPG Stats</title>
+  <style>
+    :root {
+      --bg: #080d0a; --panel: #0e1812; --line: #1f3a2b; --text: #c2f5d0; --dim: #6c9f7f; --accent: #ffd166;
+      font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body { font-size: 14px; line-height: 1.5; padding: 24px 16px 48px; }
+    main { max-width: 900px; margin: 0 auto; }
+    h1 { color: var(--accent); font-size: 22px; margin: 0 0 4px; }
+    h2 { color: var(--accent); font-size: 15px; margin: 28px 0 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .sub, .note { color: var(--dim); }
+    section { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 14px 12px; margin-top: 16px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 3px 10px 3px 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    th { color: var(--dim); font-weight: normal; border-bottom: 1px solid var(--line); }
+    th:first-child, td:first-child { text-align: left; }
+    td.bar { text-align: left; color: var(--accent); letter-spacing: -1px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Biotech RPG: stats</h1>
+  <div class="sub">Anonymous daily totals. No IP addresses or cookies are stored. Generated {{ generated }} (server time).</div>
+
+  <section>
+    <h2>Summary</h2>
+    <table>
+      <tr><th></th>{% for w in windows %}<th>{{ w }}</th>{% endfor %}</tr>
+      {% for label, counts in summary %}
+      <tr><td>{{ label }}</td>{% for n in counts %}<td>{{ n }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table>
+    <p class="note">Visits count page loads that ran the game (most bots don't). One person can visit many times.</p>
+  </section>
+
+  <section>
+    <h2>Careers by class (all time)</h2>
+    <table>
+      <tr><th>Class</th><th>Started</th><th>Finished</th><th>Reached CEO</th><th>CEO rate</th></tr>
+      {% for name, started, finished, ceo, rate in classes %}
+      <tr><td>{{ name }}</td><td>{{ started }}</td><td>{{ finished }}</td><td>{{ ceo }}</td><td>{{ rate }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note">CEO rate is out of finished careers. Careers still in progress (or abandoned) are not finished.</p>
+  </section>
+
+  <section>
+    <h2>Careers by difficulty (all time)</h2>
+    <table>
+      <tr><th>Difficulty</th><th>Started</th><th>Finished</th><th>Reached CEO</th><th>CEO rate</th></tr>
+      {% for label, started, finished, ceo, rate in difficulties %}
+      <tr><td>{{ label }}</td><td>{{ started }}</td><td>{{ finished }}</td><td>{{ ceo }}</td><td>{{ rate }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>How careers end (all time)</h2>
+    <table>
+      <tr><th>Ending</th><th>Careers</th></tr>
+      {% for label, n in endings %}<tr><td>{{ label }}</td><td>{{ n }}</td></tr>{% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>The ladder (all time)</h2>
+    <table>
+      <tr><th>Rung</th><th>Promotions to it</th><th>Careers that ended there</th></tr>
+      {% for rung, promoted, ended in rungs %}<tr><td>Rung {{ rung }}</td><td>{{ promoted }}</td><td>{{ ended }}</td></tr>{% endfor %}
+    </table>
+    <p class="note">Rung 1 is the first promotion; the top rung is CEO. Titles differ by class.</p>
+  </section>
+
+  <section>
+    <h2>Situational Awareness (all time)</h2>
+    <table>
+      <tr><th>Puzzle</th><th>Attempts</th><th>Solved</th><th>Solve rate</th></tr>
+      {% for title, tries, wins, rate in puzzles %}
+      <tr><td>{{ title }}</td><td>{{ tries }}</td><td>{{ wins }}</td><td>{{ rate }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <section>
+    <h2>Last 30 days</h2>
+    <table>
+      <tr><th>Day</th><th>Visits</th><th>Careers</th><th></th></tr>
+      {% for day, visits, careers, bar in activity %}
+      <tr><td>{{ day }}</td><td>{{ visits }}</td><td>{{ careers }}</td><td class="bar">{{ bar }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+</main>
+</body>
+</html>

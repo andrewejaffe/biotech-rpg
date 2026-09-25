@@ -61,3 +61,44 @@ def test_page_and_versioned_assets(client):
         asset = client.get(url)
         assert asset.status_code == 200, url
         assert 'max-age=31536000' in asset.headers.get('Cache-Control', ''), url
+
+
+@pytest.fixture()
+def stats_client(tmp_path, monkeypatch):
+    monkeypatch.setenv('STATS_DB', str(tmp_path / 'stats.sqlite3'))
+    monkeypatch.setenv('STATS_PASSWORD', 'letmein')
+    from app import app
+    app.config['TESTING'] = True
+    return app.test_client()
+
+
+def test_events_are_counted_and_shown_on_the_stats_page(stats_client):
+    events = [
+        {'type': 'visit'},
+        {'type': 'career_start', 'cls': 'data', 'difficulty': 'standard'},
+        {'type': 'promotion', 'cls': 'data', 'rank': 1},
+        {'type': 'career_end', 'cls': 'data', 'difficulty': 'standard', 'ending': 'win', 'rank': 7},
+        {'type': 'puzzle_start', 'puzzle': 'sa02'},
+        {'type': 'puzzle_end', 'puzzle': 'sa02', 'result': 'win'},
+    ]
+    for e in events:
+        assert stats_client.post('/api/event', json=e).status_code == 204
+    res = stats_client.get('/stats', auth=('me', 'letmein'))
+    assert res.status_code == 200
+    html = res.get_data(as_text=True)
+    assert 'Data Scientist' in html and '100%' in html  # one finished data career, and it reached CEO
+    assert 'Ten Points Short' in html
+
+
+def test_events_outside_the_game_vocabulary_are_rejected(stats_client):
+    for bad in [{'type': 'visit2'}, {'type': 'career_start', 'cls': 'wizard', 'difficulty': 'standard'},
+                {'type': 'career_start', 'cls': 'data'}, {'type': 'promotion', 'cls': 'data', 'rank': 99}, 'nonsense']:
+        assert stats_client.post('/api/event', json=bad).status_code == 400
+    assert stats_client.post('/api/event', data='x' * 2000, content_type='application/json').status_code == 413
+
+
+def test_stats_page_needs_the_password(stats_client, monkeypatch):
+    assert stats_client.get('/stats').status_code == 401
+    assert stats_client.get('/stats', auth=('me', 'wrong')).status_code == 401
+    monkeypatch.delenv('STATS_PASSWORD')
+    assert stats_client.get('/stats', auth=('me', 'letmein')).status_code == 404  # no password set: no page

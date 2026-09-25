@@ -38,6 +38,29 @@ It pulls `main`, installs requirements into the app's venv, builds the content, 
 `biotech-rpg` service and checks `/healthz` and the home page. If any step fails it restores the previous commit and
 restarts on that, so a bad deploy leaves the old version running rather than a 502.
 
+## Play stats
+
+The game sends a few anonymous events to `/api/event`: a page load, a career started (class, difficulty), a
+promotion, how a career ended, and puzzle attempts and results. The server keeps only daily totals in SQLite
+(`data/stats.sqlite3`, git-ignored): no IP addresses, no cookies. Every field must match the game's own lists of
+classes, difficulties and puzzles, so junk posts are rejected. See `stats.py`.
+
+`/stats` shows the totals behind a password. Set it once on the server (it is never stored in the repo):
+
+```bash
+sudo systemctl edit biotech-rpg
+```
+
+In the editor that opens, add these lines, then save:
+
+```ini
+[Service]
+Environment=STATS_PASSWORD=pick-a-long-password
+```
+
+Then `sudo systemctl restart biotech-rpg` and open `https://biotechrpg.com/stats` (any user name, that password).
+Without `STATS_PASSWORD` the page returns 404.
+
 ## How it works
 
 Flask serves one page; the whole game runs in the browser and autosaves to `localStorage`.

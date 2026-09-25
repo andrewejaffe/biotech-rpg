@@ -3,8 +3,10 @@ import os
 from flask import Flask, render_template, url_for
 
 import content_build
+import stats
 
 app = Flask(__name__)
+app.register_blueprint(stats.bp)  # /api/event and the private /stats page
 
 # Static files are referenced with a version tag (their modification time), so browsers can cache them
 # for a year and still fetch the new copy as soon as a deploy changes a file.
