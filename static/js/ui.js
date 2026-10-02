@@ -689,6 +689,13 @@
     let a = 20261002; // fixed seed: the schedule only changes when puzzles are added
     const r = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
     for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    // no class two days running: swap in the next puzzle of a different class
+    const cls = (id) => puzzlesById[id].cls;
+    for (let i = 1; i < ids.length; i++) {
+      if (cls(ids[i]) !== cls(ids[i - 1])) continue;
+      const j = ids.findIndex((id, k) => k > i && cls(id) !== cls(ids[i - 1]));
+      if (j > 0) [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
     return ids;
   })();
   const todaysPuzzle = () => puzzlesById[DAILY_ORDER[dayNumber(new Date()) % DAILY_ORDER.length]];

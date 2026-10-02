@@ -1456,5 +1456,1890 @@
     "jobs": 1
    }
   }
+ },
+ {
+  "id": "sa21",
+  "title": "Vacation Can Wait",
+  "cls": "bench",
+  "turns": 2,
+  "goal": {
+   "stage": 3
+  },
+  "brief": "You are a Senior Scientist. HX-101 is at 34% in IND-enabling studies, and the team has promised Phase 1 (45%) within two quarters. Runway is 30 and your energy is 40.",
+  "hint": "Two quarters is a sprint, and runway 30 will not sink the company in two. Which event options move the program?",
+  "lesson": "Two pushes and a proper formulation got HX-101 to within two points; skipping vacation, which spends energy instead of time, supplied the rest. The sensible player saw runway at 28 and went fundraising in the second quarter, then took the week off. Both are sensible over a career and wrong for a two-quarter deadline.",
+  "script": [
+   "formulation_vehicle",
+   "unlimited_pto"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    2
+   ]
+  ],
+  "source": "bench-6460-23-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 24,
+   "rank": 2,
+   "rankSince": 19,
+   "stats": {
+    "science": 8,
+    "data": 1,
+    "clinical": 0,
+    "network": 6,
+    "leadership": 5,
+    "business": 1
+   },
+   "energy": 40,
+   "rep": 114,
+   "runway": 30,
+   "program": 34,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentored_intern": 9
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa22",
+  "title": "Two Quarters, No Naps",
+  "cls": "data",
+  "turns": 2,
+  "goal": {
+   "rank": 1
+  },
+  "brief": "You are a Data Analyst, 10 reputation short of Data Scientist, with two quarters to make it. HX-101 is at 10%, five points from Lead Optimization. Energy 26.",
+  "hint": "Crunch Data costs 8 energy and moves your own program. What would reaching Lead Optimization be worth?",
+  "lesson": "Crunch Data twice: each one earns reputation and moves HX-101, and together they reach Lead Optimization, whose milestone bonus supplies the last points. Pushing through the first-day deadline costs 14 energy, which hurts, and pays reputation. The sensible player rested first and fell 2 short.",
+  "script": [
+   "day_one_no_badge",
+   "crispr_hits"
+  ],
+  "solution": [
+   [
+    "data",
+    1
+   ],
+   [
+    "data",
+    0
+   ]
+  ],
+  "source": "data-6556-8-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 9,
+   "rank": 0,
+   "rankSince": 1,
+   "stats": {
+    "science": 2,
+    "data": 7,
+    "clinical": 0,
+    "network": 3,
+    "leadership": 1,
+    "business": 1
+   },
+   "energy": 26,
+   "rep": 30,
+   "runway": 38,
+   "program": 10,
+   "maxStage": 0,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 0,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentor": 4
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa23",
+  "title": "The Last Requirement",
+  "cls": "clinical",
+  "turns": 2,
+  "goal": {
+   "rank": 7
+  },
+  "brief": "You are Chief Medical Officer, and one thing stands between you and CEO: your Business is 13 and the role needs 15. Reputation, the pipeline and everything else are in place. Two quarters, energy 28.",
+  "hint": "Business Work costs you 16 energy and raises Business by one. How much energy do you really need?",
+  "lesson": "Two quarters of Business Work, two points of Business, CEO. Energy runs low along the way, and being tired costs nothing here. The sensible player rested first, because energy 28 looked dangerous, and ended at Business 14.",
+  "script": [
+   "research_offsite",
+   "paper_that_wasnt"
+  ],
+  "solution": [
+   [
+    "biz",
+    0
+   ],
+   [
+    "biz",
+    1
+   ]
+  ],
+  "source": "clinical-6269-104-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 105,
+   "rank": 6,
+   "rankSince": 80,
+   "stats": {
+    "science": 6,
+    "data": 3,
+    "clinical": 13,
+    "network": 15,
+    "leadership": 15,
+    "business": 13
+   },
+   "energy": 28,
+   "rep": 555,
+   "runway": 97,
+   "program": 5,
+   "maxStage": 0,
+   "programNo": 2,
+   "programName": "HX-201",
+   "bestStage": 6,
+   "approvals": 1,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "nh_mature": 19,
+    "approved": true
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa24",
+  "title": "The Board Comes First",
+  "cls": "clinical",
+  "turns": 2,
+  "goal": {
+   "stage": 3
+  },
+  "brief": "You are Chief Medical Officer. The CEO role needs two more points of Leadership and three of Business, but the board's priority is HX-201: it is at 33% in IND-enabling studies and must enter Phase 1 (45%) within two quarters. Energy 72.",
+  "hint": "Your promotion is not the goal. Which option in the budget debate helps HX-201 right now?",
+  "lesson": "Two pushes and, in the research budget debate, putting everything into the current program got HX-201 into Phase 1. The platform and the milestone-based split are better long-term bets, but they bank progress for the next program, not this one. The sensible player spent both quarters on Leadership Work for the CEO requirements.",
+  "script": [
+   "crossover_round",
+   "research_budget_split"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    2
+   ]
+  ],
+  "source": "clinical-6463-107-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 108,
+   "rank": 6,
+   "rankSince": 93,
+   "stats": {
+    "science": 5,
+    "data": 1,
+    "clinical": 13,
+    "network": 14,
+    "leadership": 13,
+    "business": 12
+   },
+   "energy": 72,
+   "rep": 499,
+   "runway": 85,
+   "program": 33,
+   "maxStage": 2,
+   "programNo": 2,
+   "programName": "HX-201",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 1,
+   "pipelineBoost": 24,
+   "failedAt": null,
+   "flags": {
+    "nh_mature": 22
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa25",
+  "title": "Not About You",
+  "cls": "bench",
+  "turns": 3,
+  "goal": {
+   "stage": 1
+  },
+  "brief": "You are Chief Scientific Officer, and the CEO job is in sight: you need 49 more reputation and two more points of Business. But the board has a different priority. HX-201, the company's new program, is at 2%, and they want it in Lead Optimization (15%) within three quarters. Energy 40.",
+  "hint": "Read the goal again. The puzzle is not your promotion.",
+  "lesson": "The sensible player spent two quarters on Business Work for the CEO requirements and rested in the third; HX-201 never moved. Bench Work first (8 energy, and it moves the program too), then two pushes, and HX-201 reached Lead Optimization. Senior roles are judged on the company's goals, and your own can wait a quarter.",
+  "script": [
+   "rival_poach",
+   "stability_oos",
+   "layoff_script"
+  ],
+  "solution": [
+   [
+    "bench",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "bench-6945-83-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 84,
+   "rank": 6,
+   "rankSince": 72,
+   "stats": {
+    "science": 14,
+    "data": 2,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 16,
+    "business": 13
+   },
+   "energy": 40,
+   "rep": 496,
+   "runway": 97,
+   "program": 2,
+   "maxStage": 0,
+   "programNo": 2,
+   "programName": "HX-201",
+   "bestStage": 6,
+   "approvals": 1,
+   "failures": 0,
+   "pipelineBoost": 12,
+   "failedAt": null,
+   "flags": {
+    "approved": true
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 7,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa26",
+  "title": "Arrive on Time, Not Early",
+  "cls": "bench",
+  "turns": 3,
+  "goal": {
+   "rank": 5
+  },
+  "brief": "You are Director of Research, 23 reputation short of VP, R&D. HX-101 is at 74% in Phase 2, six points from Phase 3. Energy 38. Three quarters.",
+  "hint": "The Phase 3 milestone bonus is the same in quarter one or quarter three. What else can each quarter earn?",
+  "lesson": "The sensible player pushed twice, reached Phase 3 in the second quarter, then had to rest and finished 3 short. Three quarters of Bench Work reached Phase 3 too, in the last quarter, at only 8 energy each, and left energy for the business options: settling the cap table and qualifying partners ruthlessly pay more than the networking alternatives.",
+  "script": [
+   "cap_table",
+   "partnering_marathon",
+   "layoff_script"
+  ],
+  "solution": [
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ]
+  ],
+  "source": "bench-6266-68-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 69,
+   "rank": 4,
+   "rankSince": 56,
+   "stats": {
+    "science": 10,
+    "data": 2,
+    "clinical": 1,
+    "network": 12,
+    "leadership": 11,
+    "business": 8
+   },
+   "energy": 38,
+   "rep": 302,
+   "runway": 61,
+   "program": 74,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "gladys": 23,
+    "spin_a": 68
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 1,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa27",
+  "title": "The Overnight Recheck",
+  "cls": "data",
+  "turns": 3,
+  "goal": {
+   "stage": 6
+  },
+  "brief": "You are VP, Data & AI. HX-101 is at 85% in Phase 3; the approval (100%) is three quarters away if everything goes right. You are also one point of Science short of Chief Data & AI Officer. Energy 39.",
+  "hint": "Which event options move the program, and can you afford them?",
+  "lesson": "The approval needed every program point on offer: Crunch Data, then two pushes, plus the options that add progress: rechecking the whole dataset overnight before the filing, and leading the payer meeting with the clinical differentiation. The all-nighter costs 16 energy, and that is the point: energy is there to be spent. The sensible player went to the lab for the missing Science point and rested at the end.",
+  "script": [
+   "regulator_typo",
+   "payer_meeting",
+   "handshake_deal"
+  ],
+  "solution": [
+   [
+    "data",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "data-6459-71-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 72,
+   "rank": 5,
+   "rankSince": 60,
+   "stats": {
+    "science": 5,
+    "data": 11,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 12,
+    "business": 13
+   },
+   "energy": 39,
+   "rep": 376,
+   "runway": 81,
+   "program": 85,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "ghost_fixed": 17
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 2,
+    "contacts": 3,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa28",
+  "title": "Tired Is Not Done",
+  "cls": "data",
+  "turns": 3,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are Director of Data Science, 28 reputation short of VP, Data & AI. HX-101 is at 64% in Phase 2. Energy 46. Three quarters.",
+  "hint": "Below 25 energy you take 2 off every check. That is a penalty, not a wall: which checks can you still pass?",
+  "lesson": "Three pushes and a reduction in force handled with transparency leave you tired, and the sensible player rested in the last quarter. But the visa sponsorship case is a Business check you still pass with the 2-point penalty, and its program boost carried HX-101 into Phase 3: the milestone bonus made VP. Being tired cost 2 on one check; resting cost the whole quarter.",
+  "script": [
+   "model_pilot",
+   "rif",
+   "visa_candidate"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "data-6362-62-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 63,
+   "rank": 4,
+   "rankSince": 51,
+   "stats": {
+    "science": 4,
+    "data": 12,
+    "clinical": 0,
+    "network": 9,
+    "leadership": 10,
+    "business": 8
+   },
+   "energy": 46,
+   "rep": 297,
+   "runway": 94,
+   "program": 64,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "press_friend": 50,
+    "lock_clean": 55,
+    "handshake": 62
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 2,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa29",
+  "title": "Every Option Pushes",
+  "cls": "data",
+  "turns": 3,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are Director of Data Science. HX-101 is at 60%, just into Phase 2, and the board wants Phase 3 (80%) in three quarters. Energy 40. You are also one point of Business short of VP.",
+  "hint": "Three pushes are not enough on their own. Each event has one option that also moves the program.",
+  "lesson": "Twenty points in three quarters takes three pushes and all three program options: leading the training-record cleanup, the counteroffer that keeps the poached team, and one concrete AI use case instead of hype. They cost energy, which ends at 12. The sensible player chased the Business point for VP first and rested in the middle.",
+  "script": [
+   "mock_inspection",
+   "rival_poach",
+   "ai_hype"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "data-7041-59-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 60,
+   "rank": 4,
+   "rankSince": 47,
+   "stats": {
+    "science": 5,
+    "data": 12,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 11,
+    "business": 7
+   },
+   "energy": 40,
+   "rep": 288,
+   "runway": 55,
+   "program": 60,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "ai_gov": 47,
+    "lock_clean": 56
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 2,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa30",
+  "title": "A Push Costs Six",
+  "cls": "clinical",
+  "turns": 3,
+  "goal": {
+   "stage": 3
+  },
+  "brief": "You are a Clinical Trial Manager. HX-101 is at 30% in IND-enabling studies and must reach Phase 1 (45%) in three quarters. Your energy is 29.",
+  "hint": "A push costs 14 energy, but you get 8 back every quarter. What does it really cost?",
+  "lesson": "Net of the 8 you recover each quarter, a push costs 6: three in a row take energy from 29 to 11. Two of the events also have options that move the program and that your Clinical passes even when tired: fixing the IND's technical gaps, and checking site claims against past performance. The sensible player rested first and fell four points short.",
+  "script": [
+   "ind_writing_marathon",
+   "site_feasibility",
+   "shadow_day"
+  ],
+  "solution": [
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "clinical-6657-29-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 30,
+   "rank": 2,
+   "rankSince": 27,
+   "stats": {
+    "science": 5,
+    "data": 1,
+    "clinical": 10,
+    "network": 3,
+    "leadership": 4,
+    "business": 5
+   },
+   "energy": 29,
+   "rep": 104,
+   "runway": 35,
+   "program": 30,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentor": 8,
+    "mentored_intern": 13,
+    "nh": 25
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa31",
+  "title": "Cheap Quarter First",
+  "cls": "business",
+  "turns": 3,
+  "goal": {
+   "stage": 2
+  },
+  "brief": "You are a BD Manager. HX-101 is at 21% and the board wants IND-enabling studies (30%) to start within three quarters. Energy 27.",
+  "hint": "The order matters. Two pushes and a partnering conference will drain you; what can you do first that costs nothing net?",
+  "lesson": "Networking costs 8, which you recover the same quarter, and the staged license deal moved HX-101 forward. Then two pushes, with energy down to 9 after forty partnering meetings, and eating the cold-room lunch, which gives a little back. Push first instead and the conference finds you with nothing left. The sensible player rested and fell three short.",
+  "script": [
+   "licensing_talk",
+   "partnering_marathon",
+   "cold_room_lunch"
+  ],
+  "solution": [
+   [
+    "network",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "business-6463-29-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 30,
+   "rank": 2,
+   "rankSince": 25,
+   "stats": {
+    "science": 4,
+    "data": 1,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 3,
+    "business": 9
+   },
+   "energy": 27,
+   "rep": 139,
+   "runway": 37,
+   "program": 21,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "cold_call": 17,
+    "spin_a": 25
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa32",
+  "title": "Count the Freebies",
+  "cls": "business",
+  "turns": 3,
+  "goal": {
+   "rank": 6
+  },
+  "brief": "You are VP, Business Development. Chief Business Officer needs 25 more reputation and Leadership 12; you have 10. HX-101 is at 52% in Phase 1. Energy 50. Three quarters.",
+  "hint": "Leadership Work gives one point of Leadership. Does any event give you another?",
+  "lesson": "One quarter of Leadership Work and an honest answer at the all-hands bring Leadership to 12. That frees the last two quarters for pushes, which carry HX-101 into Phase 2 and bring the milestone bonus that closes the reputation gap. The sensible player did Leadership Work twice and pushed only once.",
+  "script": [
+   "crossover_round",
+   "all_hands_question",
+   "pandemic_pivot"
+  ],
+  "solution": [
+   [
+    "lead",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "business-7918-68-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 69,
+   "rank": 5,
+   "rankSince": 51,
+   "stats": {
+    "science": 1,
+    "data": 2,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 10,
+    "business": 14
+   },
+   "energy": 50,
+   "rep": 405,
+   "runway": 87,
+   "program": 52,
+   "maxStage": 3,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 3,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 12,
+   "failedAt": null,
+   "flags": {
+    "cold_call": 46,
+    "option": 48
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 1,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa33",
+  "title": "Small Checks Add Up",
+  "cls": "bench",
+  "turns": 4,
+  "goal": {
+   "runway": 43
+  },
+  "brief": "Runway is down to 28 and the CEO wants it at 43 or more after four quarters. You are a Scientist with energy 48. Your Business and Network are both 1, so no investor is going to be dazzled by your pitch.",
+  "hint": "A pitch that fails still brings in a small check. Count what four of them are worth, then look at what each event option costs.",
+  "lesson": "With Business and Network at 1 every pitch falls short, but even a failed one brings in a little money: four in a row, after the quarterly burn, take runway from 28 to 44. There is no slack for anything else. The decisive experiment in the first event costs money, and resting or pushing the program in a later quarter means one pitch fewer. When the goal is cash, choose the options that cost none, even ones you will fail.",
+  "script": [
+   "lead_series_pick",
+   "closing_the_site",
+   "orphan_knockout",
+   "sop_wizard"
+  ],
+  "solution": [
+   [
+    "fundraise",
+    0
+   ],
+   [
+    "fundraise",
+    2
+   ],
+   [
+    "fundraise",
+    0
+   ],
+   [
+    "fundraise",
+    0
+   ]
+  ],
+  "source": "bench-6169-14-cash",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 15,
+   "rank": 1,
+   "rankSince": 12,
+   "stats": {
+    "science": 10,
+    "data": 2,
+    "clinical": 0,
+    "network": 1,
+    "leadership": 2,
+    "business": 1
+   },
+   "energy": 48,
+   "rep": 65,
+   "runway": 28,
+   "program": 22,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "orphan": 4,
+    "lead_strong": 12
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa34",
+  "title": "The Milestone Will Come",
+  "cls": "bench",
+  "turns": 4,
+  "goal": {
+   "rank": 4
+  },
+  "brief": "You are Associate Director, Research, 26 reputation short of Director. HX-101 is at 57%, three points from Phase 2, and your energy is 45. Four quarters.",
+  "hint": "Pushing gets HX-101 to Phase 2 sooner, but the milestone bonus is the same whenever it lands. Is there a cheaper way to get there and still have energy left?",
+  "lesson": "Bench Work moves your own program too, a little, so HX-101 crossed into Phase 2 in the second quarter anyway, with the same milestone bonus. At 8 energy a quarter you never had to rest, and the growing Science kept the event options passing. The sensible player pushed hard, crossed the line in the first quarter, had to rest in the third and finished one point short.",
+  "script": [
+   "poached_team",
+   "post_it_results",
+   "marathon_experiment",
+   "all_hands_question"
+  ],
+  "solution": [
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ]
+  ],
+  "source": "bench-7042-41-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 42,
+   "rank": 3,
+   "rankSince": 28,
+   "stats": {
+    "science": 12,
+    "data": 1,
+    "clinical": 0,
+    "network": 6,
+    "leadership": 10,
+    "business": 3
+   },
+   "energy": 45,
+   "rep": 209,
+   "runway": 31,
+   "program": 57,
+   "maxStage": 3,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 3,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "backup": 18
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 3,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa35",
+  "title": "The Last Twenty Percent",
+  "cls": "data",
+  "turns": 4,
+  "goal": {
+   "stage": 6
+  },
+  "brief": "You are Director of Data Science. HX-101 has just entered Phase 3 (80%), and the CEO wants the approval (100%) within four quarters. Your energy is 29, which feels low.",
+  "hint": "Resting costs a quarter you cannot spare. Find the cheapest first move, and look for event options that cost no energy.",
+  "lesson": "Energy 29 looks like a rest; it isn't. Crunch Data first (8 energy, and it moves the program), then three pushes, choosing options that cost no energy: skimming the medical writer's draft even gives a little back. Energy ran down to 9, never to zero, and HX-101 was approved in the last quarter. The sensible player rested first and then spent a quarter on Business Work.",
+  "script": [
+   "blame_the_operator",
+   "ai_hype",
+   "medical_writer",
+   "leaky_split"
+  ],
+  "solution": [
+   [
+    "data",
+    1
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "data-6168-62-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 63,
+   "rank": 4,
+   "rankSince": 48,
+   "stats": {
+    "science": 4,
+    "data": 12,
+    "clinical": 0,
+    "network": 9,
+    "leadership": 10,
+    "business": 7
+   },
+   "energy": 29,
+   "rep": 286,
+   "runway": 63,
+   "program": 80,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa36",
+  "title": "Know Your Checks",
+  "cls": "data",
+  "turns": 4,
+  "goal": {
+   "stage": 1
+  },
+  "brief": "You are a Data Analyst in your first year. HX-101 is at 2% and your manager wants Lead Optimization (15%) within four quarters. You have plenty of energy (88). Data 7, Science 2.",
+  "hint": "Some options take progress away when they fail. Which checks can you actually pass?",
+  "lesson": "With Science 2, redesigning the experiment around the shortage fails and costs the program two points; that is where the sensible line fell short. Paying the broker's premium costs only money, and re-mapping the rotated plate is a Data check you pass easily. Start with Crunch Data, push three times, and take the options you can win.",
+  "script": [
+   "journal_club",
+   "shortage",
+   "rotated_plate",
+   "lab_dog"
+  ],
+  "solution": [
+   [
+    "data",
+    0
+   ],
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "data-7041-2-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 3,
+   "rank": 0,
+   "rankSince": 1,
+   "stats": {
+    "science": 2,
+    "data": 7,
+    "clinical": 0,
+    "network": 1,
+    "leadership": 1,
+    "business": 1
+   },
+   "energy": 88,
+   "rep": 10,
+   "runway": 54,
+   "program": 2,
+   "maxStage": 0,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 0,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa37",
+  "title": "Pitch, Rest, Pitch, Pitch",
+  "cls": "data",
+  "turns": 4,
+  "goal": {
+   "runway": 47
+  },
+  "brief": "Runway is 32 and the CEO needs it at 47 or more after four quarters. You are a Data Scientist with energy 31. Fundraising costs 16 energy.",
+  "hint": "You cannot afford four pitches, and one pitch is not enough. Where does the rest go?",
+  "lesson": "Three pitches are enough, and the spare quarter is for the rest you need after the first one. Each pitch brings in about nine, and none of the event options chosen costs money. The sensible player started by pushing the program, which spends runway, and never caught up.",
+  "script": [
+   "assay_transfer",
+   "office_quota",
+   "only_data_person",
+   "teach_you_the_rest"
+  ],
+  "solution": [
+   [
+    "fundraise",
+    0
+   ],
+   [
+    "rest",
+    0
+   ],
+   [
+    "fundraise",
+    0
+   ],
+   [
+    "fundraise",
+    0
+   ]
+  ],
+  "source": "data-6944-17-cash",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 18,
+   "rank": 1,
+   "rankSince": 12,
+   "stats": {
+    "science": 3,
+    "data": 9,
+    "clinical": 0,
+    "network": 4,
+    "leadership": 2,
+    "business": 1
+   },
+   "energy": 31,
+   "rep": 72,
+   "runway": 32,
+   "program": 20,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "ghost_lead": 9,
+    "mentored_intern": 10
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa38",
+  "title": "Don't Rest at the Finish Line",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "rank": 3
+  },
+  "brief": "You are a Clinical Trial Manager, 25 reputation short of Associate Director, Clinical Operations. HX-101 is at 42%, about to enter Phase 1. Energy 57. Four quarters.",
+  "hint": "Energy only has to last until the deadline. What happens to HX-101 if you push in all four quarters?",
+  "lesson": "Four pushes reach Phase 1 in the first quarter and Phase 2 (60%) in the last, and the second milestone bonus is the promotion. The sensible player made the same moves for three quarters, then saw energy 17 and rested. Energy left over at the end of a goal is wasted.",
+  "script": [
+   "series_a_ghost",
+   "screen_failures",
+   "vanished_truck",
+   "translation_slip"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "clinical-6172-32-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 33,
+   "rank": 2,
+   "rankSince": 26,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 8,
+    "network": 3,
+    "leadership": 6,
+    "business": 1
+   },
+   "energy": 57,
+   "rep": 130,
+   "runway": 34,
+   "program": 42,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentored_intern": 16,
+    "letter": 22,
+    "nh_mature": 30
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 2
+   }
+  }
+ },
+ {
+  "id": "sa39",
+  "title": "Clinical Work Pays",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "rank": 1
+  },
+  "brief": "You are a Clinical Research Associate, 20 reputation short of Senior CRA. HX-101 is at 12%. Energy 42. Four quarters.",
+  "hint": "Your core action costs 8 energy, exactly what you recover each quarter.",
+  "lesson": "Clinical Work four times: the same reputation as a push, no net energy cost, and Clinical rises every quarter, so the consent review and the patient journey work both pass. It also moves HX-101, which reaches Lead Optimization along the way. The sensible player pushed three times, then had to rest, and finished one point short.",
+  "script": [
+   "authorship",
+   "sample_access",
+   "patient_journey_map",
+   "day_one_no_badge"
+  ],
+  "solution": [
+   [
+    "clinical",
+    0
+   ],
+   [
+    "clinical",
+    0
+   ],
+   [
+    "clinical",
+    0
+   ],
+   [
+    "clinical",
+    0
+   ]
+  ],
+  "source": "clinical-6172-8-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 9,
+   "rank": 0,
+   "rankSince": 1,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 5,
+    "network": 2,
+    "leadership": 2,
+    "business": 1
+   },
+   "energy": 42,
+   "rep": 20,
+   "runway": 37,
+   "program": 12,
+   "maxStage": 0,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 0,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa40",
+  "title": "Pace Yourself",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are Director of Clinical Development. HX-101 is at 62% in Phase 2, and Phase 3 (80%) has to start within four quarters. Energy 30.",
+  "hint": "Four quarters on energy 30. Plan the sequence before the first move, and notice which options give energy back.",
+  "lesson": "Clinical Work first (8 energy), then three pushes. Telling the board the story of the science and the patients moves the program; letting the team absorb the patient advocates' visit gives energy back. Energy never fell below 18, and HX-101 reached Phase 3 in the last quarter. The sensible player chased its missing Business point, then rested.",
+  "script": [
+   "mentor_retires",
+   "board",
+   "patient_advocates",
+   "ae_report"
+  ],
+  "solution": [
+   [
+    "clinical",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "clinical-6851-50-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 51,
+   "rank": 4,
+   "rankSince": 44,
+   "stats": {
+    "science": 4,
+    "data": 3,
+    "clinical": 11,
+    "network": 11,
+    "leadership": 9,
+    "business": 6
+   },
+   "energy": 30,
+   "rep": 266,
+   "runway": 53,
+   "program": 62,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentor": 14,
+    "nh_mature": 40
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa41",
+  "title": "Deals Move Drugs",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are VP, Business Development, 27 reputation short of Chief Business Officer. HX-101 is at 62% in Phase 2. Energy 36. Four quarters.",
+  "hint": "For a business player, Push the Program runs on Business: partners, CROs and deals. Can four pushes reach Phase 3?",
+  "lesson": "Four pushes, each stronger as Business climbs, reached Phase 3 (80%) in the last quarter, and the milestone bonus made Chief Business Officer. The options that raise Business, like a better-targeted sponsorship, also make every later push stronger. The sensible player rested in the third quarter and HX-101 stopped two points short.",
+  "script": [
+   "spinout_exit",
+   "conference_sponsorship",
+   "forever_contractor",
+   "ratchet_clause"
+  ],
+  "solution": [
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-7045-53-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 54,
+   "rank": 5,
+   "rankSince": 48,
+   "stats": {
+    "science": 2,
+    "data": 1,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 12,
+    "business": 14
+   },
+   "energy": 36,
+   "rep": 403,
+   "runway": 86,
+   "program": 62,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "spin_funded": 20,
+    "option": 41
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa42",
+  "title": "Pick the Fights You Can Win",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "stage": 1
+  },
+  "brief": "You are a Business Analyst. HX-101 is at 6% and needs to reach Lead Optimization (15%) within four quarters. Energy 43, Leadership 2, Data 1.",
+  "hint": "A failed check can cost energy and get you nothing. What do the humble options cost?",
+  "lesson": "With Leadership 2 and Data 1, the impressive options either fail or cost energy you need. Longer emails, keeping your head down, re-running the plate (which adds progress) and complying with the office policy cost little, so four pushes fit without a rest. Energy ended at 9. The sensible player tried the clever options, ran low and had to rest.",
+  "script": [
+   "remote_chemistry_cro",
+   "heads_i_win",
+   "rotated_plate",
+   "office_quota"
+  ],
+  "solution": [
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-6657-8-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 9,
+   "rank": 0,
+   "rankSince": 1,
+   "stats": {
+    "science": 1,
+    "data": 1,
+    "clinical": 0,
+    "network": 5,
+    "leadership": 2,
+    "business": 5
+   },
+   "energy": 43,
+   "rep": 21,
+   "runway": 64,
+   "program": 6,
+   "maxStage": 0,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 0,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa43",
+  "title": "Stay the Course",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "rank": 4
+  },
+  "brief": "You are Associate Director, Corporate Development, 22 reputation short of Director. HX-101 is at 28%, about to start IND-enabling studies. Runway 47, energy 64. Four quarters.",
+  "hint": "Four pushes reach Phase 1 (45%) only if no program point is wasted. Does the company need more money right now?",
+  "lesson": "Four pushes start IND-enabling studies in the first quarter and reach Phase 1 in the last, and that milestone bonus makes Director. The margin is one point: staying the course in the pandemic pivot adds two, where chasing grant money adds runway nobody needed. The sensible player chased the grant and stopped at 44%.",
+  "script": [
+   "spinout_idea",
+   "pandemic_pivot",
+   "conference_booth",
+   "count_off_by_one"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "business-7530-35-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 36,
+   "rank": 3,
+   "rankSince": 31,
+   "stats": {
+    "science": 1,
+    "data": 1,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 4,
+    "business": 11
+   },
+   "energy": 64,
+   "rep": 213,
+   "runway": 47,
+   "program": 28,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "dir_ally": 35
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 2
+   }
+  }
+ },
+ {
+  "id": "sa44",
+  "title": "Money You Don't Need",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "stage": 6
+  },
+  "brief": "You are Chief Business Officer. HX-101 is at 82% in Phase 3, and approval (100%) would make the company. Four quarters. Runway is 87, energy 40, and the CEO job needs one more point of technical skill.",
+  "hint": "Four pushes is the plan. Which options would leave you without the energy to make them?",
+  "lesson": "Approval needs four pushes and nothing else. Pitching every fund costs 18 energy for money the company does not need at runway 87; cutting burn instead costs two program points but no energy, and four pushes still clear 100%. Cutting executive pay before any layoffs, and a sharp one-line pitch at the summit, cost no energy either. The sensible player went to the lab for its technical point and then had to rest.",
+  "script": [
+   "fundraise",
+   "journalist_interview",
+   "rif",
+   "partnership_summit"
+  ],
+  "solution": [
+   [
+    "program",
+    2
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-7530-101-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 102,
+   "rank": 6,
+   "rankSince": 68,
+   "stats": {
+    "science": 7,
+    "data": 2,
+    "clinical": 0,
+    "network": 12,
+    "leadership": 15,
+    "business": 15
+   },
+   "energy": 40,
+   "rep": 576,
+   "runway": 87,
+   "program": 82,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 2
+   }
+  }
+ },
+ {
+  "id": "sa45",
+  "title": "Five Quarters at the Bench",
+  "cls": "bench",
+  "turns": 5,
+  "goal": {
+   "rank": 3
+  },
+  "brief": "You are a Senior Scientist, 28 reputation short of Associate Director. HX-101 is at 31%, in IND-enabling studies, and your energy is 38. Five quarters.",
+  "hint": "What does each focus cost, and how much energy do you get back each quarter? A plan with no rest in it has an extra quarter of work.",
+  "lesson": "Bench Work earns the same 2 reputation as a push, costs 8 energy instead of 14 (exactly what you recover each quarter) and still moves HX-101 forward. Five quarters of it needed no rest, carried HX-101 into Phase 1 anyway for the milestone bonus, and kept raising Science, so the science options in the events passed. The sensible player pushed, had to rest, spent a quarter fundraising, and finished 5 short.",
+  "script": [
+   "orphan_target",
+   "mycoplasma",
+   "karaoke_offsite",
+   "tox_species",
+   "assay_z_prime"
+  ],
+  "solution": [
+   [
+    "bench",
+    1
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    2
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ]
+  ],
+  "source": "bench-6169-23-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 24,
+   "rank": 2,
+   "rankSince": 21,
+   "stats": {
+    "science": 13,
+    "data": 2,
+    "clinical": 0,
+    "network": 2,
+    "leadership": 5,
+    "business": 1
+   },
+   "energy": 38,
+   "rep": 127,
+   "runway": 33,
+   "program": 31,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "orphan_hit": 17
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 1,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa46",
+  "title": "Work the Room",
+  "cls": "business",
+  "turns": 5,
+  "goal": {
+   "rank": 2
+  },
+  "brief": "You are a BD Associate, 16 reputation short of BD Manager. HX-101 is at 19%. Energy 57. Five quarters.",
+  "hint": "Networking is one of your core actions. What does it cost, and what does it pay?",
+  "lesson": "Networking five times: 8 energy each, which you recover every quarter, and the same 2 reputation as a push, with Network climbing all the while. That leaves energy for the costly options that pay: a three-slide pitch through the partnering marathon, and sampling the overnight experiment yourself. The sensible player pushed until it had to rest, and finished 5 short.",
+  "script": [
+   "intern",
+   "partnering_marathon",
+   "remote_chemistry_cro",
+   "marathon_experiment",
+   "equity_instead"
+  ],
+  "solution": [
+   [
+    "network",
+    0
+   ],
+   [
+    "network",
+    0
+   ],
+   [
+    "network",
+    0
+   ],
+   [
+    "network",
+    0
+   ],
+   [
+    "network",
+    1
+   ]
+  ],
+  "source": "business-7627-17-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 18,
+   "rank": 1,
+   "rankSince": 11,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 0,
+    "network": 8,
+    "leadership": 2,
+    "business": 7
+   },
+   "energy": 57,
+   "rep": 74,
+   "runway": 55,
+   "program": 19,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "cold_a": 14
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
  }
 ]
