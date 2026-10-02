@@ -54,6 +54,7 @@ EVENTS = {
     'career_end': ['cls', 'difficulty', 'ending', 'rank'],
     'puzzle_start': ['puzzle'],
     'puzzle_end': ['puzzle', 'result'],
+    'pivot': ['cls'],
 }
 
 
@@ -143,7 +144,8 @@ def stats_page():
         (label, [totals[w][kind] for w in windows])
         for label, kind in [('Visits (page loads)', 'visit'), ('Careers started', 'career_start'),
                             ('Promotions', 'promotion'), ('Careers finished', 'career_end'),
-                            ('Puzzle attempts', 'puzzle_start'), ('Puzzles finished', 'puzzle_end')]
+                            ('Puzzle attempts', 'puzzle_start'), ('Puzzles finished', 'puzzle_end'),
+                            ('Career changes', 'pivot')]
     ]
     classes = []
     for cls, name in CLASSES.items():

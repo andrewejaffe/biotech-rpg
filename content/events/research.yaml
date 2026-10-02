@@ -2012,3 +2012,190 @@
         text: >-
           "These are not samples." The next day the bag is gone and the note has a reply: "Correct."
         effects: {energy: 2}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: binds_everything
+  title: "The Antibody That Binds Everything"
+  art: microscope
+  track: bench
+  phase: early
+  ranks: [0, 3]
+  text: >-
+    The new antibody gives a beautiful, strong band on every western blot. Including, you notice, the lane from the
+    knockout cells, which should have nothing in it.
+  choices:
+    - label: "Validate properly: knockout, knockdown and a second antibody"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The band is real, but it isn't your protein. A second antibody to a different epitope gives a clean
+          result. Three months of downstream data are saved from a very embarrassing paper.
+        effects: {rep: 7, science: 1, program: 1, energy: -10}
+      failure:
+        text: >-
+          The validation is inconclusive, and now nobody trusts any of the blots.
+        effects: {program: -2, energy: -10}
+    - label: "Ask the vendor for their validation data"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          Their technical team admits the clone is known to cross-react, and sends a better one for free.
+        effects: {rep: 3, network: 1, program: 1}
+      failure:
+        text: >-
+          They send a datasheet and a discount code.
+        effects: {energy: -2}
+    - label: "Crop the image to the band you expect"
+      check: {skill: science, dc: 18}
+      success:
+        text: >-
+          Nobody looks closely. You know what you did.
+        effects: {program: 2, rep: 1}
+      failure:
+        text: >-
+          A sharp-eyed reviewer asks for the uncropped blots. There is no good answer.
+        effects: {rep: -12, integrity: 1}
+
+- id: hela_surprise
+  title: "Your Cell Line Is HeLa"
+  art: tubes
+  track: bench
+  phase: early
+  ranks: [0, 3]
+  once: true
+  text: >-
+    A routine cell line authentication comes back. The cells your group has used for four years, inherited from a
+    collaborator, are not the cell line on the label. They are HeLa, like so many others before them.
+  choices:
+    - label: "Tell the group and the collaborator right away, and re-test what matters"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          Painful, but clean. You re-run the key experiments in authenticated cells. Most of the findings hold.
+          Your PI calls it "the most useful bad news of the year".
+        effects: {rep: 7, leadership: 1, program: -2, energy: -10}
+      failure:
+        text: >-
+          The collaborator is defensive and the group is demoralized. The re-testing drags on.
+        effects: {rep: 2, program: -3, energy: -10}
+    - label: "Re-test quietly first, so you can bring answers with the problem"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Two months later you present the problem and the solution together. The key results replicate.
+        effects: {rep: 5, science: 1, program: -1, energy: -10}
+      failure:
+        text: >-
+          Your quiet re-test is noticed before you're done, and it looks like hiding.
+        effects: {rep: -4, energy: -8}
+    - label: "File it away; the biology is probably similar enough"
+      result:
+        text: >-
+          It is not. Eighteen months later, nothing replicates in primary cells, and someone asks to see the
+          authentication records.
+        effects: {program: -4, rep: -6}
+
+- id: rotated_plate
+  title: "The Rotated Plate"
+  art: chart
+  ranks: [0, 3]
+  text: >-
+    The dose-response curves from yesterday's screen look spectacular: three new hits with perfect curves. Then
+    you notice they all sit in column 12, and the plate map file says the plate was loaded rotated 180 degrees.
+  choices:
+    - label: "Re-map the data and re-analyze before telling anyone"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          Re-mapped, the hits vanish. One modest real hit appears instead. You report it straight, with the
+          mix-up explained, and the team adds an orientation mark to every plate.
+        effects: {rep: 5, data: 1, program: 1}
+      failure:
+        text: >-
+          The re-mapping is ambiguous. You re-run the plate, and lose a week.
+        effects: {energy: -6}
+    - label: "Re-run the plate the right way round"
+      result:
+        text: >-
+          Two days later the spectacular hits are gone, and nobody ever saw them but you.
+        effects: {program: 1, energy: -6}
+    - label: "Present the hits at group meeting; they look great"
+      result:
+        text: >-
+          Your PI loves them. A week later the follow-up assay finds nothing, and the plate map is examined in
+          detail, in public.
+        effects: {rep: -6, energy: -4}
+
+- id: inventorship
+  title: "Who Is an Inventor?"
+  art: document
+  ranks: [1, 4]
+  once: true
+  text: >-
+    The patent attorney sends the draft application for the compound series you designed. The inventor list has
+    your director, the head of chemistry and a consultant. It does not have you.
+  choices:
+    - label: "Send the attorney your notebook pages and dates"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          Inventorship is a legal question, not a political one, and your notebooks are clear. You are added. Your
+          director takes it well, mostly.
+        effects: {rep: 6, science: 1}
+      failure:
+        text: >-
+          Your notes are scattered across three notebooks and a whiteboard photo. The attorney adds you "pending
+          review". It takes months.
+        effects: {rep: 2, energy: -8}
+    - label: "Raise it with your director first"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          "That's a mistake, of course you should be on it." It was a mistake. Probably.
+        effects: {rep: 5, leadership: 1}
+      failure:
+        text: >-
+          Your director says contributions were "a team effort". The list does not change.
+        effects: {rep: -2, energy: -6}
+    - label: "Let it go"
+      result:
+        text: >-
+          It issues three years later without your name. It is a very good patent.
+        effects: {energy: -4}
+
+- id: sbir_deadline
+  title: "The Grant Deadline"
+  art: document
+  ranks: [1, 5]
+  weight: 0.7
+  text: >-
+    The company is applying for a government small-business research grant to fund an early program. The deadline
+    is Friday at 5 PM Eastern. The research plan is half written, the budget justification is not started, and the
+    submission portal is famous for crashing on deadline day.
+  choices:
+    - label: "Write the research plan yourself, overnight"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A crisp, specific plan with preliminary data in every aim. Submitted Thursday. Funded nine months later.
+        effects: {rep: 6, science: 1, runway: 8, energy: -14}
+      failure:
+        text: >-
+          Submitted at 4:58 PM, with one typo in the title. The reviewers are not kind.
+        effects: {energy: -14}
+    - label: "Own the budget and the portal, so the scientists can write"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          You submit Wednesday, two days early. The portal crashes on Friday for everyone else.
+        effects: {rep: 5, business: 1, runway: 6, energy: -8}
+      failure:
+        text: >-
+          A registration problem with the government system takes three days to fix. You miss the deadline.
+        effects: {rep: -3, energy: -10}
+    - label: "Skip this cycle and apply next time, properly"
+      result:
+        text: >-
+          A sensible decision, and next cycle's version is much better. The program waits for its money.
+        effects: {runway: -1}

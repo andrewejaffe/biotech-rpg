@@ -102,7 +102,7 @@
     box.append(el('div', 'sub', `Technical = your best of Science, Data, Clinical`));
 
     if (puzzle) {
-      box.append(el('h3', '', 'Situational Awareness'));
+      box.append(el('h3', '', 'Puzzle of the Day'));
       box.append(el('div', 'perk', goalText(puzzle)));
       box.append(el('div', '', `Quarter ${Math.min(puzzle.turns, E.puzzleTurn(state) + 1)} of ${puzzle.turns}`));
     }
@@ -272,7 +272,8 @@
       });
     }
     opts.push({ label: 'New career', pick: nameScreen });
-    opts.push({ label: 'Situational Awareness', sub: `${BR.puzzles.length} career puzzles: find the moves that win in 2 to 6 quarters.`, pick: puzzleList });
+    const daily = todaysPuzzle();
+    opts.push({ label: 'Puzzle of the Day', tag: solvedToday() ? 'solved' : '', sub: `${daily.title} (${C.backgrounds[daily.cls].name}): ${goalText(daily)}.`, pick: puzzleOfTheDay });
     opts.push({ label: 'How to play', pick: howToScreen });
     show({
       art: 'title',
@@ -288,7 +289,8 @@
       paras: [
         `Each turn is one quarter of your career. Pick a focus, then something happens: an experiment goes sideways, a recruiter calls, the FDA sends a letter.`,
         `Skill checks roll a d20 and add the relevant skill. Beat the DC and you succeed. Exhaustion (Energy under ${E.LOW_ENERGY}) costs you -2 on every roll.`,
-        `Promotion needs enough Reputation, the right skills, and a drug program that has reached a certain stage. Watch the "Next" box on the left.`,
+        `Promotion needs enough Reputation, the right skills, and a drug program that has reached a certain stage. Watch the "Next" box on the left. Raise Your Profile builds Reputation directly, and practice only sticks on a good roll, so plan both.`,
+        `A layoff, an internal transfer or a rotation can let you change fields. Your skills and reputation come with you.`,
         `Keep Energy above zero (burn out twice and it's over), keep Runway above zero (or the company runs out of cash), and keep your integrity: three scandals end your career.`,
         `Your career lasts thirty years. Your progress saves automatically in this browser.`,
         { text: `The game counts a few anonymous totals (careers started, how they end, puzzles solved) to see what people play. No cookies, no personal data.`, cls: 'note' },
@@ -494,6 +496,7 @@
     if (p.type === 'programFailed') return failedScreen(p, () => drainPending(next));
     if (p.type === 'newProgram') return newProgramScreen(p, () => drainPending(next));
     if (p.type === 'sponsor') return sponsorScreen(p, () => drainPending(next));
+    if (p.type === 'pivot') return pivotScreen(() => drainPending(next));
     return promotionScreen(p, () => drainPending(next));
   }
 
@@ -590,6 +593,35 @@
     });
   }
 
+  // Changing fields: pick a new class. Skills, reputation and history carry over; the rung may drop by one.
+  function pivotScreen(next) {
+    const here = C.backgrounds[state.cls];
+    const opts = Object.entries(C.backgrounds).filter(([k]) => k !== state.cls).map(([k, bg]) => {
+      const rank = E.pivotRank(state, k);
+      const title = E.ladder(k)[rank].title;
+      return {
+        label: `Become ${/^[AEIOU]/i.test(title) ? 'an' : 'a'} ${title}`,
+        tag: bg.name,
+        sub: `${rank < state.rank ? 'One rung lower: you do not have the skills for the same level yet. ' : ''}${bg.perk.name}: ${bg.perk.desc}`,
+        pick: () => {
+          E.switchClass(state, k);
+          track('pivot', { cls: k });
+          save();
+          next();
+        },
+      };
+    });
+    opts.push({ label: `Stay a ${here.name}`, sub: 'Same field, new company.', pick: next });
+    show({
+      art: 'plane',
+      title: 'A new direction?',
+      paras: [
+        `You could keep doing what you do, or use this moment to change fields. Everything you have learned comes with you: your skills, your reputation, your network. Your title, your specialty and your daily work change.`,
+      ],
+      choices: opts,
+    });
+  }
+
   function burnoutScreen(next) {
     show({
       art: 'coffee',
@@ -646,25 +678,53 @@
     return `Finish ${p.turns} quarters with at least ${g.runway} runway, without a layoff`;
   }
 
-  function puzzleList() {
-    const solved = solvedSet();
-    const opts = BR.puzzles.map((p) => ({
-      label: p.title,
-      tag: solved.has(p.id) ? 'solved' : '',
-      sub: `${C.backgrounds[p.cls].name} - ${goalText(p)}.`,
-      pick: () => puzzleBrief(p),
-    }));
-    opts.push({ label: 'Back', pick: titleScreen });
-    show({
-      art: 'microscope',
-      title: 'Situational Awareness',
-      paras: [
-        `Each puzzle is a real moment from a simulated career where a few quarters of choices decide everything, like a chess puzzle. The events that come next are fixed, and there is no luck: every skill check "takes 10", so a check succeeds when 10 + your modifier meets the DC.`,
-        { text: `Solved: ${[...solved].filter((id) => puzzlesById[id]).length} of ${BR.puzzles.length}.`, cls: 'note' },
-      ],
-      choices: opts,
-      compact: true,
-    });
+  // ---------------------------------------------------------------- Puzzle of the Day
+  // One puzzle per (local) calendar day, the same for everyone; the order is a fixed shuffle so classes alternate.
+  // Solving today's puzzle extends a streak kept in this browser.
+  const DAILY_KEY = 'biotech-rpg-daily';
+  const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const dayNumber = (d) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+  const DAILY_ORDER = (() => {
+    const ids = BR.puzzles.map((p) => p.id).sort();
+    let a = 20261002; // fixed seed: the schedule only changes when puzzles are added
+    const r = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    return ids;
+  })();
+  const todaysPuzzle = () => puzzlesById[DAILY_ORDER[dayNumber(new Date()) % DAILY_ORDER.length]];
+  function dailyRecord() {
+    try { return JSON.parse(localStorage.getItem(DAILY_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  const solvedToday = () => dailyRecord().last === dayKey(new Date());
+  function recordDailyWin() {
+    const rec = dailyRecord();
+    const today = dayKey(new Date());
+    if (rec.last !== today) {
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      rec.streak = rec.last === dayKey(yesterday) ? (rec.streak || 0) + 1 : 1;
+      rec.best = Math.max(rec.best || 0, rec.streak);
+      rec.last = today;
+      try { localStorage.setItem(DAILY_KEY, JSON.stringify(rec)); } catch (e) { /* ignore */ }
+    }
+    return rec;
+  }
+  function untilTomorrow() {
+    const now = new Date();
+    const mins = Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 60000);
+    return `${Math.floor(mins / 60)}h ${mins % 60}m`;
+  }
+  function streakText() {
+    const rec = dailyRecord();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const alive = rec.last === dayKey(new Date()) || rec.last === dayKey(yesterday);
+    const streak = alive ? rec.streak || 0 : 0;
+    return `Streak: ${streak} day${streak === 1 ? '' : 's'}${rec.best ? ` (best ${rec.best})` : ''}.`;
+  }
+
+  function puzzleOfTheDay() {
+    puzzleBrief(todaysPuzzle());
   }
 
   function puzzleBrief(p) {
@@ -675,8 +735,9 @@
     const rank = E.ladder(p.cls)[s.rank];
     show({
       art: rank.art,
-      title: p.title,
+      title: `Puzzle of the Day: ${p.title}`,
       paras: [
+        { text: `A real moment from a simulated career where a few quarters of choices decide everything, like a chess puzzle. The events that come next are fixed and there is no luck: every skill check "takes 10", so it succeeds when 10 + your modifier meets the DC. ${solvedToday() ? 'Solved today: play it again any time.' : ''} ${streakText()} A new puzzle in ${untilTomorrow()}.`, cls: 'note' },
         p.brief,
         { text: `Goal: ${goalText(p)}.`, cls: 'lead' },
         { text: `You are ${/^[AEIOU]/i.test(rank.title) ? 'an' : 'a'} ${rank.title} (${C.backgrounds[p.cls].name}). Energy ${s.energy}, runway ${s.runway}, reputation ${s.rep}, ${s.programName} at ${C.stages[E.stageOf(s.program)].name} (${s.program}%).`, cls: 'note' },
@@ -684,7 +745,7 @@
       choices: [
         { label: 'Start', pick: () => startPuzzle(p) },
         { label: 'Hint', pick: () => show({ art: rank.art, title: p.title, paras: [{ text: p.hint, cls: 'lead' }], choices: [{ label: 'Start', pick: () => startPuzzle(p) }, { label: 'Back', pick: () => puzzleBrief(p) }] }) },
-        { label: 'Back to puzzles', pick: puzzleList },
+        { label: 'Back', pick: titleScreen },
       ],
     });
   }
@@ -703,7 +764,7 @@
     E.setDeterministic(false);
     puzzle = null;
     state = null;
-    puzzleList();
+    puzzleOfTheDay();
   }
 
   function solutionText(p) {
@@ -718,18 +779,16 @@
     const used = E.puzzleTurn(state);
     E.setDeterministic(false);
     const again = () => startPuzzle(p);
-    const nextP = BR.puzzles[BR.puzzles.indexOf(p) + 1];
+    const toTitle = () => { puzzle = null; state = null; titleScreen(); };
     track('puzzle_end', { puzzle: p.id, result: st.result === 'win' ? 'win' : 'lose' });
     if (st.result === 'win') {
       markSolved(p.id);
+      if (p === todaysPuzzle()) recordDailyWin();
       show({
         art: 'trophy',
         title: 'Solved!',
-        paras: [`${goalText(p)}: done in ${used} quarter${used === 1 ? '' : 's'}.`, { text: p.lesson, cls: 'lead' }],
-        choices: [
-          ...(nextP ? [{ label: `Next puzzle: ${nextP.title}`, pick: () => { puzzle = null; puzzleBrief(nextP); } }] : []),
-          { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } },
-        ],
+        paras: [`${goalText(p)}: done in ${used} quarter${used === 1 ? '' : 's'}.`, { text: p.lesson, cls: 'lead' }, { text: `${streakText()} Come back tomorrow for a new puzzle (in ${untilTomorrow()}).`, cls: 'note' }],
+        choices: [{ label: 'Back to the title screen', pick: toTitle }],
       });
     } else {
       show({
@@ -738,8 +797,8 @@
         paras: [st.reason, { text: `Hint: ${p.hint}`, cls: 'note' }],
         choices: [
           { label: 'Try again', pick: again },
-          { label: 'Show a winning line', pick: () => show({ art: 'document', title: 'One winning line', paras: [solutionText(p), { text: p.lesson, cls: 'lead' }], choices: [{ label: 'Try it', pick: again }, { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } }] }) },
-          { label: 'Back to puzzles', pick: () => { puzzle = null; state = null; puzzleList(); } },
+          { label: 'Show a winning line', pick: () => show({ art: 'document', title: 'One winning line', paras: [solutionText(p), { text: p.lesson, cls: 'lead' }], choices: [{ label: 'Try it', pick: again }, { label: 'Back to the title screen', pick: toTitle }] }) },
+          { label: 'Back to the title screen', pick: toTitle },
         ],
       });
     }

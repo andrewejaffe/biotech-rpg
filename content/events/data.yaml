@@ -1299,3 +1299,189 @@
         text: >-
           Safety first. Information second. A statistician sighs quietly.
         effects: {program: 1, rep: 1}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: excel_genes
+  title: "Excel Ate the Gene Names"
+  art: chart
+  track: data
+  ranks: [0, 3]
+  text: >-
+    The collaborator's gene list arrives as a spreadsheet. Forty genes are now dates: SEPT2 is the 2nd of September,
+    MARCH1 is the 1st of March. The analysis downstream has already run, twice.
+  choices:
+    - label: "Rebuild the list from the raw source with fixed identifiers"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          You map everything to stable gene IDs and write a check that fails loudly on dates. The pathway result
+          changes a little and gets more convincing.
+        effects: {rep: 5, data: 1, program: 1, energy: -6}
+      failure:
+        text: >-
+          You catch most of them. Two slip through and show up in a figure later.
+        effects: {rep: -1, energy: -6}
+    - label: "Teach the collaborator to send text files instead"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A friendly fifteen-minute call. They now send tab-separated files with IDs, and so does the rest of their
+          lab.
+        effects: {network: 1, rep: 3}
+      failure:
+        text: >-
+          They feel lectured. The next file is a PDF.
+        effects: {energy: -4}
+    - label: "Drop the forty genes and move on"
+      result:
+        text: >-
+          Faster. One of the forty was the most interesting gene in the dataset.
+        effects: {program: -1}
+
+- id: chatbot_citation
+  title: "The Reference That Doesn't Exist"
+  art: document
+  track: data
+  ranks: [1, 4]
+  text: >-
+    A colleague's analysis report cites a paper that supports the method perfectly. You can't find the paper. Nor
+    can the library. The colleague admits the background section was drafted with a chatbot.
+  choices:
+    - label: "Help them fix it, and propose a team policy on AI drafting"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          A short, sensible policy: use the tools, verify every citation and number, say what was AI-assisted. The
+          team adopts it, and leadership borrows it for the whole company.
+        effects: {rep: 6, leadership: 1, data: 1}
+      failure:
+        text: >-
+          The policy discussion turns into a two-hour debate about whether AI is good or bad. No policy.
+        effects: {energy: -8}
+    - label: "Quietly fix the reference yourself"
+      result:
+        text: >-
+          You find a real paper that says roughly the same thing. The colleague is grateful and a little more
+          careful.
+        effects: {rep: 2, network: 1, energy: -4}
+    - label: "Let it go out; nobody checks references"
+      check: {skill: data, dc: 17}
+      success:
+        text: >-
+          Nobody checks. This time.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          A regulator checks. The question letter is short and very pointed.
+        effects: {rep: -10, integrity: 1}
+
+- id: dashboard_nobody_opens
+  title: "The Dashboard Nobody Opens"
+  art: chart
+  track: data
+  ranks: [1, 4]
+  text: >-
+    You spent a quarter building the program dashboard leadership asked for. The usage logs show it has been
+    opened eleven times in two months, nine of them by you. Meanwhile, people keep emailing you for numbers.
+  choices:
+    - label: "Ask the three heaviest emailers what they actually need"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          They don't want a dashboard. They want four numbers in an email every Monday. You automate it in an
+          afternoon, and it becomes the most-read thing you have ever made.
+        effects: {rep: 6, data: 1, energy: -2}
+      failure:
+        text: >-
+          Everyone says the dashboard is great and keeps emailing you.
+        effects: {energy: -4}
+    - label: "Present it at the leadership meeting, live"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          You answer three live questions from it in under a minute each. Usage goes up tenfold.
+        effects: {rep: 5, data: 1}
+      failure:
+        text: >-
+          The filters load slowly in front of the CEO. The dashboard is not mentioned again.
+        effects: {rep: -2}
+    - label: "Keep answering the emails"
+      result:
+        text: >-
+          You become a very expensive human query engine.
+        effects: {energy: -8, rep: 1}
+
+- id: leaky_split
+  title: "The Same Patients, Twice"
+  art: chart
+  track: data
+  ranks: [1, 4]
+  text: >-
+    The response-prediction model has a beautiful accuracy on the test set. Too beautiful. You check the patient
+    IDs: because samples were split, not patients, many patients appear in both the training and the test data.
+  choices:
+    - label: "Re-split by patient and report the honest number"
+      result:
+        text: >-
+          Accuracy drops from spectacular to respectable. The respectable number holds up in the next cohort, which
+          is the only number that matters.
+        effects: {rep: 6, data: 1, program: 1}
+    - label: "Re-split, and dig for features that survive it"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          A smaller model on three biomarkers keeps most of the performance and makes biological sense. It goes into
+          the trial plan.
+        effects: {rep: 8, data: 1, program: 2, energy: -10}
+      failure:
+        text: >-
+          Nothing much survives. The project is paused, honestly.
+        effects: {energy: -10}
+    - label: "Ship the original number; the deadline is tomorrow"
+      check: {skill: data, dc: 18}
+      success:
+        text: >-
+          The model goes forward. You spend the next year hoping no one re-runs it.
+        effects: {rep: 3}
+      failure:
+        text: >-
+          The external validation flops spectacularly, and a reviewer finds the leak in an afternoon.
+        effects: {rep: -12, integrity: 1}
+
+- id: legacy_sas
+  title: "The Program From 2009"
+  art: document
+  ranks: [1, 4]
+  text: >-
+    The validated analysis program that produces every efficacy table was written in 2009 by someone who left in
+    2011. It is four thousand lines long, has no comments, and produces a slightly different number than your new
+    code for one endpoint.
+  choices:
+    - label: "Trace the difference line by line"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          Line 2,871: an old rounding rule for missing visits. You document it, match it deliberately, and write the
+          first comments the program has ever had.
+        effects: {rep: 6, data: 1, energy: -10}
+      failure:
+        text: >-
+          You find three candidate causes and fix none of them before the deadline.
+        effects: {energy: -12}
+    - label: "Find the person who wrote it"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They are now a professor and delighted to be asked. A twenty-minute call explains everything.
+        effects: {rep: 4, network: 1}
+      failure:
+        text: >-
+          They don't remember writing it, and say so with some feeling.
+        effects: {energy: -4}
+    - label: "Keep the old program; validated is validated"
+      result:
+        text: >-
+          The tables match last year's. Nobody knows why the number is what it is, and that is now your problem
+          too.
+        effects: {energy: 2}

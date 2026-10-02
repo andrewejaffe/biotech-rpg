@@ -1231,3 +1231,151 @@
         text: >-
           Eighteen months later the startup is either acquired or gone. You check. It is gone.
         effects: {energy: 2}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: partnering_marathon
+  title: "Forty Meetings in Two Days"
+  art: handshake
+  track: business
+  ranks: [1, 4]
+  text: >-
+    The big partnering conference. The meeting app has booked you into forty 30-minute meetings in two days, in a
+    convention hall the size of an airport. Your pitch deck has twelve slides; most meetings will see three.
+  choices:
+    - label: "Cut the pitch to three slides and qualify ruthlessly"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Six of the forty are real. Two turn into term sheets within the quarter. The other thirty-four were
+          pleasant.
+        effects: {rep: 6, business: 1, runway: 4, energy: -12}
+      failure:
+        text: >-
+          Your short pitch leaves out the slide the one serious partner needed. They don't follow up.
+        effects: {energy: -12}
+    - label: "Skip half the meetings and work the receptions"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          A business development head you meet over bad coffee becomes your best partner lead of the year.
+        effects: {rep: 5, network: 1, runway: 2, energy: -8}
+      failure:
+        text: >-
+          You meet many people from service providers who want to sell you things.
+        effects: {energy: -8}
+    - label: "Take all forty meetings, as booked"
+      result:
+        text: >-
+          You have forty meetings, forty sets of notes and no voice. Three follow up.
+        effects: {network: 1, runway: 1, energy: -18}
+
+- id: ratchet_clause
+  title: "The Clause on Page Nineteen"
+  art: money
+  track: business
+  ranks: [3, 6]
+  text: >-
+    The new investor's term sheet looks generous: a high valuation, fast close. On page nineteen is a full-ratchet
+    anti-dilution clause. If the next round is priced lower, their stake resets as if they had paid that lower
+    price, at everyone else's expense.
+  choices:
+    - label: "Negotiate it down to standard weighted-average protection"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          They agree, for a slightly lower valuation. Your board and your employees are much better protected.
+        effects: {rep: 8, business: 1, runway: 18}
+      failure:
+        text: >-
+          They walk. You find another investor, slower and smaller.
+        effects: {runway: 8, energy: -10}
+    - label: "Find a second investor to create a competitive process"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          With a second term sheet on the table, the ratchet disappears in one phone call.
+        effects: {rep: 7, network: 1, runway: 20, energy: -8}
+      failure:
+        text: >-
+          The second investor passes. You accept the terms as written.
+        effects: {runway: 20, rep: -2}
+    - label: "Sign; the next round will be higher anyway"
+      result:
+        text: >-
+          Cash in the bank today. In the next downturn, the clause eats a third of the employee option pool.
+        effects: {runway: 22, rep: -4}
+
+- id: university_license
+  title: "The Tech Transfer Office"
+  art: document
+  track: business
+  ranks: [2, 5]
+  text: >-
+    You want to license a target discovered at a university. The tech transfer office asks for an upfront fee,
+    milestones, royalties, a share of any sublicense income, and a "diligence plan" that would have you in Phase 2
+    in three years.
+  choices:
+    - label: "Trade a lower upfront for a realistic diligence plan"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Small upfront, fair milestones, and a diligence plan the science can meet. Signed in four months, which is
+          fast for a university.
+        effects: {rep: 6, business: 1, pipeline: 6, runway: -2}
+      failure:
+        text: >-
+          The office won't move on the timeline. Negotiations stall into next year.
+        effects: {energy: -8}
+    - label: "Bring the professor in to champion the deal"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The professor wants their science in the clinic, and says so to the right dean. The terms soften.
+        effects: {rep: 5, network: 1, pipeline: 5}
+      failure:
+        text: >-
+          The professor is on sabbatical, somewhere without email.
+        effects: {energy: -4}
+    - label: "Accept their terms and move fast"
+      result:
+        text: >-
+          You have the target. You also have a royalty stack that will haunt the pricing model for a decade.
+        effects: {pipeline: 6, runway: -5}
+
+- id: analyst_wrong_moa
+  title: "The Analyst Got the Mechanism Wrong"
+  art: chart
+  ranks: [4, 6]
+  phase: clinical
+  text: >-
+    A widely read equity analyst publishes a note on your company with the drug's mechanism of action simply wrong.
+    Under their version, the competitor's failure last week would doom your program too. The stock is down twelve
+    percent by lunch.
+  choices:
+    - label: "Offer the analyst a call with your head of research"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A one-hour call, a corrected note the next morning, and the stock recovers most of the drop.
+        effects: {rep: 7, network: 1, runway: 2}
+      failure:
+        text: >-
+          The analyst stands by the note "pending further data". The drop sticks for a quarter.
+        effects: {runway: -3, rep: -1}
+    - label: "Publish a clear explainer of the mechanism for investors"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A short, clear explainer with one good figure. Other analysts cite it. Your investor relations team
+          frames it.
+        effects: {rep: 6, science: 1}
+      failure:
+        text: >-
+          The explainer is accurate and too technical. Few read it.
+        effects: {energy: -6}
+    - label: "No comment; let the data speak at the readout"
+      result:
+        text: >-
+          The data do speak, eight months later. A cheaper financing in the meantime costs some dilution.
+        effects: {runway: -3}

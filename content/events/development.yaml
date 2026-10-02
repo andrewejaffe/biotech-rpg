@@ -856,3 +856,48 @@
           You keep the plant running and stop seeing daylight. It is not sustainable, and everyone knows it but your
           manager.
         effects: {program: 2, rep: 2, energy: -20}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: sole_supplier
+  title: "The Only Supplier"
+  art: flask
+  phase: late
+  ranks: [1, 5]
+  text: >-
+    A letter from the only qualified supplier of a key excipient: they are discontinuing the grade you use, in
+    twelve months. Qualifying a new supplier for a drug in late development usually takes longer than twelve
+    months.
+  choices:
+    - label: "Negotiate a last-time buy to cover the gap"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Three years of supply, stored under controlled conditions, paid in installments. Time to qualify a new
+          source properly.
+        effects: {rep: 6, business: 1, runway: -3}
+      failure:
+        text: >-
+          They'll only sell a year's worth. The clock is still ticking.
+        effects: {runway: -3, energy: -6}
+    - label: "Start qualifying a second source immediately"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          A comparable grade from another supplier, bridging data in six months, and a regulator who agrees it's a
+          minor change.
+        effects: {rep: 7, program: 1, energy: -10}
+      failure:
+        text: >-
+          The new grade behaves differently in the formulation. Back to the drawing board.
+        effects: {program: -2, energy: -10}
+    - label: "Ask the supplier to keep making it just for you"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          A dedicated campaign each year, at a premium. Expensive, and it works.
+        effects: {runway: -4, rep: 3}
+      failure:
+        text: >-
+          "We are not able to accommodate this request."
+        effects: {energy: -4}

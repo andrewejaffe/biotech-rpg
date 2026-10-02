@@ -30,6 +30,10 @@
     skillSlope: 0.09, // ...each level above it lowers that chance by this much...
     skillFloor: 0.25, // ...down to this floor
     sponsor: 0,   // share of the next role's reputation gap a sponsor adds each quarter once you are otherwise ready
+    reqAdd: 0,    // added to every skill requirement on the ladders (capped at the skill maximum)
+    trainBase: 7, // a training action needs d20 + specialty bonus >= trainBase: about 70% (more with your specialty)
+    profileBase: 10, // Raise Your Profile: reputation on success is profileBase + profileStep x your rung (before repScale)...
+    profileStep: 6, // ...halved if you did it last quarter too
   };
   const TUNING_BASE = { ...TUNING };
   // Applies a difficulty preset (unknown or missing names fall back to Standard) and returns the name used.
@@ -63,6 +67,7 @@
     lead: { label: 'Lead & Mentor', desc: 'Grow your team. Builds Leadership and reputation.' },
     biz: { label: 'Business Development', desc: 'Deals, budgets, pitches. Builds Business and company runway.' },
     fundraise: { label: 'Fundraise', desc: 'Pitch investors, partners and grant committees. Spends energy, brings in runway (more as the drug advances).' },
+    profile: { label: 'Raise Your Profile', desc: 'Present your work: a talk, a paper, the leadership review. Builds Reputation, more as you rise.' },
     program: { label: 'Push the Program', desc: 'Drive the drug program toward the clinic. Big program progress.' },
     rest: { label: 'Take a Breather', desc: 'Sleep, sunlight, and a vacation day. Restores a lot of Energy.' },
   };
@@ -83,6 +88,11 @@
 
   // Per-class reputation multiplier (a preset can pin its own, as the puzzle rules do).
   const repMult = (s) => (TUNING.repMult && TUNING.repMult[s.cls]) || C().backgrounds[s.cls].repMult || 1;
+
+  // A ladder skill requirement under the current difficulty. reqAdd raises the middle of the ladder but never pushes a
+  // requirement past REQ_CEILING, so the top rungs (15 for CEO) stay reachable for every class. Runway is not scaled.
+  const REQ_CEILING = 15;
+  const reqFor = (k, n) => (k === 'runway' || n >= REQ_CEILING ? n : Math.min(REQ_CEILING, n + TUNING.reqAdd));
 
   // Value for checks and requirements: a skill, 'technical' (best of Science, Data, Clinical), or 'runway'.
   function skill(s, key) {
@@ -191,6 +201,7 @@
       s.stats[k] = clamp(before + gain, 0, SKILL_CAP);
       bump(LABEL[k], before, s.stats[k]);
     }
+    if (fx.pivot && !s.puzzle) s.pending.push({ type: 'pivot' }); // the UI asks which field to move to
     if (fx.hop) {
       const lost = Math.floor(s.program * fx.hop);
       s.program -= lost;
@@ -264,7 +275,7 @@
 
   // ---------------------------------------------------------------- what you can do this quarter
   const FOCUS_SKILL = { bench: 'science', data: 'data', clinical: 'clinical', network: 'network', lead: 'leadership', biz: 'business' };
-  const FOCUS_ORDER = ['bench', 'data', 'clinical', 'network', 'lead', 'biz', 'fundraise', 'program', 'rest'];
+  const FOCUS_ORDER = ['bench', 'data', 'clinical', 'network', 'lead', 'biz', 'fundraise', 'profile', 'program', 'rest'];
   const OPEN_AT = 3; // a non-core action opens up once you have at least this much of its skill
   const LOOKAHEAD = 2; // ...or when one of the next promotions needs it
 
@@ -281,7 +292,8 @@
     for (let i = 1; i <= LOOKAHEAD; i++) {
       const r = lad[s.rank + i];
       if (!r) break;
-      for (const [k, n] of Object.entries(r.req)) {
+      for (const [k, n0] of Object.entries(r.req)) {
+        const n = reqFor(k, n0);
         if (skill(s, k) >= n) continue;
         if (k === 'runway') need.add('biz');
         else if (k === 'technical') { need.add('bench'); need.add('data'); need.add('clinical'); }
@@ -301,11 +313,12 @@
       const core = bg.core.includes(key);
       let reason = '';
       if (key === 'fundraise') { if (s.runway >= FUNDRAISE_BELOW) continue; reason = core ? 'core' : ''; }
+      else if (key === 'profile') { if (s.puzzle) continue; } // puzzles keep the actions they were solved with
       else if (key === 'rest' || key === 'program' || core) reason = core ? 'core' : '';
       else if (need.has(key)) reason = 'needed';
       else if ((s.stats[FOCUS_SKILL[key]] || 0) >= OPEN_AT) reason = 'open';
       else continue;
-      out.push({ key, ...FOCUS[key], cost: focusCost(s, key), core, needed: reason === 'needed', outside: !core && key !== 'rest' && key !== 'program' && key !== 'fundraise' && focusCost(s, key) >= 16, lowRunway: key === 'fundraise' && s.runway < 35 });
+      out.push({ key, ...FOCUS[key], cost: focusCost(s, key), core, needed: reason === 'needed', outside: !core && !['rest', 'program', 'fundraise', 'profile'].includes(key) && focusCost(s, key) >= 16, lowRunway: key === 'fundraise' && s.runway < 35 });
     }
     // core actions first, then the rest in a stable order
     return out.sort((a, b) => (b.core - a.core) || (FOCUS_ORDER.indexOf(a.key) - FOCUS_ORDER.indexOf(b.key)));
@@ -344,13 +357,32 @@
 
     const train = TRAINING[key];
     if (train) {
+      // Practice does not always stick: the skill grows only on a successful roll (d20 + your specialty bonus
+      // against trainBase; the skill itself does not help you get better at it), +2 on a natural 18+.
       const r = roll(s, train.stat, 10);
-      const extra = r.ok && r.die >= 15 ? 1 : 0;
-      fx = { [train.stat]: 1 + extra, rep: 2, energy: -cost };
+      const learned = deterministic ? true : r.die === 20 || (r.die !== 1 && r.die + (r.mod - skill(s, train.stat)) >= TUNING.trainBase);
+      const extra = learned && r.die >= (deterministic ? 15 : 18) ? 1 : 0;
+      fx = { [train.stat]: learned ? 1 + extra : 0, rep: 2, energy: -cost };
       if (train.program) fx.program = s.cls === key ? 3 : 1;
       if (train.contacts) fx.contacts = r.ok ? 1 : 0;
       const [setup, strong, usual] = pick(train.lines);
-      text = `${setup} ${extra ? strong : usual}`;
+      text = `${setup} ${!learned ? 'It does not quite click this quarter.' : extra ? strong : usual}`;
+    } else if (key === 'profile') {
+      // Your specialty or your network carries the talk; senior people's visibility is worth more.
+      const sig = C().backgrounds[s.cls].signature;
+      const stat = s.stats.network > s.stats[sig] ? 'network' : sig;
+      const r = roll(s, stat, 11 + s.rank);
+      const again = s.lastProfile === s.quarter - 1;
+      let gain = r.ok ? Math.round(TUNING.profileBase + TUNING.profileStep * s.rank) + (r.crit ? 3 : 0) : 1;
+      if (again) gain = Math.ceil(gain / 2);
+      s.lastProfile = s.quarter;
+      fx = { rep: gain, network: r.ok && r.die >= 17 ? 1 : 0, energy: -cost };
+      const venue = s.rank <= 1
+        ? pick([`You present your work at the department meeting.`, `You give the lunch-and-learn nobody else volunteered for.`])
+        : s.rank <= 3
+          ? pick([`You present at a conference session.`, `You write up the work as a paper and present it to the leadership team.`])
+          : pick([`You keynote an industry meeting.`, `You walk the board through the strategy, without notes.`]);
+      text = `${venue} ${r.ok ? (r.crit ? 'People are still talking about it a week later.' : 'It lands. Your name comes up in rooms you are not in.') : 'It goes fine. Fine is forgettable.'}${again ? ' (Some of the audience saw your last one.)' : ''}`;
     } else if (key === 'fundraise') {
       // Business or Network, whichever you are better at, carries the pitch; later-stage programs raise more.
       const stat = s.stats.network > s.stats.business ? 'network' : 'business';
@@ -472,7 +504,8 @@
     const next = ladder(s.cls)[s.rank + 1];
     if (!next) return [];
     const list = [{ label: 'Reputation', need: next.rep, have: s.rep, ok: s.rep >= next.rep }];
-    for (const [k, n] of Object.entries(next.req)) {
+    for (const [k, n0] of Object.entries(next.req)) {
+      const n = reqFor(k, n0);
       const have = skill(s, k);
       list.push({ label: k === 'technical' ? 'Top technical skill' : LABEL[k], need: n, have, ok: have >= n });
     }
@@ -483,6 +516,24 @@
       });
     }
     return list;
+  }
+
+  // Moving to another field (after a layoff, or an internal transfer). You keep your skills, reputation and history.
+  // You keep your rung if you already meet the new ladder's skill requirements for it; otherwise you start one lower.
+  function pivotRank(s, cls) {
+    const rung = ladder(cls)[s.rank];
+    const fits = Object.entries(rung.req).every(([k, n]) => skill(s, k) >= reqFor(k, n));
+    return fits || s.rank === 0 ? s.rank : s.rank - 1;
+  }
+  function switchClass(s, cls) {
+    const from = s.cls;
+    const rank = pivotRank(s, cls);
+    s.cls = cls;
+    s.rank = rank;
+    s.rankSince = s.quarter;
+    s.sponsoredAt = null;
+    s.flags.pivoted = (s.flags.pivoted || 0) + 1;
+    return { from, to: cls, rank, title: ladder(cls)[rank].title };
   }
 
   // Reputation a sponsor adds each quarter: a share of the gap between this role's and the next role's
@@ -627,7 +678,7 @@
     const z = s.puzzle;
     if (s.counters.burnouts > z.burnouts) return { result: 'lose', reason: 'You burned out.' };
     if (s.counters.integrity > z.integrity) return { result: 'lose', reason: 'An integrity scandal ended your chances.' };
-    if (z.cornerCut) return { result: 'lose', reason: 'You cut a corner. It might even have worked, but a Situational Awareness win has to be clean.' };
+    if (z.cornerCut) return { result: 'lose', reason: 'You cut a corner. It might even have worked, but a puzzle win has to be clean.' };
     if (s.counters.jobs > z.jobs || s.runway <= 0) return { result: 'lose', reason: 'The company ran out of cash.' };
     if ((s.failures || 0) > z.failures) return { result: 'lose', reason: 'The program failed its readout.' };
     if (goalMet(s, p.goal) && (!p.goal.runway || puzzleTurn(s) >= p.turns)) return { result: 'win' };
@@ -653,7 +704,7 @@
     setDeterministic(on) { deterministic = !!on; },
     isDeterministic: () => deterministic,
     puzzleStart, puzzleTurn, puzzleStatus, puzzleStep, goalMet, stageReached, riskyChoice,
-    newGame, migrate, applyFx, sponsorBonus, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
+    newGame, migrate, applyFx, sponsorBonus, pivotRank, switchClass, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor, gateOdds,
   };
   BR.engine.setDifficulty('standard');

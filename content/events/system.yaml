@@ -16,6 +16,12 @@
           Three weeks of stress and a dozen coffees later, you land somewhere new. Some of your
           program work follows you, some does not.
         effects: {hop: 0.5, rep: -4, energy: -10, network: 1}
+    - label: "Use the layoff to change fields"
+      result:
+        text: >-
+          If you are starting over anyway, why not start somewhere new? You spend the severance months retooling,
+          and take a role in a different function. Your skills and your name come with you.
+        effects: {hop: 0.5, rep: -6, energy: -10, network: 1, pivot: 1}
     - label: "Help with a bridge financing to keep the doors open"
       check: {skill: business, dc: 14}
       success:

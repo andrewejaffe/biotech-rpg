@@ -17,7 +17,8 @@ OUT = os.path.join(ROOT, 'static', 'gen', 'content.js')
 
 SKILLS = {'science', 'data', 'clinical', 'network', 'leadership', 'business'}
 CHECK_SKILLS = SKILLS | {'technical'}
-EFFECTS = SKILLS | {'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop'}
+EFFECTS = SKILLS | {'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop',
+                    'pivot'}
 TRACKS = {'bench', 'data', 'clinical', 'business'}
 WHEN = {'after', 'program_at_least', 'program_below', 'marketed', 'failed_before', 'all', 'any'}
 EVENT_KEYS = {'id', 'title', 'art', 'track', 'unlock', 'phase', 'ranks', 'weight', 'once', 'when', 'text', 'choices'}

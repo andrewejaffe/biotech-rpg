@@ -28,6 +28,8 @@ function smartFocus(s) {
     const want = pickIfOpen(map[needSkill.label]);
     if (want) return want;
   }
+  // Only reputation missing: raise your profile (not twice in a row, when it is worth half), otherwise push the program.
+  if (reqs.length && reqs.every((r) => r.label === 'Reputation') && menu.includes('profile') && s.lastProfile !== s.quarter - 1) return 'profile';
   if (reqs.find((r) => r.stage) || s.runway > 25) return 'program';
   return s.runway < 25 ? (pickIfOpen('biz') || 'program') : 'program';
 }
@@ -93,7 +95,7 @@ function validateContent() {
   const errs = [];
   const ids = new Set();
   const checkStats = new Set([...E.SKILLS, 'technical']);
-  const fxKeys = new Set([...E.SKILLS, 'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop']);
+  const fxKeys = new Set([...E.SKILLS, 'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop', 'pivot']);
   const setFlags = new Set();
   const readFlags = new Set();
   const fxOf = (where, fx) => {

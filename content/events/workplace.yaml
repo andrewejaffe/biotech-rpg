@@ -1272,3 +1272,252 @@
           Reasonably, they have other priorities. You spend your first evening hunting for zip-top bags in labs you
           cannot get into.
         effects: {energy: -10}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: internal_transfer
+  title: "A Role Opens Across the Hall"
+  art: handshake
+  ranks: [1, 4]
+  weight: 0.6
+  once: true
+  text: >-
+    A director in another function has watched you work on a cross-functional team for a year. Over coffee she
+    says, "I have an opening, and I think you'd be good at it. It's a different job. It's not a different company."
+  choices:
+    - label: "Take the transfer and change fields"
+      result:
+        text: >-
+          The paperwork takes a month. The learning curve takes longer. But you already know everyone, and the
+          company already knows you.
+        effects: {rep: 3, network: 1, energy: -6, pivot: 1}
+    - label: "Stay, but ask for a stretch project with her team"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A six-month joint project, with your name on it in both functions. You learn a lot about how the other
+          half lives.
+        effects: {rep: 5, network: 1, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          Your manager hears about it secondhand and is not pleased. The project goes to someone else.
+        effects: {rep: -2, energy: -4}
+    - label: "Thank her and stay where you are"
+      result:
+        text: >-
+          She understands. She also remembers that you said no.
+        effects: {energy: 2}
+
+- id: rotation_program
+  title: "The Rotation Program"
+  art: plane
+  ranks: [0, 2]
+  weight: 0.6
+  once: true
+  text: >-
+    HR launches a rotation program: six months in a different function, then back to your old job. Spots are
+    limited, managers have to sign off, and nobody is quite sure what happens if you like the other job better.
+  choices:
+    - label: "Apply, and stay if it fits better"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          You love it. At the end of six months both managers agree you should stay. You change fields with a
+          running start.
+        effects: {rep: 4, network: 1, pivot: 1}
+      failure:
+        text: >-
+          Your manager declines to sign: "Not this cycle." Maybe next year.
+        effects: {energy: -4}
+    - label: "Apply, then come back with new skills"
+      result:
+        text: >-
+          Six months of seeing your work from the other side. You come back understanding why your requests always
+          took so long.
+        effects: {network: 1, rep: 3, energy: -6}
+    - label: "Skip it; the work here won't wait"
+      result:
+        text: >-
+          You hit your milestones. The people who rotated come back with networks you don't have.
+        effects: {program: 1}
+
+- id: interim_role
+  title: "Interim, Indefinitely"
+  art: boardroom
+  ranks: [2, 5]
+  text: >-
+    Your manager leaves. You are asked to "step in on an interim basis" while they search for a replacement. Nine
+    months later you are doing the job, without the title, without the pay, and the search is "ongoing".
+  choices:
+    - label: "Ask directly: make it permanent, or set an end date"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          You bring a list of what you have delivered in the role. A week later, the search is canceled and the job
+          is yours, retroactive to the start of the quarter.
+        effects: {rep: 9, leadership: 1, energy: -6}
+      failure:
+        text: >-
+          "We really appreciate your flexibility." The search goes on, and so do you.
+        effects: {rep: 1, energy: -10}
+    - label: "Do the job so well the search becomes pointless"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Two big deliverables on time, a team that is happier than before. The external candidates all look like
+          a step down. You get the role.
+        effects: {rep: 8, program: 2, energy: -14}
+      failure:
+        text: >-
+          You do two jobs at once and both slip a little. An external hire starts in the spring.
+        effects: {rep: -2, energy: -16}
+    - label: "Quietly start interviewing elsewhere"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          An offer arrives for the title you have been doing for free. Your company counters within a day. Funny
+          how that works.
+        effects: {rep: 6, network: 1, energy: -6}
+      failure:
+        text: >-
+          The market is slow. You keep doing the interim job, now slightly resentful.
+        effects: {energy: -8}
+
+- id: exit_interview
+  title: "The Exit Interview"
+  art: document
+  ranks: [1, 6]
+  weight: 0.7
+  text: >-
+    A respected colleague is leaving, and asks whether they should be honest in their exit interview about why. The
+    reason is a manager everyone has quietly complained about for two years.
+  choices:
+    - label: "Encourage them to be specific, factual and calm"
+      result:
+        text: >-
+          They are. Three months later the manager is "moving to an individual contributor role". Two people
+          thank you, without saying for what.
+        effects: {rep: 4, leadership: 1}
+    - label: "Suggest they keep it vague and protect the reference"
+      result:
+        text: >-
+          Sensible advice. Nothing changes, and the next person to leave gives the same reason.
+        effects: {network: 1}
+    - label: "Raise it yourself, with HR, before more people leave"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          You bring the turnover numbers and the pattern, not gossip. HR acts. You become, quietly, someone people
+          trust.
+        effects: {rep: 7, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          HR thanks you and does nothing. The manager learns who went to HR.
+        effects: {rep: -4, energy: -8}
+
+- id: visa_candidate
+  title: "The Best Candidate Needs a Visa"
+  art: document
+  ranks: [3, 6]
+  text: >-
+    You have found the right hire after four months of searching. They need visa sponsorship. HR says the process
+    is expensive, slow and "not something we usually do for this level".
+  choices:
+    - label: "Make the business case for sponsorship"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Four more months without the role would cost more than the lawyers. HR agrees. Your hire starts in the
+          spring and is excellent.
+        effects: {rep: 6, business: 1, program: 2, runway: -1}
+      failure:
+        text: >-
+          HR declines. The candidate takes an offer from a company that sponsors without a fight.
+        effects: {rep: -1, energy: -6}
+    - label: "Hire them through a partner company in their country for now"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          A contractor arrangement through a trusted partner. Not perfect, but they start in three weeks.
+        effects: {rep: 4, network: 1, program: 1}
+      failure:
+        text: >-
+          The arrangement is tangled in tax questions for months.
+        effects: {energy: -8}
+    - label: "Restart the search"
+      result:
+        text: >-
+          Another four months. The second-best candidate is fine.
+        effects: {program: -1, energy: -4}
+
+- id: poached_team
+  title: "They Hired Your Whole Team"
+  art: building
+  ranks: [3, 6]
+  once: true
+  text: >-
+    A well-funded competitor opens a site nearby. In one month, three of your six scientists resign to join it,
+    each for twenty percent more money. The other three are taking recruiter calls.
+  choices:
+    - label: "Sit down with each person who's left and find out what they need"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          It is not only the money: it is the title and the scope. You fix both for two of them, and the third
+          gets a raise. All three stay.
+        effects: {rep: 7, leadership: 1, runway: -2, energy: -8}
+      failure:
+        text: >-
+          One more resigns. You keep two, and start hiring.
+        effects: {program: -3, energy: -10}
+    - label: "Get retention packages approved across the team"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Finance agrees: replacing a scientist costs a year of salary. The packages go out within a week.
+        effects: {rep: 5, business: 1, runway: -4}
+      failure:
+        text: >-
+          "We can't set a precedent." Two more resign.
+        effects: {program: -4, energy: -8}
+    - label: "Wish them well and rebuild"
+      result:
+        text: >-
+          You hire well, but the program loses most of a year.
+        effects: {program: -5, network: 1}
+
+- id: all_hands_question
+  title: "The Upvoted Question"
+  art: boardroom
+  ranks: [4, 6]
+  text: >-
+    At the all-hands, the anonymous Q&A tool shows one question with 214 upvotes: "Are more layoffs coming?" The
+    CEO looks at you. You are the senior leader on stage.
+  choices:
+    - label: "Answer honestly about what you know and what you don't"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          "No layoffs are planned. Here is our runway, here is what would change that, and I'll tell you first if
+          it does." The room exhales. Trust is a slow asset and you just added to it.
+        effects: {rep: 8, leadership: 1}
+      failure:
+        text: >-
+          Your answer is careful enough to sound evasive. The chat fills up with skeptical emoji.
+        effects: {rep: -4}
+    - label: "Hand it back to the CEO"
+      result:
+        text: >-
+          The CEO gives the answer the lawyers wrote. Nobody believes it, but nobody blames you either.
+        effects: {rep: -1}
+    - label: "Promise a follow-up with real numbers next week"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          The follow-up is clear and specific: cash, milestones, the next financing. Attrition drops the following
+          quarter.
+        effects: {rep: 6, business: 1, energy: -6}
+      failure:
+        text: >-
+          The follow-up slips two weeks, which reads exactly how you'd fear.
+        effects: {rep: -3, energy: -4}

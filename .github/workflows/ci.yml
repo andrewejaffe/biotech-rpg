@@ -37,6 +37,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Every browser script parses (the game checks don't load ui.js)
+        run: for f in static/js/*.js; do node --check "$f"; done
+
       - name: Game checks (content, careers, balance, puzzles)
         run: node tools/ci_check.js
 

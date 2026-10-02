@@ -1647,3 +1647,162 @@
         text: >-
           The team works nights for a month. You miss by two weeks, and everyone is exhausted.
         effects: {program: 2, energy: -18}
+
+# ---- Batch 2: more everyday industry situations.
+
+- id: screen_failures
+  title: "Seventy Percent Screen Failure"
+  art: document
+  track: clinical
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    Sites are finding patients, but seven out of ten fail screening. The culprit is one lab cutoff in the inclusion
+    criteria, set tighter than anything in the standard of care. Enrollment is a year behind plan.
+  choices:
+    - label: "Build the case for a protocol amendment"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          The data show the cutoff excludes patients who would be safe and likely to benefit. The amendment goes
+          through ethics committees in two months. Screen failures fall by half.
+        effects: {rep: 7, clinical: 1, program: 3, energy: -10}
+      failure:
+        text: >-
+          The medical monitor won't support it. Enrollment crawls on.
+        effects: {program: -1, energy: -8}
+    - label: "Add sites with large pools of eligible patients"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Four new sites at big referral centers. Enrollment recovers, at a price.
+        effects: {rep: 4, network: 1, program: 2, runway: -4}
+      failure:
+        text: >-
+          The new sites take six months to activate and enroll two patients between them.
+        effects: {runway: -4, energy: -6}
+    - label: "Keep going and hope"
+      result:
+        text: >-
+          The trial finishes eighteen months late.
+        effects: {program: -3}
+
+- id: dose_card_typo
+  title: "The Dosing Card Typo"
+  art: pill
+  track: clinical
+  phase: clinical
+  ranks: [0, 3]
+  text: >-
+    Reviewing the pharmacy manual for a new site, you notice the dosing card says "mg/kg" where the protocol says
+    "mg". For the heaviest patients, that is a seventy-fold difference. The first patient at the site doses next
+    week.
+  choices:
+    - label: "Stop and escalate it to the study lead today"
+      result:
+        text: >-
+          The card is corrected and re-sent to every site the same afternoon. It is added to the lessons-learned
+          slide with your name on it, in a good way.
+        effects: {rep: 7, clinical: 1}
+    - label: "Call the site pharmacist directly and walk them through it"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          The pharmacist had already noticed and was about to ask. Together you fix it, and you escalate the
+          root cause too.
+        effects: {rep: 5, network: 1, clinical: 1}
+      failure:
+        text: >-
+          You reach voicemail three times. You end up escalating anyway, two days later than you'd like.
+        effects: {rep: 2, energy: -6}
+    - label: "Assume the pharmacist will follow the protocol, not the card"
+      check: {skill: clinical, dc: 17}
+      success:
+        text: >-
+          They do. Someone else finds the typo a month later.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          They follow the card. The patient is fine after a scare, the trial is paused, and the investigation
+          asks who saw the card.
+        effects: {rep: -12, program: -5, integrity: 1}
+
+- id: home_visits
+  title: "The Home Nursing Vendor"
+  art: phone
+  track: clinical
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    To make the trial easier for patients, some visits will be done at home by a nursing vendor. In the first
+    month, the vendor misses four visit windows, ships two blood samples at the wrong temperature, and sends a nurse
+    to the wrong state.
+  choices:
+    - label: "Put the vendor on a corrective plan with weekly metrics"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Named coordinators, a scheduling buffer and a weekly scorecard. By month three, home visits beat the
+          clinic on every metric.
+        effects: {rep: 6, clinical: 1, program: 2, energy: -8}
+      failure:
+        text: >-
+          The scorecard improves. The visits don't.
+        effects: {energy: -8}
+    - label: "Move the home visits back to the sites"
+      result:
+        text: >-
+          Reliable, and harder on the patients. Two drop out because of the travel.
+        effects: {program: -1, rep: 1}
+    - label: "Negotiate a vendor switch mid-study"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A better vendor, a service credit from the old one, and no gap in visits.
+        effects: {rep: 5, business: 1, runway: 1}
+      failure:
+        text: >-
+          The transition takes three months, and the gap shows in the data.
+        effects: {program: -2, runway: -2, energy: -8}
+
+- id: mock_inspection
+  title: "The Mock Inspection"
+  art: document
+  phase: late
+  ranks: [1, 5]
+  text: >-
+    Before the real inspection, the company hires former inspectors to run a mock one. On day one they ask for the
+    training records of everyone who touched the pivotal study. Twelve are missing.
+  choices:
+    - label: "Lead the cleanup and a fix for the training system"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          All twelve found or remediated in a week, and a monthly check so it doesn't happen again. The real
+          inspection asks for the same records and gets them in ten minutes.
+        effects: {rep: 7, leadership: 1, program: 2, energy: -10}
+      failure:
+        text: >-
+          You find nine. The remaining three become a finding in the mock report.
+        effects: {rep: 1, energy: -10}
+    - label: "Coach the team on how to answer inspector questions"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Answer the question asked, show the document, stop talking. The team is calm and precise when the real
+          inspectors arrive.
+        effects: {rep: 5, clinical: 1}
+      failure:
+        text: >-
+          The coaching makes everyone more nervous, not less.
+        effects: {energy: -6}
+    - label: "Backdate the missing training records"
+      check: {skill: network, dc: 18}
+      success:
+        text: >-
+          Nobody notices the file timestamps. You know.
+        effects: {program: 1}
+      failure:
+        text: >-
+          The real inspectors check the audit trail. Backdated records are the worst kind of finding.
+        effects: {rep: -14, program: -4, integrity: 1}

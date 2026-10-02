@@ -30,6 +30,7 @@ backgrounds:
       biz: 16
       fundraise: 16
       program: 14
+      profile: 12
     perk:
       name: Golden Hands
       desc: +1 to Science checks. Bench Work moves the program forward twice as much.
@@ -58,6 +59,7 @@ backgrounds:
       biz: 16
       fundraise: 16
       program: 14
+      profile: 12
     perk:
       name: Signal in the Noise
       desc: +1 to Data checks. Crunching Data moves the program forward twice as much.
@@ -73,7 +75,7 @@ backgrounds:
       leadership: 2
       business: 3
     signature: business
-    repMult: 0.94
+    repMult: 0.9
     core:
     - biz
     - network
@@ -87,6 +89,7 @@ backgrounds:
       biz: 8
       fundraise: 10
       program: 14
+      profile: 10
     perk:
       name: Deal Maker
       desc: +1 to Business checks. Business Development and Fundraising bring in extra runway.
@@ -103,7 +106,7 @@ backgrounds:
       leadership: 1
       business: 1
     signature: clinical
-    repMult: 1.06
+    repMult: 1.15
     core:
     - clinical
     costs:
@@ -115,6 +118,7 @@ backgrounds:
       biz: 16
       fundraise: 16
       program: 14
+      profile: 12
     perk:
       name: Bedside Manner
       desc: +1 to Clinical checks. Clinical Work moves the program forward twice as much.
@@ -390,7 +394,7 @@ ladders:
       clinical: 9
       leadership: 6
       science: 4
-    stage: 3
+    stage: 2
     art: boardroom
     blurb: You design the trials now, not just run them. Endpoints keep you up at night.
   - title: VP, Clinical Development
@@ -399,7 +403,8 @@ ladders:
       clinical: 11
       leadership: 9
       network: 6
-    stage: 4
+      business: 7
+    stage: 3
     art: building
     blurb: You speak to regulators as often as you speak to your family. Both conversations involve paperwork.
   - title: Chief Medical Officer
@@ -407,9 +412,9 @@ ladders:
     req:
       clinical: 13
       leadership: 12
-      business: 9
+      business: 12
       network: 9
-    stage: 5
+    stage: 4
     art: trophy
     blurb: The patients, the doctors, and the FDA all have your phone number. Only one of them calls at 2 AM.
   - title: CEO
@@ -423,7 +428,8 @@ ladders:
     blurb: The buck stops here. So does the cash burn.
 # difficulties: tuning overrides TUNING in engine.js. repScale scales reputation gains, penaltyScale setbacks,
 #   dcOffset is added to every check, sponsor is the share of the next role's reputation gap a sponsor adds each
-#   quarter once everything else for that role is met. Calibrate with tools/simulate.js.
+#   quarter once everything else for that role is met, reqAdd is added to every ladder skill requirement.
+#   Other levers (training odds, Raise Your Profile) are in TUNING in engine.js. Calibrate with tools/simulate.js.
 difficulties:
   relaxed:
     label: Relaxed
@@ -437,23 +443,25 @@ difficulties:
     blurb: The intended challenge. A career to the top takes twenty-five years or more, and sloppy choices cost you
       the corner office.
     tuning:
-      repScale: 0.375
+      repScale: 0.37
       penaltyScale: 1.8
       dcOffset: 1
       sponsor: 0.04
+      reqAdd: 1
   hard:
     label: Hard
     blurb: For people who read every option. Checks are tougher, mistakes cost more, and the clock is unforgiving.
     tuning:
-      repScale: 0.36
+      repScale: 0.32
       penaltyScale: 2.1
-      dcOffset: 2
+      dcOffset: 3
       sponsor: 0.04
+      reqAdd: 1
   # Situational Awareness puzzles were solved under these rules; keep them fixed so the puzzles stay correct.
   puzzle:
     label: Puzzle
     hidden: true
-    tuning:
+    tuning:  # (training always sticks and Raise Your Profile is not offered in puzzles; see engine.js)
       repScale: 0.525
       dcOffset: 1
       repMult: {bench: 0.99, data: 0.972, clinical: 1, business: 1.078}
