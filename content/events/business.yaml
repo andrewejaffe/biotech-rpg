@@ -1379,3 +1379,159 @@
         text: >-
           The data do speak, eight months later. A cheaper financing in the meantime costs some dilution.
         effects: {runway: -3}
+
+# ---- Batch 3: early-career analysis and senior financing decisions.
+
+- id: cda_backlog
+  title: "Forty Unsigned CDAs"
+  art: document
+  track: business
+  ranks: [0, 2]
+  text: >-
+    Forty confidentiality agreements are waiting on legal, and every partnering conversation is stuck behind one.
+    Legal is two people. A partner has said they will talk to someone else if theirs isn't signed by Friday.
+  choices:
+    - label: "Draft a standard template legal can approve once"
+      check: {skill: business, dc: 10}
+      success:
+        text: >-
+          Legal approves the template with two edits. Thirty-one of the forty go out the same week on standard
+          terms.
+        effects: {rep: 6, business: 1, runway: 1}
+      failure:
+        text: >-
+          Every partner wants their own paper anyway. A few move faster.
+        effects: {rep: 1, energy: -4}
+    - label: "Ask the in-house counsel which ones to prioritize"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The urgent one is signed Thursday. Counsel starts copying you on the queue.
+        effects: {rep: 4, network: 1}
+      failure:
+        text: >-
+          Counsel is underwater and says so. Friday passes.
+        effects: {energy: -4}
+    - label: "Sign the urgent one yourself; you're fairly sure you're allowed"
+      check: {skill: business, dc: 17}
+      success:
+        text: >-
+          You were, as it turns out, just barely. Legal asks you not to do it again.
+        effects: {rep: 1}
+      failure:
+        text: >-
+          You weren't. The agreement has a clause legal would never have accepted, and the general counsel has to
+          renegotiate it.
+        effects: {rep: -9, integrity: 1}
+
+- id: reverse_merger_pitch
+  title: "The Shell Company"
+  art: boardroom
+  track: business
+  ranks: [5, 6]
+  text: >-
+    A banker proposes merging into a public company whose own drug failed last year and which is now mostly cash and
+    a stock ticker. You would be public in four months, without an IPO roadshow. The shell's shareholders would own
+    a quarter of the combined company.
+  choices:
+    - label: "Diligence the shell hard: its liabilities, its shareholders, its cash"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          Clean books and real cash. You negotiate the shell's stake down to a fifth and go public with money in the
+          bank.
+        effects: {rep: 10, business: 1, runway: 18}
+      failure:
+        text: >-
+          You find an unresolved lawsuit and walk away, poorer by a quarter of legal fees.
+        effects: {runway: -3, energy: -10}
+    - label: "Ask your board and lead investors what they really want"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          They want liquidity and a fair price, not speed. You run a proper crossover round instead, and it closes.
+        effects: {rep: 8, leadership: 1, runway: 12}
+      failure:
+        text: >-
+          The board splits evenly. The decision takes a quarter.
+        effects: {energy: -8}
+    - label: "Take the deal as offered"
+      result:
+        text: >-
+          Public in four months. The shell's shareholders sell on day one and the stock halves.
+        effects: {runway: 15, rep: -6}
+
+- id: competitor_poster
+  title: "The Competitor's Poster"
+  art: chart
+  track: business
+  ranks: [0, 2]
+  text: >-
+    At a scientific conference you find a poster from your closest competitor, with dose-response data nobody has
+    published. Your manager wants a competitive summary tonight. Photography of posters is not allowed, and there is
+    a sign saying so.
+  choices:
+    - label: "Read it carefully, ask the presenter questions, and write it up from notes"
+      check: {skill: business, dc: 11}
+      success:
+        text: >-
+          Your summary says what the data show, what they don't, and what it means for your program. It gets
+          forwarded to the executive team with your name on it.
+        effects: {rep: 7, business: 1}
+      failure:
+        text: >-
+          Your notes miss the key dose. The summary is vaguer than you'd like.
+        effects: {rep: 1, energy: -4}
+    - label: "Ask your own scientists at the conference what they make of it"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A chemist on your team spots that their compound loses activity at higher doses. That one line makes the
+          summary.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          Everyone is at a different session. You write it up alone.
+        effects: {energy: -4}
+    - label: "Take a quick photo when nobody is looking"
+      check: {skill: network, dc: 17}
+      success:
+        text: >-
+          Nobody sees. The photo sits in your phone, and you never quite feel right about using it.
+        effects: {rep: 1}
+      failure:
+        text: >-
+          The presenter sees, and so does the session chair. The conference contacts your company.
+        effects: {rep: -9, integrity: 1}
+
+- id: review_voucher
+  title: "The Voucher"
+  art: money
+  track: business
+  ranks: [5, 6]
+  once: true
+  when: {marketed: true}
+  text: >-
+    With the approval came a priority review voucher, which shortens the FDA review of any future drug by four months.
+    It can be sold. Larger companies pay a great deal for them, and two have already called.
+  choices:
+    - label: "Run a quiet auction among every likely buyer"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          Four bidders, a price at the top of the recent range, and the cash funds two years of research.
+        effects: {rep: 10, business: 1, runway: 25}
+      failure:
+        text: >-
+          The bidders compare notes. You sell for an ordinary price, which is still a lot of money.
+        effects: {runway: 15, energy: -6}
+    - label: "Keep it for your own next program"
+      result:
+        text: >-
+          Four months off your next review. The board debates for an hour whether that is worth the cash.
+        effects: {pipeline: 6, rep: 2}
+    - label: "Sell it to the first caller and move on"
+      result:
+        text: >-
+          Fast and fine. A month later a similar voucher sells for a third more.
+        effects: {runway: 14}

@@ -901,3 +901,119 @@
         text: >-
           "We are not able to accommodate this request."
         effects: {energy: -4}
+
+# ---- Batch 3: more manufacturing and CMC.
+
+- id: humidity_excursion
+  title: "The Humidity Excursion"
+  art: freezer
+  phase: translation
+  ranks: [1, 4]
+  text: >-
+    Over the weekend the stability chamber holding your six-month samples ran at 85% humidity instead of 75% for
+    nineteen hours. The six-month timepoint goes into the IND. Facilities has already reset the chamber.
+  choices:
+    - label: "Assess the impact scientifically and document it as a deviation"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          Nineteen hours at higher humidity is small next to six months, and the data from the accelerated condition
+          back that up. QA approves your assessment, and the timepoint stands.
+        effects: {rep: 7, program: 1}
+      failure:
+        text: >-
+          QA isn't convinced. You start a repeat study and the IND waits for it.
+        effects: {program: -2, energy: -8}
+    - label: "Ask the stability lab how they have handled excursions before"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          They have a procedure for exactly this, with precedents. A clean deviation report in two days.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          Nobody remembers a previous excursion. You write the procedure as well as the report.
+        effects: {energy: -8}
+    - label: "Pull the samples on schedule and don't mention it"
+      check: {skill: technical, dc: 18}
+      success:
+        text: >-
+          The data look fine. The chamber log is still there, waiting for an inspector.
+        effects: {program: 1}
+      failure:
+        text: >-
+          QA reviews the chamber logs before release, as it always does. An undocumented excursion is a serious
+          finding.
+        effects: {rep: -12, program: -3, integrity: 1}
+
+- id: cdmo_tech_transfer
+  title: "It Worked in Our Lab"
+  art: flask
+  phase: translation
+  ranks: [2, 5]
+  text: >-
+    The contract manufacturer has run your synthesis three times at scale. Your lab gets 82% yield; they get 51%, and
+    an impurity your lab never saw. Clinical supply is due in four months.
+  choices:
+    - label: "Fly out and work the process with their chemists on the plant floor"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Their reactor heats more slowly than your flask. A change to the addition rate fixes the yield and the
+          impurity with it.
+        effects: {rep: 8, program: 2, energy: -12}
+      failure:
+        text: >-
+          A week on site improves yield to 60%. Better, not good.
+        effects: {program: -1, energy: -12}
+    - label: "Use the contract's milestones to get their best people on it"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          Their senior process chemist is assigned the next day. The fix comes from their side, on their dime.
+        effects: {rep: 6, business: 1, program: 1}
+      failure:
+        text: >-
+          The contract is vaguer than you thought about whose problem this is.
+        effects: {runway: -3, energy: -6}
+    - label: "Move the work to a different manufacturer"
+      result:
+        text: >-
+          Six months of transfer work starts over. The new site gets 79%.
+        effects: {runway: -6, program: -3}
+
+- id: new_polymorph
+  title: "A New Crystal Form"
+  art: flask
+  phase: translation
+  ranks: [2, 5]
+  text: >-
+    A batch of your drug substance came out with a different crystal form: more stable, and much less soluble. Once a
+    more stable form appears, it can turn up in every later batch whether you want it to or not.
+  choices:
+    - label: "Characterize both forms and find conditions that control which one forms"
+      check: {skill: science, dc: 15}
+      success:
+        text: >-
+          You find the seeding and temperature window that gives the form you want, every time, and switch the
+          formulation to tolerate the other if it appears.
+        effects: {rep: 9, science: 1, program: 2, energy: -10}
+      failure:
+        text: >-
+          The new form keeps appearing. The formulation team starts over with the less soluble form.
+        effects: {program: -3, energy: -10}
+    - label: "File a patent on the new form, then work the problem"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A new patent extends your protection by years, whatever the chemistry does.
+        effects: {rep: 7, business: 1, runway: 3}
+      failure:
+        text: >-
+          A competitor's earlier patent already covers that form. Back to the chemistry.
+        effects: {energy: -6}
+    - label: "Hope it was a one-off batch"
+      result:
+        text: >-
+          It wasn't. Three months later, every batch is the new form.
+        effects: {program: -4, rep: -2}

@@ -2199,3 +2199,120 @@
         text: >-
           A sensible decision, and next cycle's version is much better. The program waits for its money.
         effects: {runway: -1}
+
+# ---- Batch 3: more first-years-in-the-lab situations.
+
+- id: ghost_bands
+  title: "Ghost Bands"
+  art: tubes
+  track: bench
+  phase: discovery
+  ranks: [0, 1]
+  text: >-
+    Your western blot shows the band you expected, plus two more nobody can explain. Lab meeting is Thursday. The
+    figure would look much cleaner cropped to the one band that matters.
+  choices:
+    - label: "Validate the antibody with a knockdown control before presenting"
+      check: {skill: science, dc: 11}
+      success:
+        text: >-
+          The extra bands disappear with the knockdown: they're real isoforms. Your slide becomes the most
+          interesting one of the meeting.
+        effects: {rep: 6, science: 1, program: 1, energy: -8}
+      failure:
+        text: >-
+          The control doesn't work either. You present the full blot with honest question marks.
+        effects: {rep: 1, energy: -8}
+    - label: "Ask the postdoc who has used this antibody for years"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          "Oh, that antibody. The lower band is a degradation product. Add more protease inhibitor." It works.
+        effects: {rep: 4, network: 1, science: 1}
+      failure:
+        text: >-
+          The postdoc has never seen the extra bands and is now as puzzled as you.
+        effects: {energy: -3}
+    - label: "Crop to the band that matters"
+      check: {skill: science, dc: 17}
+      success:
+        text: >-
+          Nobody asks. The question stays in your notebook, unanswered.
+        effects: {rep: 1}
+      failure:
+        text: >-
+          A sharp-eyed colleague asks to see the full membrane. The room goes quiet, and the PI schedules a
+          conversation about image integrity.
+        effects: {rep: -10, integrity: 1}
+
+- id: hood_calendar
+  title: "The Hood Calendar"
+  art: bench
+  track: bench
+  ranks: [0, 2]
+  text: >-
+    The tissue culture hood sign-up sheet shows one senior scientist booked from 9 to 5, every weekday, for the next
+    month. They use it for about two hours a day. Your cells need passaging tomorrow.
+  choices:
+    - label: "Ask them directly if you can share the unused hours"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          They had no idea the booking blocked everyone. They cut it to mornings and apologize to the lab.
+        effects: {rep: 4, network: 1}
+      failure:
+        text: >-
+          "I might need it." They might not. You don't get it.
+        effects: {energy: -4}
+    - label: "Propose a fair booking rule at lab meeting"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          Two-hour blocks, released if unused after fifteen minutes. Everyone's cells are happier.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The discussion turns into a half-hour argument about who left the aspirator full.
+        effects: {rep: 1, energy: -6}
+    - label: "Come in at 6 AM before anyone else"
+      result:
+        text: >-
+          Your cells are passaged on time, and you learn what the building sounds like empty.
+        effects: {science: 1, energy: -12}
+
+- id: out_of_calibration
+  title: "Out of Calibration"
+  art: tubes
+  track: bench
+  ranks: [0, 2]
+  text: >-
+    The annual pipette calibration report comes back: your favorite P20 has been delivering 8% too little. You've
+    used it for every dose-response curve in the past two months.
+  choices:
+    - label: "Re-run the key experiments with a calibrated pipette"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          The repeat curves shift a little and the conclusions hold. You attach both to the report, and your
+          manager notices.
+        effects: {rep: 6, science: 1, program: 1, energy: -12}
+      failure:
+        text: >-
+          One curve moves enough to change the potency ranking. Good that you checked.
+        effects: {rep: 3, program: -1, energy: -12}
+    - label: "Estimate how much an 8% volume error changes each result"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          A short analysis shows the error cancels out in the ratios that matter. Only two experiments need
+          repeating.
+        effects: {rep: 5, data: 1, energy: -4}
+      failure:
+        text: >-
+          The math gets complicated and the answer is "it depends". You re-run everything anyway.
+        effects: {energy: -10}
+    - label: "Say nothing; the error is probably small"
+      result:
+        text: >-
+          Probably. A year later someone else can't reproduce one of your curves, and nobody can say why.
+        effects: {rep: -4}

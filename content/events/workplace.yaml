@@ -1521,3 +1521,141 @@
         text: >-
           The follow-up slips two weeks, which reads exactly how you'd fear.
         effects: {rep: -3, energy: -4}
+
+# ---- Batch 3: more everyday working life.
+
+- id: self_review
+  title: "Write Your Own Review"
+  art: document
+  ranks: [0, 6]
+  text: >-
+    Annual self-assessments are due tomorrow. The form asks you to rate yourself on five values, describe your
+    impact, and suggest your own development goals. Your manager will copy most of it into their review of you.
+  choices:
+    - label: "Quantify what you delivered: programs moved, problems fixed, people helped"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          Specific, measured and short. Your manager uses it nearly word for word, and it shows up in calibration.
+        effects: {rep: 6}
+      failure:
+        text: >-
+          You undercount half of what you did. Next year you'll keep notes.
+        effects: {rep: 1, energy: -4}
+    - label: "Ask two colleagues what they would say you did well"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          They remember things you had forgotten. Your review is better for it, and so is your week.
+        effects: {rep: 5, network: 1, energy: 4}
+      failure:
+        text: >-
+          Both are also writing their reviews tonight. No replies.
+        effects: {energy: -2}
+    - label: "Copy last year's and change the dates"
+      result:
+        text: >-
+          Your manager notices. "Same goals as last year?"
+        effects: {rep: -2, energy: 6}
+
+- id: vendor_lunch
+  title: "The Free Lunch"
+  art: coffee
+  ranks: [0, 4]
+  text: >-
+    A sales rep for a lab automation platform is hosting a lunch-and-learn: excellent sandwiches, a demo, and a
+    request at the end for an introduction to whoever controls the budget.
+  choices:
+    - label: "Ask hard questions in the demo, then decide whether the intro is worth it"
+      check: {skill: technical, dc: 12}
+      success:
+        text: >-
+          The platform really would cut a week off your assay cycle. You make the introduction with a clear case,
+          and it gets bought.
+        effects: {rep: 6, program: 1}
+      failure:
+        text: >-
+          You can't tell whether it would help. You eat a sandwich and say you'll think about it.
+        effects: {energy: 2}
+    - label: "Make the introduction; it's only polite"
+      result:
+        text: >-
+          Your manager now gets three emails a week from the rep and knows exactly who to thank.
+        effects: {rep: -2, network: 1}
+    - label: "Take a sandwich and slip out before the pitch"
+      result:
+        text: >-
+          A very good sandwich.
+        effects: {energy: 4}
+
+- id: back_from_leave
+  title: "Coming Back"
+  art: coffee
+  ranks: [2, 5]
+  text: >-
+    A colleague returns from four months of parental leave and finds that their project was quietly given to someone
+    else "temporarily". They ask you, as someone senior who was around, what happened.
+  choices:
+    - label: "Help them make the case to get the project back"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You help them set out what they built and what they would do next. Their manager agrees, and the
+          temporary owner is relieved to hand it back.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The project stays reassigned. They get a new one, and they remember who helped.
+        effects: {rep: 3, energy: -6}
+    - label: "Raise the pattern with HR so it stops happening"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          HR writes a return-from-leave policy that guarantees people come back to their work. Several people thank
+          you quietly.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          HR says it will look into it, and looks into it for a long time.
+        effects: {energy: -4}
+    - label: "Stay out of it"
+      result:
+        text: >-
+          They leave six months later, to a company that kept their job.
+        effects: {rep: -2}
+
+- id: hackathon
+  title: "The Hackathon"
+  art: coffee
+  ranks: [0, 3]
+  text: >-
+    The company is holding its first hackathon: forty-eight hours, any idea, pizza provided. The winning project gets
+    a quarter of real resources.
+  choices:
+    - label: "Build the tool you have wished existed for a year"
+      check: {skill: data, dc: 11}
+      success:
+        text: >-
+          A sample tracker that actually knows where every sample is. It wins, and three teams adopt it the next
+          week.
+        effects: {rep: 8, data: 1, program: 1, energy: -12}
+      failure:
+        text: >-
+          It almost works. The demo crashes on stage, which people find endearing.
+        effects: {rep: 2, energy: -12}
+    - label: "Pull a team together across departments"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          A chemist, a clinician and two data scientists, who had never met, build something none of them could
+          alone. You get noticed for the team as much as the idea.
+        effects: {rep: 6, leadership: 1, network: 1, energy: -10}
+      failure:
+        text: >-
+          The team argues about the idea for a day and a half. Good pizza, though.
+        effects: {network: 1, energy: -10}
+    - label: "Skip it and have a real weekend"
+      result:
+        text: >-
+          Monday, everyone is exhausted and you are not.
+        effects: {energy: 10}

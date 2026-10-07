@@ -1485,3 +1485,114 @@
           The tables match last year's. Nobody knows why the number is what it is, and that is now your problem
           too.
         effects: {energy: 2}
+
+# ---- Batch 3: more first-years-in-data situations.
+
+- id: gene_names_dates
+  title: "SEPT2 Became a Date"
+  art: chart
+  track: data
+  ranks: [0, 2]
+  text: >-
+    A collaborator's spreadsheet of hit genes has passed through a spreadsheet program that helpfully turned SEPT2,
+    MARCH1 and DEC1 into dates. The list feeds the target prioritization meeting on Monday.
+  choices:
+    - label: "Fix the list and add an automatic check to the team's import pipeline"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The check catches the same problem in three older datasets. The pipeline now refuses date-shaped gene
+          names.
+        effects: {rep: 7, data: 1, program: 1}
+      failure:
+        text: >-
+          You fix this list. The pipeline change will have to wait.
+        effects: {rep: 2, energy: -6}
+    - label: "Re-map everything from the gene IDs instead of the names"
+      check: {skill: data, dc: 10}
+      success:
+        text: >-
+          Stable identifiers, a clean list, and a quiet suggestion to the collaborator to send IDs next time.
+        effects: {rep: 4, data: 1}
+      failure:
+        text: >-
+          Half the rows have no IDs. You fix the rest by hand.
+        effects: {energy: -8}
+    - label: "Fix the obvious ones by hand"
+      result:
+        text: >-
+          You catch twelve of fourteen. The other two go to the meeting as dates.
+        effects: {rep: -2, energy: -6}
+
+- id: just_a_dashboard
+  title: "Can You Just Make a Dashboard?"
+  art: chart
+  track: data
+  ranks: [0, 2]
+  text: >-
+    A vice president wants "a dashboard" of program metrics by Friday. The data live in four systems, two of which
+    need access requests, and nobody has said what decision the dashboard is for.
+  choices:
+    - label: "Ask what decision it should support, then build only that"
+      check: {skill: leadership, dc: 11}
+      success:
+        text: >-
+          The real question is which assay is the bottleneck. One clear chart answers it, and the VP shows it at
+          the leadership meeting.
+        effects: {rep: 7, leadership: 1, program: 1}
+      failure:
+        text: >-
+          "All of it, ideally." You start building.
+        effects: {energy: -6}
+    - label: "Build a quick prototype from the two systems you can reach"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Half the data, all the important parts. The VP asks for it to be updated weekly, which is a compliment
+          and a job.
+        effects: {rep: 5, data: 1, energy: -6}
+      failure:
+        text: >-
+          The two systems disagree on what counts as a completed assay. Friday comes and goes.
+        effects: {rep: -1, energy: -8}
+    - label: "Work nights and build all of it"
+      result:
+        text: >-
+          It's beautiful, it has eleven tabs, and it is opened twice.
+        effects: {rep: 3, energy: -16}
+
+- id: random_seed
+  title: "Different Every Time"
+  art: chart
+  track: data
+  ranks: [0, 2]
+  text: >-
+    You rerun the team's classifier and get a different accuracy every time: anywhere from 0.71 to 0.84. Your
+    manager presented the 0.84 at last month's meeting.
+  choices:
+    - label: "Report the spread properly: fixed seeds, repeated cross-validation, a range"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          The honest number is 0.77, give or take. Your manager thanks you for catching it before the model went
+          anywhere important.
+        effects: {rep: 6, data: 1}
+      failure:
+        text: >-
+          Your write-up is correct and hard to follow. It takes a second meeting to land.
+        effects: {rep: 2, energy: -6}
+    - label: "Talk to your manager privately first"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          They're relieved it was you who found it. Together you send the correction.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          They get defensive. The correction still goes out, a little awkwardly.
+        effects: {rep: 2, energy: -6}
+    - label: "Say nothing; it's not your slide"
+      result:
+        text: >-
+          The model goes into a funding pitch at 0.84. In validation it scores 0.73, and everyone asks who knew.
+        effects: {rep: -5}

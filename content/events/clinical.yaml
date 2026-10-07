@@ -1806,3 +1806,120 @@
         text: >-
           The real inspectors check the audit trail. Backdated records are the worst kind of finding.
         effects: {rep: -14, program: -4, integrity: 1}
+
+# ---- Batch 3: more first-years-in-clinical situations.
+
+- id: missing_initials
+  title: "The Missing Initials"
+  art: document
+  track: clinical
+  phase: clinical
+  ranks: [0, 2]
+  text: >-
+    On a monitoring visit you find thirty source documents without the investigator's initials, needed to show they
+    reviewed each lab result. The coordinator offers to "just have them filled in" before you leave.
+  choices:
+    - label: "Document the finding and agree a dated, attributable fix with the investigator"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          The investigator reviews and signs each one with today's date and a note. Clean, honest and inspectable.
+        effects: {rep: 6, clinical: 1}
+      failure:
+        text: >-
+          The investigator is away for two weeks. You'll come back, and you note it properly meanwhile.
+        effects: {rep: 2, energy: -6}
+    - label: "Work out with the coordinator why it keeps happening"
+      check: {skill: network, dc: 10}
+      success:
+        text: >-
+          The lab results arrive by fax to a machine down the hall. A simple routing change fixes it for good.
+        effects: {rep: 5, network: 1, program: 1}
+      failure:
+        text: >-
+          The coordinator is too busy to talk. The problem will be back next visit.
+        effects: {energy: -4}
+    - label: "Let them fill in the initials, undated"
+      check: {skill: clinical, dc: 17}
+      success:
+        text: >-
+          No one ever looks closely. You remember it anyway.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          An audit spots thirty initials in the same pen on the same day. It becomes a finding with your name on
+          the monitoring report.
+        effects: {rep: -10, integrity: 1}
+
+- id: coordinator_quit
+  title: "The Coordinator Quit"
+  art: phone
+  track: clinical
+  phase: clinical
+  ranks: [0, 2]
+  text: >-
+    The coordinator at your best-enrolling site has resigned, effective Friday. Six patients are mid-study, and the
+    backup coordinator has never worked on this protocol.
+  choices:
+    - label: "Train the backup yourself this week, visit by visit"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Three long days, one checklist and a lot of coffee. No visits are missed.
+        effects: {rep: 7, clinical: 1, program: 1, energy: -12}
+      failure:
+        text: >-
+          Two visits fall outside their windows. Protocol deviations, documented, but not disasters.
+        effects: {program: -1, energy: -12}
+    - label: "Ask the departing coordinator for a proper handover"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          They write up every patient and every quirk of the site's systems. A gift, and you tell them so.
+        effects: {rep: 4, network: 1}
+      failure:
+        text: >-
+          They have already mentally left. The handover is a sticky note.
+        effects: {energy: -6}
+    - label: "Escalate to the CRO and wait for them to sort it out"
+      result:
+        text: >-
+          The CRO opens a ticket. Enrollment at the site pauses for six weeks.
+        effects: {program: -2}
+
+- id: two_buses_and_a_train
+  title: "Two Buses and a Train"
+  art: plane
+  track: clinical
+  phase: clinical
+  ranks: [0, 3]
+  text: >-
+    A patient in the trial has missed two visits. The site says she lives two buses and a train away and can't take
+    more unpaid days off work. She wants to stay in the study.
+  choices:
+    - label: "Set up travel and lost-wage reimbursement through a vendor"
+      check: {skill: business, dc: 11}
+      success:
+        text: >-
+          Rides arranged, reimbursement within a week, approved by the ethics committee. She doesn't miss another
+          visit, and the program is rolled out to every site.
+        effects: {rep: 7, business: 1, program: 1, runway: -1}
+      failure:
+        text: >-
+          The vendor contract takes two months. She misses one more visit before it starts.
+        effects: {program: -1, runway: -1}
+    - label: "Check whether the protocol allows some visits by phone or at a local lab"
+      check: {skill: clinical, dc: 11}
+      success:
+        text: >-
+          It does, for three of the five visit types. Her schedule halves.
+        effects: {rep: 5, clinical: 1}
+      failure:
+        text: >-
+          It doesn't. You note it for the next protocol amendment.
+        effects: {energy: -4}
+    - label: "Record the missed visits as deviations"
+      result:
+        text: >-
+          Correct, and she withdraws a month later.
+        effects: {program: -1, rep: -1}

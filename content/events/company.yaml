@@ -883,3 +883,140 @@
         text: >-
           Six months later, a competitor hires your technician full time. Training the replacement takes a quarter.
         effects: {program: -2, energy: -6}
+
+# ---- Batch 3: senior leadership situations.
+
+- id: activist_investor
+  title: "The Activist"
+  art: boardroom
+  ranks: [5, 6]
+  text: >-
+    An activist fund has bought eight percent of the company and published a letter: cut the second program, return
+    cash to shareholders, and add two of their people to the board. The stock is up eleven percent on the news.
+  choices:
+    - label: "Meet them, take their best points, and make the case for the pipeline"
+      check: {skill: leadership, dc: 17}
+      success:
+        text: >-
+          You agree to a sharper capital plan and one independent director they suggest. The second program
+          survives, and the letter goes quiet.
+        effects: {rep: 12, leadership: 1}
+      failure:
+        text: >-
+          The meeting leaks. The proxy fight takes the rest of the year and most of your attention.
+        effects: {rep: -3, energy: -16}
+    - label: "Rally your long-term investors behind the plan"
+      check: {skill: network, dc: 16}
+      success:
+        text: >-
+          Your three largest holders say publicly that they back management. The activist sells within a quarter.
+        effects: {rep: 10, network: 1}
+      failure:
+        text: >-
+          Two of the three stay neutral. The fight goes on.
+        effects: {energy: -10}
+    - label: "Give them what they want"
+      result:
+        text: >-
+          The second program is shelved, cash goes back to shareholders, and a few of your best scientists leave.
+        effects: {runway: -10, pipeline: -4, rep: -4}
+
+- id: other_board_seat
+  title: "Join Another Board"
+  art: boardroom
+  ranks: [5, 6]
+  once: true
+  text: >-
+    A younger biotech asks you to join its board of directors. It is good experience, a little equity, and four
+    meetings a year that will each take a week of your evenings.
+  choices:
+    - label: "Accept, and clear the time with your own CEO first"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your CEO is pleased: it's a good look for the company too. You learn a lot about how other boards think.
+        effects: {rep: 7, network: 1, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          Your CEO agrees, without enthusiasm. You'll have to prove it doesn't distract you.
+        effects: {rep: 2, network: 1, energy: -8}
+    - label: "Offer to advise informally instead"
+      result:
+        text: >-
+          Lighter, friendlier, and you still learn something.
+        effects: {network: 1, rep: 3}
+    - label: "Decline; your company needs all of you"
+      result:
+        text: >-
+          They understand, and ask again in two years.
+        effects: {energy: 4}
+
+- id: interim_ceo
+  title: "Acting CEO"
+  art: crown
+  ranks: [6, 6]
+  once: true
+  text: >-
+    The CEO has taken medical leave, effective immediately, for at least a quarter. The board asks you to step in as
+    acting CEO while keeping your own job.
+  choices:
+    - label: "Accept, and run the company as if the job were yours"
+      check: {skill: leadership, dc: 17}
+      success:
+        text: >-
+          You hold the team together, close a financing that was wobbling, and hand back a calmer company. The board
+          takes note.
+        effects: {rep: 14, leadership: 1, runway: 6, energy: -20}
+      failure:
+        text: >-
+          You keep things steady, barely. Two people quit, and your own work slips.
+        effects: {rep: 2, energy: -20}
+    - label: "Accept, and lean on the leadership team to share the load"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          A small executive committee, clear roles, weekly updates. The board likes the structure.
+        effects: {rep: 10, network: 1, energy: -10}
+      failure:
+        text: >-
+          Committee decisions turn out to be slow decisions. Things drift.
+        effects: {rep: 2, program: -2, energy: -10}
+    - label: "Suggest an experienced outside interim instead"
+      result:
+        text: >-
+          A sensible choice, and the board takes it. Someone else gets the experience.
+        effects: {rep: 1, energy: 4}
+
+- id: merge_two_teams
+  title: "Two Teams, One Org Chart"
+  art: building
+  ranks: [4, 6]
+  text: >-
+    The company has acquired a smaller biotech, and its team now reports to you. They have their own tools, their own
+    rituals, and a strong suspicion that they were bought for their molecule, not for them.
+  choices:
+    - label: "Build one team: mixed project groups, the best practices of both"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          Six months in, people have stopped saying "us" and "them". Two of their tools become everyone's tools.
+        effects: {rep: 9, leadership: 1, program: 2}
+      failure:
+        text: >-
+          Three of their best people leave for a competitor. The rest stay, warily.
+        effects: {rep: -2, program: -2, energy: -10}
+    - label: "Meet each of their people one on one in the first month"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          You learn who really runs things, and they learn you listen. The integration goes faster than planned.
+        effects: {rep: 7, network: 1, program: 1, energy: -8}
+      failure:
+        text: >-
+          The meetings are polite and guarded. Integration takes the long road.
+        effects: {energy: -8}
+    - label: "Keep the teams separate for now"
+      result:
+        text: >-
+          Nobody complains, and nothing integrates. Two teams solve the same problem twice.
+        effects: {rep: -2, program: -1}

@@ -196,3 +196,323 @@
         text: >-
           The team that did the work gets the moment. The cider is good.
         effects: {rep: 3, energy: 8}
+
+# ---- Batch 3: late trials, filing and launch.
+
+- id: dsmb_interim
+  title: "The Interim Look"
+  art: document
+  phase: late
+  ranks: [3, 6]
+  when: {program_at_least: 60}
+  text: >-
+    The data monitoring committee has met on the pivotal trial and recommends continuing unchanged. That is all the
+    sponsor is allowed to know. Two vice presidents are already reading tea leaves into the length of the meeting,
+    and one asks whether you know anyone on the committee.
+  choices:
+    - label: "Remind everyone why the firewall exists, and mean it"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          You explain, calmly, what happens to a trial when the sponsor peeks. The speculation stops, and the
+          regulators later note the clean firewall with approval.
+        effects: {rep: 7, leadership: 1, program: 1}
+      failure:
+        text: >-
+          You make the point, but the rumor mill keeps turning for weeks and costs the team a lot of focus.
+        effects: {energy: -8}
+    - label: "Ask the committee's statistician what 'continue' does and does not imply"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          A short, proper conversation about the stopping boundaries, with nothing unblinded. You can now explain
+          to the board exactly what the recommendation means, and what it doesn't.
+        effects: {rep: 6, data: 1}
+      failure:
+        text: >-
+          The statistician, rightly, gives you nothing beyond the charter. You've spent the afternoon on it.
+        effects: {energy: -4}
+    - label: "Have a quiet word with the committee member you know"
+      check: {skill: network, dc: 19}
+      success:
+        text: >-
+          They change the subject, firmly, and never mention it again. Neither do you.
+        effects: {energy: -2}
+      failure:
+        text: >-
+          The member reports the approach to the committee chair, as they must. It ends up in the trial master file
+          and in an inspection finding.
+        effects: {rep: -12, program: -3, integrity: 1}
+
+- id: preapproval_inspection
+  title: "The Inspector at the Plant"
+  art: building
+  phase: launch
+  ranks: [2, 5]
+  when: {program_at_least: 80}
+  text: >-
+    The FDA's pre-approval inspection of your contract manufacturer ends with a Form 483: five observations,
+    including cleaning validation and a deviation investigation closed without a root cause. You have fifteen
+    business days to respond.
+  choices:
+    - label: "Run the response yourself: owners, dates and evidence for each observation"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          A tight response with real corrective actions, not promises. The agency accepts it, and the approval
+          date holds.
+        effects: {rep: 8, leadership: 1, program: 3, energy: -12}
+      failure:
+        text: >-
+          The response is thorough but late on two items. The agency asks for an update, and the timeline slips a
+          month.
+        effects: {program: -1, energy: -12}
+    - label: "Go through the cleaning validation data line by line with the manufacturer"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          The gap was a missing worst-case study, not dirty equipment. You design the study and the data close the
+          observation.
+        effects: {rep: 7, program: 2, energy: -8}
+      failure:
+        text: >-
+          You find more gaps than you closed. Necessary, and expensive.
+        effects: {runway: -4, energy: -8}
+    - label: "Treat it as routine; every inspection finds something"
+      result:
+        text: >-
+          Every inspection does find something. This one also finds that nothing changed, and issues a warning
+          letter.
+        effects: {program: -4, rep: -5}
+
+- id: launch_forecast
+  title: "How Many Vials?"
+  art: chart
+  track: business
+  phase: launch
+  ranks: [3, 6]
+  text: >-
+    Manufacturing needs a launch forecast now: commercial batches take nine months. Order too many and you write off
+    expired product; too few and patients can't get the drug. Commercial's number is three times the medical team's.
+  choices:
+    - label: "Build the forecast from patient numbers, diagnosis rates and uptake curves"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          A model everyone can argue with, which is the point. Both teams agree on a base case and a plan to flex.
+        effects: {rep: 7, data: 1, runway: 2}
+      failure:
+        text: >-
+          The model has more assumptions than data. Everyone picks the scenario they already believed.
+        effects: {energy: -8}
+    - label: "Negotiate flexible batch commitments with the manufacturer"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Firm orders for the base case, options on two more batches. You won't have to guess right; you'll have
+          time to learn.
+        effects: {rep: 7, business: 1, runway: 4}
+      failure:
+        text: >-
+          The manufacturer's capacity is booked. You take the base case and hope.
+        effects: {runway: -2}
+    - label: "Order the commercial number; a stockout at launch is worse"
+      result:
+        text: >-
+          No stockout. Eighteen months later, finance writes off a warehouse of expired vials.
+        effects: {runway: -8, rep: 1}
+
+- id: rems_design
+  title: "The REMS"
+  art: pill
+  track: clinical
+  phase: launch
+  ranks: [3, 6]
+  when: {program_at_least: 80}
+  text: >-
+    The FDA will approve the drug only with a risk management program: prescribers must be certified, pharmacies
+    must check a registry before dispensing, and patients need monthly lab tests. Done badly, it will keep the drug
+    from the patients it is for.
+  choices:
+    - label: "Design it with physicians and pharmacists so the safety steps fit how clinics work"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Certification takes ten minutes online, the registry check is built into pharmacy software, and the lab
+          schedule matches routine visits. The agency approves the design.
+        effects: {rep: 8, clinical: 1, program: 3}
+      failure:
+        text: >-
+          The design is safe and clumsy. Uptake will be slow until you fix it.
+        effects: {program: 1, energy: -8}
+    - label: "Partner with a specialty pharmacy network that runs these programs"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          They have done it a dozen times. Expensive, and smooth from day one.
+        effects: {rep: 5, business: 1, program: 2, runway: -4}
+      failure:
+        text: >-
+          The contract takes four months. Launch waits for it.
+        effects: {program: -1, runway: -2}
+    - label: "Argue that labeling alone is enough"
+      check: {skill: clinical, dc: 18}
+      success:
+        text: >-
+          The safety data are strong enough that the agency agrees to a lighter program. A rare win.
+        effects: {rep: 9, program: 4}
+      failure:
+        text: >-
+          The agency is unmoved and the review clock runs out. Approval is pushed back a cycle.
+        effects: {program: -5, rep: -4}
+
+- id: first_prescription
+  title: "The First Prescription"
+  art: phone
+  ranks: [1, 6]
+  when: {marketed: true}
+  text: >-
+    The first commercial prescription for your drug was written last week. The patient's insurer denied it: prior
+    authorization requires a form the clinic has never seen. The whole company followed the launch; now someone
+    has to make the system actually work.
+  choices:
+    - label: "Work with the patient support team to fix the prior authorization process"
+      check: {skill: business, dc: 13}
+      success:
+        text: >-
+          A template, a hotline for clinics and an appeal letter that works. The patient starts treatment in ten
+          days, and so do the next two hundred.
+        effects: {rep: 7, business: 1, runway: 3}
+      failure:
+        text: >-
+          The patient gets the drug through a bridge program. The process stays broken for months.
+        effects: {runway: -2, energy: -6}
+    - label: "Call the insurer's medical director and walk through the evidence"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          A peer-to-peer call, a clear explanation, and a policy update the next month.
+        effects: {rep: 7, clinical: 1, network: 1}
+      failure:
+        text: >-
+          The medical director is polite and bound by a policy committee that meets quarterly.
+        effects: {energy: -6}
+    - label: "Send the all-company email about the first patient"
+      result:
+        text: >-
+          People cry at their desks. The insurer, unmoved, keeps denying.
+        effects: {rep: 2, energy: 6}
+
+- id: postmarketing_study
+  title: "The Postmarketing Commitment"
+  art: document
+  ranks: [3, 6]
+  when: {marketed: true}
+  text: >-
+    As a condition of approval, the company committed to a safety study after launch. It is two years behind, with a
+    fifth of the planned patients. A letter from the FDA asks, politely, for a status update and a credible plan.
+  choices:
+    - label: "Redesign the study around a disease registry that already exists"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Same scientific question, real-world patients, a quarter of the cost. The agency agrees to the revised
+          design.
+        effects: {rep: 8, clinical: 1, runway: 2}
+      failure:
+        text: >-
+          The registry's data are too thin. You are back to recruiting site by site.
+        effects: {runway: -3, energy: -8}
+    - label: "Use claims data to answer the safety question faster"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          A well-designed observational analysis, agreed with the agency in advance. Commitment fulfilled a year
+          early.
+        effects: {rep: 9, data: 1}
+      failure:
+        text: >-
+          The agency isn't convinced the claims data can identify the events. Back to the original study.
+        effects: {energy: -8}
+    - label: "Send an optimistic update and keep going"
+      result:
+        text: >-
+          The next letter is less polite, and it is public.
+        effects: {rep: -6, runway: -2}
+
+- id: topline_wording
+  title: "Twelve Words in a Press Release"
+  art: document
+  phase: late
+  ranks: [4, 6]
+  when: {program_at_least: 60}
+  text: >-
+    The topline results are positive: the primary endpoint is met, and one key secondary endpoint misses. The draft
+    press release calls the drug "transformative" and does not mention the secondary endpoint. It goes out before
+    the market opens.
+  choices:
+    - label: "Insist on stating both results plainly"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          The release is accurate and still upbeat. When the full data come out, analysts trust your numbers, and
+          the stock holds.
+        effects: {rep: 9, leadership: 1}
+      failure:
+        text: >-
+          You win the secondary endpoint sentence and lose "transformative". Half a victory.
+        effects: {rep: 3, energy: -6}
+    - label: "Ask the securities lawyers to review it"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          The lawyers strike "transformative" and add the missed endpoint before you have to argue.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          The lawyers sign off on the draft. Not their job, they say, to judge adjectives.
+        effects: {energy: -4}
+    - label: "Let it go; it is the CEO's release"
+      result:
+        text: >-
+          The stock jumps, then falls harder when the full data appear at a conference. A shareholder lawsuit
+          follows, as they do.
+        effects: {rep: -5, runway: -4}
+
+- id: accelerated_approval
+  title: "The Shortcut"
+  art: document
+  phase: late
+  ranks: [4, 6]
+  when: {program_at_least: 60}
+  text: >-
+    At a meeting with the FDA, the agency signals that it might consider accelerated approval based on a biomarker,
+    years before the outcome data mature. The condition: a confirmatory trial must already be underway when you file.
+  choices:
+    - label: "Start the confirmatory trial now and file on the biomarker"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          The trial is enrolling by the time you file, the agency accepts the package, and patients get the drug years
+          sooner.
+        effects: {rep: 9, clinical: 1, program: 6, runway: -5}
+      failure:
+        text: >-
+          Startup takes too long. You file late, with the confirmatory trial only just open.
+        effects: {program: 2, runway: -5, energy: -10}
+    - label: "First show that the biomarker really predicts outcomes"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          An analysis across your trials and two published ones links the biomarker to survival. The agency finds it
+          persuasive.
+        effects: {rep: 7, data: 1, program: 4}
+      failure:
+        text: >-
+          The link is weaker than everyone hoped. You will wait for the outcome data.
+        effects: {energy: -8}
+    - label: "Wait for the full outcome data"
+      result:
+        text: >-
+          Slower and certain. The competitor that took the shortcut launches first.
+        effects: {program: 1, rep: 1}
