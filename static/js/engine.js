@@ -40,6 +40,8 @@
   function setDifficulty(name) {
     const all = C().difficulties;
     const key = all[name] ? name : 'standard';
+    // drop levers only some presets set (the puzzle preset's repMult), so they don't leak into the next career
+    for (const k of Object.keys(TUNING)) if (!(k in TUNING_BASE)) delete TUNING[k];
     Object.assign(TUNING, TUNING_BASE, all[key].tuning);
     return key;
   }

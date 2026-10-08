@@ -21,6 +21,8 @@ for (const f of ['static/js/art.js', 'static/gen/content.js', 'static/js/content
 function runCiChecks(log) {
   const { engine: E, content: C } = globalThis.BR;
   const problems = [];
+  E.setDifficulty('standard');
+  const freshTuning = JSON.stringify(E.TUNING); // before any puzzle has run
 
   const content = validateContent();
   problems.push(...content.map((p) => 'content: ' + p));
@@ -74,6 +76,11 @@ function runCiChecks(log) {
   const puzzles = verifyPuzzles();
   problems.push(...puzzles.map((p) => 'puzzle: ' + p));
   log(`puzzles: ${(globalThis.BR.puzzles || []).length} checked, ${puzzles.length} problems`);
+
+  // After a puzzle, a normal difficulty must restore exactly its own levers (a player may start a career next).
+  E.setDifficulty('puzzle');
+  E.setDifficulty('standard');
+  if (JSON.stringify(E.TUNING) !== freshTuning) problems.push('tuning: puzzle levers leak into the next career');
   return problems;
 }
 
