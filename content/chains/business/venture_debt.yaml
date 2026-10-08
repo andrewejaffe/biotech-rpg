@@ -1,0 +1,72 @@
+# Chain: Venture Debt
+# Starts with "venture_debt"; strict terms lead to a covenant test a few quarters later.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: venture_debt
+  title: "Venture Debt"
+  art: money
+  track: business
+  ranks: [4, 6]
+  once: true
+  text: >-
+    A lender offers a large loan to extend your runway without selling more shares. The catch is a covenant: if your
+    cash ever falls below a set level, the lender can demand the whole loan back.
+  choices:
+    - label: "Negotiate the covenant down to something you'll never hit"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A lower cash floor, a milestone-based waiver and a longer interest-only period. Cheap money with little
+          risk.
+        effects: {rep: 8, business: 1, runway: 15}
+      failure:
+        text: >-
+          The lender won't move on the covenant. You take a smaller loan on their terms.
+        effects: {runway: 10, flag: debt_strict}
+    - label: "Take the loan as offered"
+      result:
+        text: >-
+          Money in the bank, and a number you'll be watching every month.
+        effects: {runway: 18, flag: debt_strict}
+    - label: "Decline; equity is safer"
+      result:
+        text: >-
+          You raise equity later, at a lower price, with no covenant to watch.
+        effects: {runway: 4, rep: 1}
+
+- id: covenant_test
+  title: "Close to the Floor"
+  art: chart
+  ranks: [4, 7]
+  weight: 8
+  once: true
+  when: {after: [debt_strict, 3]}
+  text: >-
+    A trial delay has pushed spending up. On the current plan, cash will fall below the loan covenant in two months,
+    and the lender would be entitled to demand repayment.
+  choices:
+    - label: "Call the lender now with a plan and ask for a waiver"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Lenders hate surprises more than problems. A waiver for a small fee, and a better relationship than before.
+        effects: {rep: 7, business: 1, runway: -2, unflag: debt_strict}
+      failure:
+        text: >-
+          The waiver comes with a higher interest rate and a seat at your board meetings.
+        effects: {runway: -6, rep: -2, unflag: debt_strict}
+    - label: "Cut spending fast to stay above the floor"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Painful cuts, explained clearly. The covenant holds and the team understands why.
+        effects: {rep: 5, leadership: 1, program: -2, unflag: debt_strict}
+      failure:
+        text: >-
+          The cuts are deep and badly received. The covenant holds anyway.
+        effects: {program: -3, rep: -3, unflag: debt_strict}
+    - label: "Raise a small equity round to repay the loan"
+      result:
+        text: >-
+          Expensive, and done. The debt is gone.
+        effects: {runway: -4, rep: -1, unflag: debt_strict}

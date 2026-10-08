@@ -1,0 +1,95 @@
+# Chain: The Founding Paper
+# Starts with "founding_paper_retracted"; follow-ups fire a couple of quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: founding_paper_retracted
+  title: "The Founding Paper"
+  art: document
+  phase: early
+  ranks: [2, 5]
+  once: true
+  text: >-
+    The academic paper that first linked your target to the disease has been retracted: several images were
+    manipulated. Your program has its own data, but the paper is on slide 2 of every investor deck.
+  choices:
+    - label: "Repeat the paper's key experiments in-house, properly"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          A careful plan, blinded where it can be. Results in two quarters.
+        effects: {rep: 4, science: 1, energy: -8, flag: retract_replicate}
+      failure:
+        text: >-
+          The plan is sound and slow. Results will take a while.
+        effects: {energy: -10, flag: retract_replicate}
+    - label: "Go through your own data: what do you know without the paper?"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Your own genetics and knockdown data support the target independently. You update the deck and the board
+          before anyone asks.
+        effects: {rep: 8, data: 1}
+      failure:
+        text: >-
+          Your own data are suggestive, not conclusive. You start an in-house repeat.
+        effects: {energy: -6, flag: retract_replicate}
+    - label: "Keep going; your program stands on its own"
+      result:
+        text: >-
+          Maybe it does. The slide stays in the deck.
+        effects: {flag: retract_ignore}
+
+- id: retraction_replication
+  title: "The Repeat Experiments"
+  art: chart
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {after: [retract_replicate, 2]}
+  text: >-
+    The in-house repeat of the retracted paper's key experiments is done. The effect is real, about half the size the
+    paper claimed.
+  choices:
+    - label: "Publish the replication and recalibrate the program's expectations"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          An honest paper and a program plan sized to the real effect. Investors trust the company more, not less.
+        effects: {rep: 9, science: 1, program: 1, unflag: retract_replicate}
+      failure:
+        text: >-
+          The paper takes a year to publish. The plan is updated in the meantime.
+        effects: {rep: 4, unflag: retract_replicate}
+    - label: "Brief the board and keep the result internal"
+      result:
+        text: >-
+          The board appreciates knowing. The field keeps believing the bigger number.
+        effects: {rep: 3, unflag: retract_replicate}
+
+- id: retraction_investor
+  title: "An Investor Read the News"
+  art: boardroom
+  ranks: [2, 7]
+  weight: 8
+  once: true
+  when: {after: [retract_ignore, 2]}
+  text: >-
+    At a quarterly meeting, your lead investor puts the retraction notice on the table. "Slide 2 of your deck. Why
+    is it still there?"
+  choices:
+    - label: "Walk them through the program's own evidence for the target"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          Your own data hold up under questioning. The investor asks for a new slide 2, and stays in.
+        effects: {rep: 5, unflag: retract_ignore}
+      failure:
+        text: >-
+          The evidence is thinner than it looked. The investor wants an independent replication before the next
+          round.
+        effects: {rep: -5, runway: -4, unflag: retract_ignore}
+    - label: "Apologize and commit to an in-house replication"
+      result:
+        text: >-
+          A reasonable answer, a quarter late.
+        effects: {rep: -2, energy: -6, unflag: retract_ignore}

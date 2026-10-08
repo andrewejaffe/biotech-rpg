@@ -1641,3 +1641,40 @@
         text: >-
           The study is funded. Two years later, the publication approval clause holds up a paper the field needed.
         effects: {runway: 12, rep: -3}
+
+# ---- Batch 5.
+- id: api_tariffs
+  title: "The Tariff"
+  art: money
+  track: business
+  ranks: [3, 6]
+  text: >-
+    New tariffs on imported pharmaceutical ingredients take effect in ninety days. Your drug's active ingredient is
+    made by a single supplier overseas, and the cost of goods is about to rise by a third.
+  choices:
+    - label: "Qualify a second, domestic supplier and split the volume"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A second source qualified in time, a better price from the first one once they knew, and a supply chain
+          that is less fragile anyway.
+        effects: {rep: 8, business: 1, runway: 2}
+      failure:
+        text: >-
+          Qualification takes longer than ninety days. You absorb the tariff for a year.
+        effects: {runway: -5, energy: -6}
+    - label: "Build inventory before the tariff starts"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          Eighteen months of stock, manufactured and stored within its shelf life. Time to plan properly.
+        effects: {rep: 5, runway: -3}
+      failure:
+        text: >-
+          Stability data only support twelve months. You build what you can.
+        effects: {runway: -4}
+    - label: "Absorb the cost"
+      result:
+        text: >-
+          Margins shrink. Finance redoes every forecast.
+        effects: {runway: -6}

@@ -1053,3 +1053,109 @@
         text: >-
           The company pays. Half the files come back. The attackers come back too, six months later.
         effects: {runway: -6, rep: -3}
+
+# ---- Batch 5: public moments and the people who stay.
+
+- id: ceo_post
+  title: "The CEO Posted Something"
+  art: phone
+  ranks: [3, 6]
+  text: >-
+    Late on a Saturday the CEO posts a hot take about a patient advocacy group's pricing campaign. By Sunday morning
+    it has been shared thousands of times, two patient groups have issued statements, and your phone won't stop.
+  choices:
+    - label: "Help the CEO write a real apology and meet the advocates in person"
+      check: {skill: leadership, dc: 15}
+      success:
+        text: >-
+          A short, specific apology, a meeting the following week, and an advisory role for one of the advocates.
+          The story ends better than it started.
+        effects: {rep: 9, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          The apology reads like a press release. The story runs for another week.
+        effects: {rep: -2, energy: -8}
+    - label: "Call the advocates you know and listen before anyone says anything else"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          They're angry and willing to talk. Your relationships keep the patient groups engaged with the trial.
+        effects: {rep: 7, network: 1}
+      failure:
+        text: >-
+          They don't pick up. They do post.
+        effects: {energy: -6}
+    - label: "Wait for it to blow over"
+      result:
+        text: >-
+          It blows over in a month. Recruitment for the next trial is slower in the communities that noticed.
+        effects: {rep: -3, program: -1}
+
+- id: layoff_survivors
+  title: "The Ones Who Stayed"
+  art: building
+  ranks: [2, 5]
+  text: >-
+    A month after the layoffs, your team is quiet. Two people do the work of five, the best performer is updating
+    their profile online, and nobody says anything in meetings.
+  choices:
+    - label: "Cut the work to fit the team, and say out loud what you're dropping"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Three projects stopped, explicitly. The team breathes, and the best performer stays.
+        effects: {rep: 7, leadership: 1, program: -1}
+      failure:
+        text: >-
+          Your manager won't let anything be dropped. You do your best with the rest.
+        effects: {energy: -10}
+    - label: "Meet everyone one on one and ask what would help"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          Small fixes, and the sense that someone noticed. Morale turns the corner.
+        effects: {rep: 5, network: 1, energy: -4}
+      failure:
+        text: >-
+          People are polite and guarded. It will take time.
+        effects: {energy: -6}
+    - label: "Push for the same output as before"
+      result:
+        text: >-
+          You get it for two months. Then two more people leave.
+        effects: {program: 1, rep: -4, energy: -6}
+
+- id: animal_protest
+  title: "Protesters at the Gate"
+  art: mouse
+  ranks: [1, 5]
+  text: >-
+    An animal rights group has set up outside the building with signs and a megaphone. Some staff are frightened, a
+    few are sympathetic, and the local news is on its way.
+  choices:
+    - label: "Brief staff on how the company's animal work is overseen, and keep everyone safe"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A calm all-hands, clear safety steps, and honest answers about the welfare committee and the 3Rs. People
+          walk past the protest without fear.
+        effects: {rep: 7, leadership: 1}
+      failure:
+        text: >-
+          The briefing leaves more questions than answers. A few people work from home for a week.
+        effects: {energy: -6}
+    - label: "Show the reporter the welfare program, with the vets"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          The story describes careful oversight and the company's work to replace animal studies where it can.
+        effects: {rep: 8, science: 1}
+      failure:
+        text: >-
+          The reporter's piece quotes the megaphone more than the vet.
+        effects: {rep: -2}
+    - label: "Tell everyone to ignore it"
+      result:
+        text: >-
+          Most do. The ones who were frightened remember being told to ignore it.
+        effects: {rep: -2}

@@ -1017,3 +1017,82 @@
         text: >-
           It wasn't. Three months later, every batch is the new form.
         effects: {program: -4, rep: -2}
+
+# ---- Batch 5.
+- id: batch_weight_error
+  title: "A Weight Off by a Gram"
+  art: flask
+  phase: translation
+  ranks: [1, 4]
+  text: >-
+    Reviewing the batch record for clinical supply, you find an operator recorded an excipient weight a gram outside
+    the range. The batch has been made, tested, and passes every release specification. Dosing starts next month.
+  choices:
+    - label: "Open a deviation, assess the impact with the data, and let QA decide"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          The impact assessment shows no effect on the product, the root cause is a scale display that was easy to
+          misread, and the scale is replaced. QA releases the batch.
+        effects: {rep: 7, program: 1}
+      failure:
+        text: >-
+          QA isn't satisfied with the assessment and wants extra testing. Dosing slips three weeks.
+        effects: {program: -1, energy: -6}
+    - label: "Talk to the operator to understand what happened"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          The scale's decimal point was nearly invisible in that light. Two other operators had nearly done the same.
+          A cheap fix, before anyone got blamed.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          The operator is defensive. The deviation report says "operator error" and nothing gets fixed.
+        effects: {energy: -4}
+    - label: "Correct the number in the record"
+      check: {skill: technical, dc: 18}
+      success:
+        text: >-
+          The batch is released. The original entry is still visible in the audit trail.
+        effects: {program: 1}
+      failure:
+        text: >-
+          QA finds the changed entry. Altering a batch record is far worse than the original error.
+        effects: {rep: -12, program: -3, integrity: 1}
+
+- id: pk_sample_swap
+  title: "Two Patients, One Curve"
+  art: tubes
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    One patient's drug levels look impossibly high and another's impossibly low, and the two were dosed at the same
+    site on the same morning. The bioanalytical lab insists its chain of custody is perfect.
+  choices:
+    - label: "Test the samples' genotype against each patient to prove a swap"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          A quick genetic check confirms the tubes were swapped at the site. Both curves turn out normal, and the
+          dose escalation goes ahead.
+        effects: {rep: 8, program: 2}
+      failure:
+        text: >-
+          The genotyping is inconclusive. Both data points are excluded, with an explanation.
+        effects: {program: -1, energy: -6}
+    - label: "Walk through the site's sample handling with the coordinator"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Two tubes labeled at the same bench, minutes apart. The site changes its labeling process for every trial.
+        effects: {rep: 6, clinical: 1}
+      failure:
+        text: >-
+          The coordinator can't reconstruct the morning. The mystery stays open.
+        effects: {energy: -4}
+    - label: "Treat both values as real"
+      result:
+        text: >-
+          The safety committee pauses escalation over the high value. It takes a month to unwind.
+        effects: {program: -3}

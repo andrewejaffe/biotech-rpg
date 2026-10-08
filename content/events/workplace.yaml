@@ -1766,3 +1766,168 @@
         text: >-
           The deliverable is on time. They resign a month later.
         effects: {rep: -4, program: -2}
+
+# ---- Batch 5: civic duty, hiring friends, and side money.
+
+- id: jury_duty
+  title: "Jury Duty"
+  art: document
+  ranks: [0, 6]
+  once: true
+  text: >-
+    A jury summons arrives for the week of the most important deadline of the quarter. You could ask to postpone, or
+    you could go.
+  choices:
+    - label: "Postpone to a quieter month, with a clear date"
+      result:
+        text: >-
+          The court agrees to a date in three months. You hit the deadline and serve later.
+        effects: {rep: 2}
+    - label: "Serve, and hand the deadline to your team with a clear plan"
+      check: {skill: leadership, dc: 12}
+      success:
+        text: >-
+          You come back from a week of civic duty to find the team delivered without you, and proud of it.
+        effects: {rep: 6, leadership: 1, energy: 6}
+      failure:
+        text: >-
+          The deadline slips a week. You learn which parts of the plan were only in your head.
+        effects: {program: -1, energy: 4}
+    - label: "Serve, and work every evening to keep up"
+      result:
+        text: >-
+          You do both. Badly, in the case of sleep.
+        effects: {rep: 3, energy: -14}
+
+- id: friend_candidate
+  title: "Your Friend Applied"
+  art: coffee
+  ranks: [2, 5]
+  text: >-
+    You're on the interview panel for a senior role, and one of the candidates is a close friend from graduate
+    school. They're good. So is the other finalist.
+  choices:
+    - label: "Disclose the friendship and step off the panel"
+      result:
+        text: >-
+          The hiring manager thanks you. Whoever gets the job, nobody will wonder why.
+        effects: {rep: 5}
+    - label: "Disclose it, stay on, and score strictly against the criteria"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Your scores line up with everyone else's. The other finalist gets the job, and your friend understands.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          Your scores are a little warmer than the others'. Someone notices.
+        effects: {rep: -3, energy: -4}
+    - label: "Say nothing and support your friend"
+      check: {skill: network, dc: 17}
+      success:
+        text: >-
+          Your friend gets the job. You hope it never comes up.
+        effects: {network: 1}
+      failure:
+        text: >-
+          A panel member knows you studied together. HR opens a review of the hiring decision.
+        effects: {rep: -8, integrity: 1}
+
+- id: expert_network_call
+  title: "One Hour, Very Well Paid"
+  art: phone
+  ranks: [2, 6]
+  text: >-
+    An expert network offers you a large fee for a one-hour call with an investment fund about "trends in your
+    therapeutic area". The fund holds a position in your closest competitor.
+  choices:
+    - label: "Decline, and tell compliance about the approach"
+      result:
+        text: >-
+          Compliance adds the network to its watch list and thanks you. Your conscience is spotless.
+        effects: {rep: 4}
+    - label: "Ask compliance whether a call about general science would be allowed"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Allowed, with a script, a chaperone and nothing about your company. A dull, clean hour and a nice fee.
+        effects: {rep: 2, network: 1, energy: 4}
+      failure:
+        text: >-
+          Compliance says no. Fair enough.
+        effects: {energy: -2}
+    - label: "Take the call; you'll be careful"
+      check: {skill: business, dc: 18}
+      success:
+        text: >-
+          You stay general. The fund's analyst keeps asking about your enrollment numbers.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          A question about "timelines in the field" lands on something you shouldn't have said. The company's
+          lawyers learn about the call before you tell them.
+        effects: {rep: -10, integrity: 1}
+
+- id: competitor_offer
+  title: "The Offer With a Clause"
+  art: handshake
+  ranks: [1, 5]
+  text: >-
+    A competitor offers you a bigger title and a lot more money. Your current contract has a clause about working for
+    competitors, and your manager doesn't know you've been talking to anyone.
+  choices:
+    - label: "Tell your manager about the offer and ask for what you actually want"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Your manager had no idea you were frustrated. A new project, a raise and a clear path. You stay, and mean it.
+        effects: {rep: 6, leadership: 1, energy: 4}
+      failure:
+        text: >-
+          Your manager is hurt you were looking. You stay, and the relationship needs work.
+        effects: {rep: -2, energy: -4}
+    - label: "Have a lawyer read the clause before deciding anything"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          The clause is narrower than it looks. Knowing that, you negotiate better terms where you are.
+        effects: {rep: 4, business: 1}
+      failure:
+        text: >-
+          The lawyer's answer is "it depends". You decline the offer to be safe.
+        effects: {energy: -4}
+    - label: "Turn it down and say nothing"
+      result:
+        text: >-
+          Safe and quiet. You wonder sometimes.
+        effects: {energy: 2}
+
+- id: weak_reference
+  title: "The Reference Call"
+  art: phone
+  ranks: [3, 6]
+  text: >-
+    A former direct report, pleasant and not very good at the job, has listed you as a reference for a role that would
+    be a stretch for them. The hiring manager calls and asks, "Would you hire them again?"
+  choices:
+    - label: "Be honest and specific: what they do well and where they'd need support"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          They get the job with a mentor attached, and do better than anyone expected. The hiring manager calls you
+          for future references.
+        effects: {rep: 6, leadership: 1, network: 1}
+      failure:
+        text: >-
+          Your careful answer sounds like faint praise. They don't get the job.
+        effects: {rep: 1, energy: -4}
+    - label: "Give a glowing reference"
+      result:
+        text: >-
+          They get the job and struggle. The hiring manager remembers who vouched for them.
+        effects: {rep: -3, network: 1}
+    - label: "Politely decline to give a reference"
+      result:
+        text: >-
+          A non-answer that says plenty. Probably fair.
+        effects: {rep: 1}

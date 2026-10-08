@@ -625,3 +625,76 @@
         text: >-
           Revenue spikes. Some patients already on your drug can't get their refill.
         effects: {runway: 6, rep: -6}
+
+# ---- Batch 5.
+- id: cost_effectiveness
+  title: "Not Cost-Effective"
+  art: chart
+  ranks: [4, 6]
+  when: {marketed: true}
+  text: >-
+    A national health technology assessment body in Europe has concluded that your drug is not cost-effective at its
+    list price. Without a positive recommendation, most patients there won't get it.
+  choices:
+    - label: "Offer a confidential discount tied to how well the drug works in practice"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          An outcomes-based agreement: you get paid in full only for patients who respond. The recommendation turns
+          positive.
+        effects: {rep: 9, business: 1, runway: 6}
+      failure:
+        text: >-
+          The body accepts the discount only for a narrow subgroup.
+        effects: {runway: 2, energy: -8}
+    - label: "Challenge the model's assumptions with better data"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          Their model used a survival assumption your long-term data contradict. The revised analysis is
+          cost-effective.
+        effects: {rep: 8, data: 1, runway: 5}
+      failure:
+        text: >-
+          The committee prefers its own assumptions. The negative opinion stands for now.
+        effects: {energy: -8}
+    - label: "Hold the price and skip that market"
+      result:
+        text: >-
+          Revenue elsewhere holds up. Patients in that country start a petition.
+        effects: {rep: -5, runway: 2}
+
+- id: name_confusion
+  title: "A Name Like Another"
+  art: pill
+  ranks: [2, 5]
+  when: {marketed: true}
+  text: >-
+    Pharmacists have reported three near-misses in which your drug was confused with an older medicine whose name
+    sounds alike and whose dose is ten times higher.
+  choices:
+    - label: "Report it to the FDA and work with pharmacies on prevention"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          Tall-man lettering in pharmacy systems, a label change and an alert to pharmacists. No more near-misses.
+        effects: {rep: 8, clinical: 1}
+      failure:
+        text: >-
+          The fixes take months to roll out. Another near-miss happens in the meantime.
+        effects: {rep: 2, energy: -8}
+    - label: "Analyze the reports to find where the confusion happens"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          All three came through one electronic prescribing system's drop-down menu. A fix there covers most of it.
+        effects: {rep: 6, data: 1}
+      failure:
+        text: >-
+          Three reports aren't enough to see a pattern.
+        effects: {energy: -4}
+    - label: "Wait for more reports before acting"
+      result:
+        text: >-
+          The fourth report is not a near-miss.
+        effects: {rep: -8, runway: -3}

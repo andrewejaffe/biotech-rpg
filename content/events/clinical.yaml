@@ -2073,3 +2073,152 @@
         text: >-
           The talk gets attention. When the full trial reads out with a smaller effect, the gap becomes the story.
         effects: {rep: -5, program: -1}
+
+# ---- Batch 5: storms, participants and conflicts.
+
+- id: hurricane_sites
+  title: "The Storm"
+  art: phone
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    A hurricane has closed four of your trial sites. Patients have evacuated, one site's pharmacy lost power, and the
+    study drug there may have been out of temperature for two days. Patients are due for their next doses this week.
+  choices:
+    - label: "Set up emergency dosing at nearby sites and track every patient by phone"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Three days of calls, two partner hospitals and courier deliveries. Every patient gets their dose, and the
+          protocol deviations are documented properly.
+        effects: {rep: 9, clinical: 1, energy: -12}
+      failure:
+        text: >-
+          Most patients are found and dosed. Four miss doses and are withdrawn.
+        effects: {program: -2, energy: -12}
+    - label: "Quarantine the affected drug and get replacement supply moving"
+      check: {skill: technical, dc: 13}
+      success:
+        text: >-
+          The suspect lot is quarantined, stability data show a short excursion is safe anyway, and new supply arrives
+          in a week.
+        effects: {rep: 6, program: 1}
+      failure:
+        text: >-
+          Replacement supply takes three weeks. Dosing pauses at those sites.
+        effects: {program: -2}
+    - label: "Wait for the sites to reopen"
+      result:
+        text: >-
+          They reopen in a month. Several patients don't come back.
+        effects: {program: -3, rep: -2}
+
+- id: results_request
+  title: "Can I See My Results?"
+  art: document
+  track: clinical
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    A trial participant writes to ask for her own lab results and whether she was on the drug or placebo. The trial
+    is still blinded. She has been in it for two years and has never missed a visit.
+  choices:
+    - label: "Work with the site to share her own lab results and explain when unblinding will happen"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          She gets her results with a clear explanation from her doctor, and a promise of a summary when the trial
+          ends. The company adopts a results-sharing policy for every participant.
+        effects: {rep: 7, clinical: 1}
+      failure:
+        text: >-
+          The site is too busy to explain the results well. She is confused and a little hurt.
+        effects: {rep: 1, energy: -4}
+    - label: "Write her a personal thank-you with the timeline"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          She writes back to say it's the first time anyone at a drug company has thanked her.
+        effects: {rep: 4, network: 1, energy: 2}
+      failure:
+        text: >-
+          The letter goes through three review cycles and arrives sounding like a lawyer wrote it.
+        effects: {energy: -4}
+    - label: "Send the standard reply: results are confidential until the trial ends"
+      result:
+        text: >-
+          Accurate and cold. She tells her patient group about it.
+        effects: {rep: -3}
+
+- id: post_trial_access
+  title: "After the Trial Ends"
+  art: pill
+  phase: late
+  ranks: [3, 6]
+  text: >-
+    The Phase 3 trial is ending. Patients who did well on the drug ask to keep taking it until it's approved, which
+    may be two years away. Supplying them is expensive and not in anyone's budget.
+  choices:
+    - label: "Set up an open-label extension study that also collects long-term data"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Patients keep their drug, and the long-term safety data strengthen the filing.
+        effects: {rep: 9, clinical: 1, program: 2, runway: -4}
+      failure:
+        text: >-
+          The extension takes six months to set up. Some patients go without in the meantime.
+        effects: {rep: 2, runway: -4, energy: -8}
+    - label: "Find the budget by making the case to the board"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          The board agrees it's the right thing to do and good for the drug's reputation. Funded.
+        effects: {rep: 7, business: 1, runway: -3}
+      failure:
+        text: >-
+          The board approves half: patients at two of the three sites.
+        effects: {rep: 1, runway: -2}
+    - label: "End supply at the last visit, as the protocol says"
+      result:
+        text: >-
+          Patient advocates write an open letter. Enrollment in your next trial slows.
+        effects: {rep: -6, program: -1}
+
+- id: investigator_shares
+  title: "The Investigator Owns Stock"
+  art: document
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    Your best investigator, who is about to present the trial results at a major meeting, mentions over coffee that
+    they bought a lot of your company's stock last year. It isn't on their disclosure form.
+  choices:
+    - label: "Ask them to disclose it properly before the presentation"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They update the disclosure that day, a little embarrassed. The presentation goes ahead without a cloud
+          over it.
+        effects: {rep: 7, network: 1}
+      failure:
+        text: >-
+          They insist it isn't material. You have to escalate.
+        effects: {energy: -6}
+    - label: "Raise it with your compliance team and let them handle it"
+      result:
+        text: >-
+          Compliance handles it by the book. The investigator is cool toward you for a while, and the record is
+          clean.
+        effects: {rep: 4, network: -1}
+    - label: "It's their business, not yours"
+      check: {skill: network, dc: 18}
+      success:
+        text: >-
+          Nobody notices. It's still sitting there in the public record.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          A journalist finds the stock filing after the presentation. The story is about your company too, and
+          the conference adds a correction to the abstract.
+        effects: {rep: -8, program: -1}

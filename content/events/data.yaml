@@ -1645,8 +1645,8 @@
       failure:
         text: >-
           A routine audit finds identifiable patient data on a shared drive with no agreement covering it. It's
-          reported as a privacy incident.
-        effects: {rep: -10, integrity: 1}
+          reported as a privacy incident, and the partnership is put on hold.
+        effects: {rep: -8, runway: -3}
 
 - id: crossing_curves
   title: "The Curves Cross"
@@ -1685,3 +1685,114 @@
         text: >-
           The FDA reviewers notice the crossing on their own and ask why you didn't mention it.
         effects: {rep: -4, program: -1}
+
+# ---- Batch 5: subtle statistics and sharing code.
+
+- id: simpsons_paradox
+  title: "Better Everywhere, Worse Overall"
+  art: chart
+  track: data
+  ranks: [2, 5]
+  text: >-
+    In the pooled data the drug looks slightly worse than control. Split by site, it looks better at every single
+    site. A vice president wants to know which answer goes in the board deck.
+  choices:
+    - label: "Show that sicker patients were enrolled at the sites using the drug most, and adjust for it"
+      check: {skill: data, dc: 14}
+      success:
+        text: >-
+          A stratified analysis, one clear chart, and a board that now understands Simpson's paradox. The adjusted
+          result favors the drug, honestly.
+        effects: {rep: 8, data: 1, program: 1}
+      failure:
+        text: >-
+          The explanation is right and too technical. The board remembers "worse overall".
+        effects: {rep: 1, energy: -6}
+    - label: "Report both numbers and say plainly why they differ"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          No spin either way. The board appreciates being trusted with the nuance.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The meeting turns into a debate about which number is "real".
+        effects: {energy: -6}
+    - label: "Put the per-site numbers in the deck and leave out the pooled one"
+      result:
+        text: >-
+          The board is pleased. The auditor who later finds the pooled number is not.
+        effects: {rep: -5}
+
+- id: open_source_tool
+  title: "Release the Code?"
+  art: chart
+  track: data
+  ranks: [2, 5]
+  text: >-
+    Your team's image-analysis tool is better than anything published. A postdoc wants to release it as open source
+    with a paper. Legal is worried about giving away an advantage; the postdoc is worried about their career.
+  choices:
+    - label: "Make the case: release the tool, keep the trained models and data in-house"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Legal agrees. The paper is widely cited, recruiting gets easier, and outside users find two bugs for free.
+        effects: {rep: 8, leadership: 1, network: 1}
+      failure:
+        text: >-
+          Legal says no. The postdoc starts interviewing.
+        effects: {rep: -1, energy: -6}
+    - label: "Check whether releasing it really risks anything"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          The value is in your data, not the code. Legal reads your analysis and signs off.
+        effects: {rep: 6, data: 1}
+      failure:
+        text: >-
+          The analysis is inconclusive. The decision is postponed to next year.
+        effects: {energy: -4}
+    - label: "Keep it internal"
+      result:
+        text: >-
+          Safe. A year later someone publishes a similar tool and gets the credit.
+        effects: {rep: -2}
+
+- id: pseudoreplication
+  title: "Twelve Wells, One Mouse"
+  art: chart
+  track: data
+  ranks: [1, 4]
+  text: >-
+    Reviewing a colleague's draft, you notice that twelve wells from the same mouse were analyzed as twelve
+    independent samples. Analyzed per animal, the headline result is no longer significant. The draft goes to the
+    research committee on Monday.
+  choices:
+    - label: "Show them the per-animal analysis privately, before the committee"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          They're embarrassed and grateful. The committee sees an honest result and approves a properly sized
+          follow-up.
+        effects: {rep: 7, data: 1, network: 1}
+      failure:
+        text: >-
+          They don't follow your explanation and take the draft to the committee anyway. You raise it in the
+          meeting, awkwardly.
+        effects: {rep: 2, energy: -6}
+    - label: "Propose a team checklist for the unit of analysis in every study"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          A short checklist, adopted by the department. Nobody has to be singled out.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The checklist becomes one more form nobody reads.
+        effects: {energy: -4}
+    - label: "Not your study; say nothing"
+      result:
+        text: >-
+          The committee funds the next phase on the strength of the result. It doesn't replicate.
+        effects: {rep: -3, program: -1}

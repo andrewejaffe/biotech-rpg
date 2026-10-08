@@ -2389,3 +2389,74 @@
           A regulator's question about the old efficacy data brings the colony records out. The undisclosed problem
           becomes a finding.
         effects: {rep: -10, program: -3, integrity: 1}
+
+# ---- Batch 5: collaborations and results nobody wanted.
+
+- id: student_graduates
+  title: "The Student Who Knew Everything"
+  art: microscope
+  ranks: [1, 4]
+  text: >-
+    Your academic collaboration runs on one graduate student who knows every protocol, every reagent and where the
+    good antibody is hidden. They defend their thesis next month and start a postdoc on another continent.
+  choices:
+    - label: "Fund two months of handover and write everything down together"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          Thirty protocols, annotated, and a video of the tricky dissection. The next student picks it up in weeks.
+        effects: {rep: 6, science: 1, program: 1, runway: -1}
+      failure:
+        text: >-
+          The protocols are written, and half of the tricks are still in the student's hands.
+        effects: {program: -1, energy: -6}
+    - label: "Hire them as a consultant for the transition"
+      check: {skill: business, dc: 12}
+      success:
+        text: >-
+          A few hours a month over video, signed off by their new lab. Nothing is lost.
+        effects: {rep: 5, business: 1, runway: -2}
+      failure:
+        text: >-
+          Their new institution won't allow it. You are on your own.
+        effects: {energy: -4}
+    - label: "Trust the professor to sort it out"
+      result:
+        text: >-
+          The professor has forty other things to sort out. The project loses half a year.
+        effects: {program: -2}
+
+- id: negative_result
+  title: "A Clean Negative"
+  art: chart
+  ranks: [1, 4]
+  text: >-
+    Your well-powered, carefully controlled study shows that a popular hypothesis in the field is wrong, or at least
+    not true in your system. It doesn't help your program. Your manager asks whether it's worth the effort to publish.
+  choices:
+    - label: "Publish it; others are spending money on this hypothesis"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          A short, clean paper. Three groups email to say it saved them a year, and one of them becomes a
+          collaborator.
+        effects: {rep: 7, science: 1, network: 1, energy: -6}
+      failure:
+        text: >-
+          Two journals reject it as "not novel". A third takes it, eventually.
+        effects: {rep: 2, energy: -8}
+    - label: "Present it at a conference instead"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The session is packed. Several people say it explains their own failed experiments.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          A small room at 8 AM on the last day.
+        effects: {energy: -4}
+    - label: "File it and move on"
+      result:
+        text: >-
+          Two years later a competitor raises money on the same hypothesis. You know how that ends.
+        effects: {energy: 4}
