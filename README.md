@@ -130,7 +130,7 @@ Balance numbers (reputation thresholds, `PROGRAM_PACE`, skill requirements) are 
 
 A daily puzzle (title screen, *Puzzle of the Day*). Everyone gets the same puzzle on the same local date, in a fixed
 shuffled order (`DAILY_ORDER` in `ui.js`, no class two days running), and solving it extends a streak kept in the
-browser. With 65 puzzles the cycle repeats every 65 days; adding puzzles to `content/puzzles.json` lengthens it (and
+browser. With 68 puzzles the cycle repeats every 68 days; adding puzzles to `content/puzzles.json` lengthens it (and
 reshuffles the schedule once). Each puzzle is a real position from a simulated career, with the events that actually came next scripted in, and a goal to reach within N quarters: a promotion, a program milestone, or surviving a cash crunch. There is no luck: every skill check *takes 10* (10 + your modifier against the DC), ranges use their midpoint, and event skill points always stick, so the same moves always give the same result, like a chess puzzle.
 
 - `content/puzzles.json`: the puzzles (start position, scripted events, goal, turns, hint, lesson, one winning line).

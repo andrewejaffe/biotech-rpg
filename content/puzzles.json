@@ -4718,5 +4718,220 @@
     "jobs": 1
    }
   }
+ },
+ {
+  "id": "sa66",
+  "title": "Every Point, Kindly",
+  "cls": "data",
+  "turns": 3,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are Director of Data Science. HX-101 is at 67% in Phase 2, and the board wants Phase 3 (80%) within three quarters. Energy 52.",
+  "hint": "The margin is a couple of points. Two of these events offer kind or sensible options that quietly cost, or add, a point of progress.",
+  "lesson": "Crunch Data first, then two pushes, and the margin is exactly two points. When your best report is burning out, asking them directly how they're doing helps as much as moving their deadline, without costing the program a point. Negotiating a capped deal with the patient foundation adds a point of progress as well as money. The sensible player moved the deadline, asked the foundation's advisors instead, and stopped at 78%.",
+  "script": [
+   "ghost_postmortem",
+   "report_burning_out",
+   "foundation_money"
+  ],
+  "solution": [
+   [
+    "data",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "data-17614-54-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 55,
+   "rank": 4,
+   "rankSince": 40,
+   "stats": {
+    "science": 6,
+    "data": 11,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 10,
+    "business": 8
+   },
+   "energy": 52,
+   "rep": 292,
+   "runway": 74,
+   "program": 67,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentor": 23,
+    "ghost_fixed": 48
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa67",
+  "title": "No Time to Cut",
+  "cls": "business",
+  "turns": 3,
+  "goal": {
+   "stage": 5
+  },
+  "brief": "You are VP, Business Development. HX-101 is at 66% in Phase 2 and the board wants Phase 3 (80%) within three quarters. Energy 31. You are also 15 reputation and one point of Leadership short of Chief Business Officer.",
+  "hint": "Three pushes on energy 31 is tight but possible. After the layoffs, which way of looking after your team doesn't cost the program anything?",
+  "lesson": "Three pushes, with energy as low as 15 in the middle. After the layoffs, meeting everyone one on one costs a little energy; cutting projects would have cost a point of progress you can't spare. Congratulating a mentee on their promotion gives energy back and supplies the Leadership point. HX-101 reaches Phase 3 in the last quarter, and the milestone bonus makes Chief Business Officer too. The sensible player did Leadership Work and then rested.",
+  "script": [
+   "sole_supplier",
+   "layoff_survivors",
+   "mentee_promotion"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-21013-68-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 69,
+   "rank": 5,
+   "rankSince": 55,
+   "stats": {
+    "science": 7,
+    "data": 1,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 11,
+    "business": 15
+   },
+   "energy": 31,
+   "rep": 415,
+   "runway": 77,
+   "program": 66,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "retract_replicate": 42,
+    "revtrans": 64
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 2,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa68",
+  "title": "Four Quarters From the Top",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "rank": 7
+  },
+  "brief": "You are Chief Business Officer, two reputation points short of CEO, and the job also needs an approved drug. HX-101 is at 78% in Phase 2. Energy 38. Four quarters.",
+  "hint": "Count the pushes it takes to reach 100%, then check you can afford all of them without a rest.",
+  "lesson": "HX-101 needs every push you have: Phase 3 in the first quarter, approval in the fourth. Energy runs from 38 down to about 20, never close to zero, and organizing a calm team check of the submission adds the progress that makes the arithmetic work. The sensible player rested in the third quarter and HX-101 finished at 96%: no approval, so no CEO.",
+  "script": [
+   "regulator_typo",
+   "market_crash",
+   "placebo_objection",
+   "karaoke_offsite"
+  ],
+  "solution": [
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-18297-102-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 103,
+   "rank": 6,
+   "rankSince": 74,
+   "stats": {
+    "science": 8,
+    "data": 1,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 15,
+    "business": 15
+   },
+   "energy": 38,
+   "rep": 543,
+   "runway": 85,
+   "program": 78,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {},
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 4,
+    "jobs": 1
+   }
+  }
  }
 ]
