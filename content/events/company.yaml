@@ -886,41 +886,6 @@
 
 # ---- Batch 3: senior leadership situations.
 
-- id: activist_investor
-  title: "The Activist"
-  art: boardroom
-  ranks: [5, 6]
-  text: >-
-    An activist fund has bought eight percent of the company and published a letter: cut the second program, return
-    cash to shareholders, and add two of their people to the board. The stock is up eleven percent on the news.
-  choices:
-    - label: "Meet them, take their best points, and make the case for the pipeline"
-      check: {skill: leadership, dc: 17}
-      success:
-        text: >-
-          You agree to a sharper capital plan and one independent director they suggest. The second program
-          survives, and the letter goes quiet.
-        effects: {rep: 12, leadership: 1}
-      failure:
-        text: >-
-          The meeting leaks. The proxy fight takes the rest of the year and most of your attention.
-        effects: {rep: -3, energy: -16}
-    - label: "Rally your long-term investors behind the plan"
-      check: {skill: network, dc: 16}
-      success:
-        text: >-
-          Your three largest holders say publicly that they back management. The activist sells within a quarter.
-        effects: {rep: 10, network: 1}
-      failure:
-        text: >-
-          Two of the three stay neutral. The fight goes on.
-        effects: {energy: -10}
-    - label: "Give them what they want"
-      result:
-        text: >-
-          The second program is shelved, cash goes back to shareholders, and a few of your best scientists leave.
-        effects: {runway: -10, pipeline: -4, rep: -4}
-
 - id: other_board_seat
   title: "Join Another Board"
   art: boardroom
@@ -1020,3 +985,71 @@
         text: >-
           Nobody complains, and nothing integrates. Two teams solve the same problem twice.
         effects: {rep: -2, program: -1}
+
+# ---- Batch 4: buildings and break-ins.
+
+- id: lab_lease
+  title: "Ten Years on the Lease"
+  art: building
+  ranks: [5, 6]
+  text: >-
+    The company has outgrown its labs. A landlord offers a beautiful new building at a good rate on a ten-year lease.
+    An incubator down the road offers flexible space, month to month, at a higher price per square foot.
+  choices:
+    - label: "Model the headcount plan under good and bad scenarios before deciding"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          A five-year lease with an option to expand, and sublease rights if things go badly. The board likes the
+          plan more than the building.
+        effects: {rep: 9, business: 1, runway: -2}
+      failure:
+        text: >-
+          The model says "it depends", and the landlord's offer expires while you decide.
+        effects: {energy: -8}
+    - label: "Take the flexible incubator space"
+      result:
+        text: >-
+          More expensive per foot, and you'll never be stuck with an empty building. The team grumbles about the
+          shared kitchen.
+        effects: {runway: -3, rep: 2}
+    - label: "Sign the ten-year lease; this company is going places"
+      result:
+        text: >-
+          A gorgeous building. If the next readout fails, it will be a gorgeous, half-empty building.
+        effects: {runway: -6, rep: 3, energy: 6}
+
+- id: ransomware
+  title: "Your Files Have Been Encrypted"
+  art: phone
+  ranks: [2, 6]
+  text: >-
+    Monday, 7 AM: every shared drive and the electronic lab notebook show the same message demanding payment in
+    cryptocurrency. IT has unplugged the network. A regulatory submission is due in three weeks.
+  choices:
+    - label: "Restore from backups and rebuild the submission work from there"
+      check: {skill: technical, dc: 14}
+      success:
+        text: >-
+          The offline backups are a day old. A brutal week, nothing paid, and the submission goes out on time.
+        effects: {rep: 8, program: 1, energy: -14}
+      failure:
+        text: >-
+          The backups turn out to be partial. Two weeks of work are redone from paper notebooks and email.
+        effects: {program: -2, energy: -14}
+    - label: "Organize the response: who does what, who talks to whom"
+      check: {skill: leadership, dc: 14}
+      success:
+        text: >-
+          Clear roles, calm updates and an early call to the regulator about a possible delay that turns out not
+          to be needed.
+        effects: {rep: 8, leadership: 1, energy: -8}
+      failure:
+        text: >-
+          Everyone is busy and nobody is coordinated. Recovery takes twice as long as it should.
+        effects: {program: -1, energy: -10}
+    - label: "Push to pay the ransom and get back to work"
+      result:
+        text: >-
+          The company pays. Half the files come back. The attackers come back too, six months later.
+        effects: {runway: -6, rep: -3}

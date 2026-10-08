@@ -1659,3 +1659,110 @@
         text: >-
           Monday, everyone is exhausted and you are not.
         effects: {energy: 10}
+
+# ---- Batch 4: managing people.
+
+- id: promotion_case
+  title: "Make the Case"
+  art: document
+  ranks: [3, 6]
+  text: >-
+    One of your direct reports is ready for promotion, in your view. The promotion committee meets next week, has
+    room for few promotions this cycle, and has never met them.
+  choices:
+    - label: "Write the case around impact: what they changed, with evidence"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Three concrete results and a quote from a peer team. The committee approves it in ten minutes. Your report
+          finds out from you, which is the best part.
+        effects: {rep: 6, leadership: 1}
+      failure:
+        text: >-
+          The committee defers it to next cycle. You tell them why, and what to show next time.
+        effects: {rep: 1, energy: -6}
+    - label: "Line up senior people from other teams to support it"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Two vice presidents speak up for them unprompted. Approved.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          Your supporters forget to send their notes. Deferred.
+        effects: {energy: -4}
+    - label: "Tell them to wait for a quieter cycle"
+      result:
+        text: >-
+          They wait. Then they take an offer from a competitor that comes with the title.
+        effects: {rep: -3, program: -1}
+
+- id: salary_spreadsheet
+  title: "Reply All"
+  art: chart
+  ranks: [1, 6]
+  text: >-
+    An HR analyst accidentally shares the full salary spreadsheet with the whole department. It's withdrawn within the
+    hour, which is fifty-nine minutes too late. Two people on your team have discovered they're paid well below
+    colleagues doing the same job.
+  choices:
+    - label: "Take the gaps to HR with a clear case for fixing them"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Both raises are approved in the next cycle, and HR starts a review of the whole department.
+        effects: {rep: 7, leadership: 1, runway: -1}
+      failure:
+        text: >-
+          HR promises a review "in due course". The two of them start looking around.
+        effects: {rep: 1, energy: -6}
+    - label: "Meet each of them and listen before promising anything"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          They're angry about the gap and grateful to be heard. Together you plan what to ask for.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          They hear "listen" as "do nothing".
+        effects: {rep: -1, energy: -4}
+    - label: "Remind everyone the spreadsheet was confidential"
+      result:
+        text: >-
+          Technically correct. Both of them leave within the year.
+        effects: {rep: -4, program: -1}
+
+- id: report_burning_out
+  title: "Two A.M. Emails"
+  art: coffee
+  ranks: [3, 6]
+  text: >-
+    Your best direct report has been sending emails at 2 AM for a month, missed their own birthday dinner, and just
+    snapped at a colleague in a meeting. The deliverable they own is due in three weeks.
+  choices:
+    - label: "Take work off their plate and move the deadline where you can"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          You split the deliverable and negotiate a one-week extension. They take a long weekend and come back
+          themselves.
+        effects: {rep: 7, leadership: 1, program: -1}
+      failure:
+        text: >-
+          The extension isn't possible. You take part of the work yourself.
+        effects: {energy: -12}
+    - label: "Ask them directly how they're doing, and mean it"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A long, honest conversation. Something at home is hard. Together you work out what to drop.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          "I'm fine." They're not.
+        effects: {energy: -4}
+    - label: "Let them push through; it's three weeks"
+      result:
+        text: >-
+          The deliverable is on time. They resign a month later.
+        effects: {rep: -4, program: -2}

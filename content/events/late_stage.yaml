@@ -200,7 +200,7 @@
 # ---- Batch 3: late trials, filing and launch.
 
 - id: dsmb_interim
-  title: "The Interim Look"
+  title: "Continue Unchanged"
   art: document
   phase: late
   ranks: [3, 6]
@@ -403,43 +403,6 @@
           People cry at their desks. The insurer, unmoved, keeps denying.
         effects: {rep: 2, energy: 6}
 
-- id: postmarketing_study
-  title: "The Postmarketing Commitment"
-  art: document
-  ranks: [3, 6]
-  when: {marketed: true}
-  text: >-
-    As a condition of approval, the company committed to a safety study after launch. It is two years behind, with a
-    fifth of the planned patients. A letter from the FDA asks, politely, for a status update and a credible plan.
-  choices:
-    - label: "Redesign the study around a disease registry that already exists"
-      check: {skill: clinical, dc: 14}
-      success:
-        text: >-
-          Same scientific question, real-world patients, a quarter of the cost. The agency agrees to the revised
-          design.
-        effects: {rep: 8, clinical: 1, runway: 2}
-      failure:
-        text: >-
-          The registry's data are too thin. You are back to recruiting site by site.
-        effects: {runway: -3, energy: -8}
-    - label: "Use claims data to answer the safety question faster"
-      check: {skill: data, dc: 15}
-      success:
-        text: >-
-          A well-designed observational analysis, agreed with the agency in advance. Commitment fulfilled a year
-          early.
-        effects: {rep: 9, data: 1}
-      failure:
-        text: >-
-          The agency isn't convinced the claims data can identify the events. Back to the original study.
-        effects: {energy: -8}
-    - label: "Send an optimistic update and keep going"
-      result:
-        text: >-
-          The next letter is less polite, and it is public.
-        effects: {rep: -6, runway: -2}
-
 - id: topline_wording
   title: "Twelve Words in a Press Release"
   art: document
@@ -516,3 +479,149 @@
         text: >-
           Slower and certain. The competitor that took the shortcut launches first.
         effects: {program: 1, rep: 1}
+
+# ---- Batch 4: devices, access and life on the market.
+
+- id: autoinjector_study
+  title: "Press and Hold for Ten Seconds"
+  art: pill
+  phase: late
+  ranks: [2, 5]
+  text: >-
+    In the human factors study for your autoinjector, three in ten users pull it away before the full ten seconds,
+    and get a partial dose. The device is supposed to be part of the filing.
+  choices:
+    - label: "Redesign the training and the instructions, then repeat the study"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          A countdown click, a bigger window that turns yellow when done, and a one-page picture guide. Errors drop
+          below five percent.
+        effects: {rep: 7, clinical: 1, program: 2, runway: -2}
+      failure:
+        text: >-
+          Errors drop, but not enough. The device team needs a hardware change.
+        effects: {runway: -3, energy: -8}
+    - label: "Analyze who makes the error and why"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          Nearly every error comes from people who never watched the video. One design change covers it.
+        effects: {rep: 6, data: 1, program: 1}
+      failure:
+        text: >-
+          The errors look random. More testing needed.
+        effects: {energy: -6}
+    - label: "File with the prefilled syringe and add the device later"
+      result:
+        text: >-
+          Approval stays on track. Patients who were promised an easy injector get a syringe for two more years.
+        effects: {rep: -2, program: 1}
+
+- id: patient_assistance
+  title: "The Patients Who Can't Pay"
+  art: phone
+  ranks: [3, 6]
+  when: {marketed: true}
+  text: >-
+    The drug is on the market, and a growing number of patients without good insurance can't afford it. The patient
+    support line is fielding calls from people rationing doses. A journalist has started asking questions.
+  choices:
+    - label: "Design a proper assistance program: free drug below an income threshold, copay help above it"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Clear eligibility, a two-day turnaround, and a program that costs less than the bad press would have.
+          Prescribers start recommending the drug for it.
+        effects: {rep: 10, business: 1, runway: -2}
+      failure:
+        text: >-
+          The program launches with paperwork so heavy that few patients complete it.
+        effects: {runway: -2, energy: -8}
+    - label: "Work with patient groups to find the people falling through the cracks"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          The groups know exactly who is struggling. Hundreds of patients are enrolled in assistance within months.
+        effects: {rep: 8, network: 1}
+      failure:
+        text: >-
+          The groups are wary of a drug company asking about their members.
+        effects: {energy: -6}
+    - label: "Point to the existing copay card"
+      result:
+        text: >-
+          The copay card doesn't help the uninsured. The journalist's story runs.
+        effects: {rep: -6}
+
+- id: offlabel_question
+  title: "Asked Over Dinner"
+  art: coffee
+  ranks: [1, 5]
+  when: {marketed: true}
+  text: >-
+    At a medical conference dinner, a physician asks you whether your drug works in a related disease it isn't
+    approved for. Several of her colleagues are listening. Company rules on discussing unapproved uses are strict.
+  choices:
+    - label: "Explain you can't discuss it, and offer a formal medical information request"
+      result:
+        text: >-
+          She files the request that evening and gets the published data, properly, within a week. Compliance
+          approves of you, which is rarer than it sounds.
+        effects: {rep: 4}
+    - label: "Steer the conversation to the approved use and the evidence behind it"
+      check: {skill: clinical, dc: 13}
+      success:
+        text: >-
+          A good conversation about the patients the drug is for. She asks for a follow-up visit.
+        effects: {rep: 6, clinical: 1, network: 1}
+      failure:
+        text: >-
+          The conversation drifts back to the off-label question twice. You excuse yourself.
+        effects: {energy: -4}
+    - label: "Share what you've heard from other doctors, informally"
+      check: {skill: network, dc: 17}
+      success:
+        text: >-
+          Nobody minds. You know you shouldn't have.
+        effects: {rep: 1}
+      failure:
+        text: >-
+          One of the listeners is from a competitor. A complaint about off-label promotion reaches the company.
+        effects: {rep: -9, integrity: 1}
+
+- id: competitor_shortage
+  title: "Their Shortage, Your Problem"
+  art: building
+  ranks: [3, 6]
+  when: {marketed: true}
+  text: >-
+    A competitor's drug for the same disease is in a manufacturing shortage for at least six months. Doctors are
+    switching their patients to yours by the thousand, and your supply plan was built for half this demand.
+  choices:
+    - label: "Work with manufacturing to add batches and prioritize patients already on treatment"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          Two extra batches, a clear allocation plan, and nobody already on treatment goes without. Many of the new
+          patients stay after the shortage ends.
+        effects: {rep: 10, program: 1, runway: 8}
+      failure:
+        text: >-
+          The extra batches come late. For a month, new patients wait.
+        effects: {rep: -2, energy: -10}
+    - label: "Coordinate with the FDA's shortage team and the professional societies"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Guidance goes out on which patients should switch first. The demand becomes manageable.
+        effects: {rep: 8, network: 1, runway: 4}
+      failure:
+        text: >-
+          The guidance takes months to appear.
+        effects: {energy: -6}
+    - label: "Sell what you have, first come, first served"
+      result:
+        text: >-
+          Revenue spikes. Some patients already on your drug can't get their refill.
+        effects: {runway: 6, rep: -6}

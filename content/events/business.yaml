@@ -1535,3 +1535,109 @@
         text: >-
           Fast and fine. A month later a similar voucher sells for a third more.
         effects: {runway: 14}
+
+# ---- Batch 4: financing pressure, commercial rights and money with strings.
+
+- id: exploding_term_sheet
+  title: "Forty-Eight Hours"
+  art: money
+  track: business
+  ranks: [4, 6]
+  text: >-
+    A crossover fund sends a term sheet at a decent valuation. It expires in forty-eight hours. Two other funds said
+    they would have term sheets "in a couple of weeks".
+  choices:
+    - label: "Tell the other two funds the clock is running"
+      check: {skill: network, dc: 15}
+      success:
+        text: >-
+          One of them finds its term sheet in a day. The two compete, and the round closes at a better price.
+        effects: {rep: 9, network: 1, runway: 22}
+      failure:
+        text: >-
+          Neither can move that fast. You sign the original, with a day to spare.
+        effects: {runway: 15, energy: -6}
+    - label: "Negotiate a two-week extension"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          The fund wants the deal more than the deadline. Two weeks later you have three term sheets and choose the
+          best.
+        effects: {rep: 8, business: 1, runway: 20}
+      failure:
+        text: >-
+          The fund walks. The other two eventually come in at a lower price.
+        effects: {runway: 10, rep: -2}
+    - label: "Sign it"
+      result:
+        text: >-
+          Money in the bank, and you'll never know what the other two would have offered.
+        effects: {runway: 15}
+
+- id: co_promotion
+  title: "Who Sells It?"
+  art: handshake
+  track: business
+  phase: launch
+  ranks: [4, 6]
+  text: >-
+    A large pharma partner offers to co-promote your drug in the US: their sales force alongside yours, costs and
+    profits shared. Building a full sales force alone would cost most of your cash; licensing everything away would
+    give up most of the upside.
+  choices:
+    - label: "Keep the specialist market yourself and co-promote only in primary care"
+      check: {skill: business, dc: 16}
+      success:
+        text: >-
+          You keep the doctors who prescribe most of the drug, they bring reach you could never afford, and the
+          split reflects it.
+        effects: {rep: 11, business: 1, runway: 15}
+      failure:
+        text: >-
+          They insist on all or nothing. You take a straightforward fifty-fifty co-promotion.
+        effects: {runway: 10, energy: -8}
+    - label: "Accept a fifty-fifty co-promotion"
+      result:
+        text: >-
+          A fair, simple deal. Launch is bigger and better funded, and half of it is theirs.
+        effects: {runway: 12, rep: 4}
+    - label: "License them the US rights outright"
+      result:
+        text: >-
+          A large upfront payment and royalties. The company becomes, quietly, a research company again.
+        effects: {runway: 25, rep: -2, pipeline: 4}
+
+- id: foundation_money
+  title: "Money With Strings"
+  art: money
+  ranks: [2, 5]
+  text: >-
+    A patient foundation offers to fund the next study in full. In return it wants the right to approve every
+    publication and a share of future revenue that it describes as "small". The families behind the foundation have
+    been your strongest supporters.
+  choices:
+    - label: "Negotiate: a capped revenue share, and a right to review publications, not approve them"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          A fair agreement the foundation is proud of. Its families help with enrollment, too.
+        effects: {rep: 8, business: 1, runway: 12, program: 1}
+      failure:
+        text: >-
+          The foundation's lawyers won't move on publication approval. The talks stall for a quarter.
+        effects: {energy: -8}
+    - label: "Ask the foundation's scientific advisors what they really need"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They need early access to results for their families, not a veto. That's easy to give.
+        effects: {rep: 7, network: 1, runway: 10}
+      failure:
+        text: >-
+          The advisors defer to the board. You're back where you started.
+        effects: {energy: -4}
+    - label: "Accept the terms as offered"
+      result:
+        text: >-
+          The study is funded. Two years later, the publication approval clause holds up a paper the field needed.
+        effects: {runway: 12, rep: -3}

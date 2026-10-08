@@ -1,0 +1,123 @@
+# Chain: The Other Lab
+# Starts with "scoop_rumor"; follow-ups fire a couple of quarters after a choice sets a flag.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: scoop_rumor
+  title: "The Other Lab"
+  art: microscope
+  ranks: [1, 4]
+  weight: 0.9
+  text: >-
+    At a conference, a postdoc from a famous lab presents a poster that looks a lot like your unpublished finding.
+    Over coffee, they mention their paper is "basically done". Yours needs one more experiment.
+  choices:
+    - label: "Post a preprint now with what you have"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          The preprint is up in a week, clearly dated, with the missing experiment described as ongoing.
+        effects: {rep: 5, flag: scoop_preprint}
+      failure:
+        text: >-
+          The preprint goes up, rushed, with a figure you're not proud of.
+        effects: {rep: 1, flag: scoop_preprint}
+    - label: "Finish the key experiment first, as fast as you can"
+      result:
+        text: >-
+          Late nights for two months. The experiment works.
+        effects: {science: 1, energy: -12, flag: scoop_finish}
+    - label: "Email the other group and propose back-to-back papers"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Their PI is relieved: they were worried about you too. The journals agree to coordinate.
+        effects: {rep: 4, network: 1, flag: scoop_joint}
+      failure:
+        text: >-
+          No reply. You go back to the bench.
+        effects: {energy: -4, flag: scoop_finish}
+
+- id: scoop_preprint_review
+  title: "The Preprint Comes Back"
+  art: document
+  ranks: [1, 6]
+  weight: 8
+  once: true
+  when: {after: [scoop_preprint, 2]}
+  text: >-
+    Your preprint established priority, and the journal reviewers want exactly the experiment you hadn't finished.
+    The other lab's paper has appeared, citing your preprint as independent work.
+  choices:
+    - label: "Do the experiment properly and resubmit"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          The experiment confirms it, the paper is accepted, and both groups get credit for the finding.
+        effects: {rep: 8, science: 1, unflag: scoop_preprint}
+      failure:
+        text: >-
+          The experiment raises a new question. The paper is accepted at a smaller journal.
+        effects: {rep: 3, energy: -8, unflag: scoop_preprint}
+    - label: "Send it to a journal that will take it as it is"
+      result:
+        text: >-
+          Published quickly, in a journal fewer people read.
+        effects: {rep: 3, unflag: scoop_preprint}
+
+- id: scoop_finish_outcome
+  title: "Scooped"
+  art: document
+  ranks: [1, 6]
+  weight: 8
+  once: true
+  when: {after: [scoop_finish, 2]}
+  text: >-
+    The other lab's paper is out, in a top journal. Yours is finished, and it has the experiment theirs is missing.
+  choices:
+    - label: "Submit it as independent confirmation plus the new result"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          The editor agrees the new experiment is a real advance. Accepted, and cited alongside theirs from then on.
+        effects: {rep: 7, science: 1, unflag: scoop_finish}
+      failure:
+        text: >-
+          Two journals call it incremental. A third accepts it.
+        effects: {rep: 2, energy: -6, unflag: scoop_finish}
+    - label: "Congratulate them and propose a collaboration on what comes next"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They accept. The next paper has both labs on it.
+        effects: {rep: 6, network: 1, unflag: scoop_finish}
+      failure:
+        text: >-
+          A polite reply and no follow-up.
+        effects: {unflag: scoop_finish}
+
+- id: scoop_joint_outcome
+  title: "Back to Back"
+  art: trophy
+  ranks: [1, 6]
+  weight: 8
+  once: true
+  when: {after: [scoop_joint, 2]}
+  text: >-
+    The two papers come out the same week, in the same journal, with a commentary that calls the finding "doubly
+    convincing". The other lab's PI suggests a joint grant.
+  choices:
+    - label: "Write the joint grant"
+      check: {skill: leadership, dc: 13}
+      success:
+        text: >-
+          Funded. Two labs, one question, no race.
+        effects: {rep: 8, leadership: 1, network: 1, unflag: scoop_joint}
+      failure:
+        text: >-
+          Not funded this round, and the friendship survives the rejection.
+        effects: {rep: 3, energy: -6, unflag: scoop_joint}
+    - label: "Enjoy it and get back to work"
+      result:
+        text: >-
+          A good week. Your PI frames the commentary.
+        effects: {rep: 5, energy: 6, unflag: scoop_joint}

@@ -1923,3 +1923,153 @@
         text: >-
           Correct, and she withdraws a month later.
         effects: {program: -1, rep: -1}
+
+# ---- Batch 4: trial ethics and conduct.
+
+- id: trial_pregnancy
+  title: "A Positive Test"
+  art: document
+  track: clinical
+  phase: clinical
+  ranks: [1, 4]
+  text: >-
+    A participant in the trial has a positive pregnancy test at a routine visit, despite using contraception. The
+    drug has limited reproductive safety data. The site wants to know what to do, today.
+  choices:
+    - label: "Follow the protocol to the letter: stop dosing, report, and set up pregnancy follow-up"
+      check: {skill: clinical, dc: 12}
+      success:
+        text: >-
+          Dosing stopped the same day, the safety report filed on time, and an obstetric follow-up plan agreed with
+          her doctor. The baby is born healthy months later, and the data go into the label.
+        effects: {rep: 7, clinical: 1}
+      failure:
+        text: >-
+          The report goes in a day late. Everything else is right, and the late report is still a finding.
+        effects: {rep: 2, energy: -6}
+    - label: "Get the safety physician on the phone with the site investigator"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          A clear, calm call. The investigator handles the conversation with her well, and the process runs smoothly
+          from there.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          The safety physician is travelling. The site waits for an answer overnight.
+        effects: {energy: -6}
+    - label: "Let the site decide; it's their patient"
+      result:
+        text: >-
+          The site keeps dosing for a week while it waits for guidance from you. The investigation afterwards is not
+          about the site.
+        effects: {rep: -6, program: -1}
+
+- id: placebo_objection
+  title: "No Placebo Here"
+  art: document
+  phase: clinical
+  ranks: [3, 6]
+  text: >-
+    The ethics committee in one country rejects your trial: patients there already have access to an effective
+    standard treatment, and the committee won't approve a placebo arm. That country was going to supply a third of
+    the patients.
+  choices:
+    - label: "Redesign that country's part as an add-on study: standard treatment plus drug or placebo"
+      check: {skill: clinical, dc: 15}
+      success:
+        text: >-
+          The committee approves the add-on design, the regulators accept it as part of the trial, and the answer is
+          more useful to doctors anyway.
+        effects: {rep: 9, clinical: 1, program: 2}
+      failure:
+        text: >-
+          The redesign takes two rounds with the committee. Enrollment there starts six months late.
+        effects: {program: -2, energy: -10}
+    - label: "Replace the country with sites elsewhere"
+      check: {skill: network, dc: 14}
+      success:
+        text: >-
+          Investigators you know in two other countries take up the slack.
+        effects: {rep: 5, network: 1, runway: -3}
+      failure:
+        text: >-
+          The new sites are slow to start. The trial runs late.
+        effects: {program: -3, runway: -3}
+    - label: "Appeal the decision"
+      result:
+        text: >-
+          The appeal fails, as appeals against ethics committees usually do, and costs four months.
+        effects: {program: -3, rep: -1}
+
+- id: enrollment_mix
+  title: "Who Is in the Trial?"
+  art: chart
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    Halfway through enrollment, the trial's participants look nothing like the patients who have the disease: older
+    patients, women and several ethnic groups are badly underrepresented. The FDA has asked how you plan to fix it.
+  choices:
+    - label: "Add sites in the communities where the patients actually are"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          Community hospitals, translated materials and evening visits. Enrollment improves in every group, and so
+          does the overall pace.
+        effects: {rep: 9, clinical: 1, program: 2, runway: -3}
+      failure:
+        text: >-
+          The new sites take most of a year to start. Some progress, slowly.
+        effects: {runway: -3, energy: -8}
+    - label: "Look at which eligibility criteria are excluding people"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          An upper age limit and a kidney function cutoff did most of the damage. A protocol amendment fixes both.
+        effects: {rep: 7, data: 1, program: 1}
+      failure:
+        text: >-
+          The data show the gap clearly and the cause not at all.
+        effects: {energy: -6}
+    - label: "Finish enrollment as planned and address it in the next trial"
+      result:
+        text: >-
+          The trial finishes on time. The agency asks for a postmarketing study in the patients you left out.
+        effects: {rep: -4, program: -1}
+
+- id: site_pi_presents
+  title: "The Investigator's Slides"
+  art: plane
+  phase: clinical
+  ranks: [2, 5]
+  text: >-
+    Your top-enrolling investigator plans to present their own site's results at a big medical conference next month,
+    before the trial has read out. Their twelve patients did very well. The publication agreement says they need
+    your approval.
+  choices:
+    - label: "Offer them a leading role in the main publication instead"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          They agree to wait and present the full results as lead author. A good relationship gets better.
+        effects: {rep: 7, network: 1}
+      failure:
+        text: >-
+          They're disappointed and less responsive for a few months.
+        effects: {program: -1, energy: -4}
+    - label: "Explain, with the data, why twelve patients can mislead"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          You show how much single-site results vary in trials like this one. They withdraw the abstract themselves.
+        effects: {rep: 6, clinical: 1}
+      failure:
+        text: >-
+          They're not persuaded, and it becomes a contract dispute.
+        effects: {rep: -1, energy: -8}
+    - label: "Approve it; good results are good publicity"
+      result:
+        text: >-
+          The talk gets attention. When the full trial reads out with a smaller effect, the gap becomes the story.
+        effects: {rep: -5, program: -1}

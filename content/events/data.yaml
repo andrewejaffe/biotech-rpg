@@ -1488,42 +1488,6 @@
 
 # ---- Batch 3: more first-years-in-data situations.
 
-- id: gene_names_dates
-  title: "SEPT2 Became a Date"
-  art: chart
-  track: data
-  ranks: [0, 2]
-  text: >-
-    A collaborator's spreadsheet of hit genes has passed through a spreadsheet program that helpfully turned SEPT2,
-    MARCH1 and DEC1 into dates. The list feeds the target prioritization meeting on Monday.
-  choices:
-    - label: "Fix the list and add an automatic check to the team's import pipeline"
-      check: {skill: data, dc: 12}
-      success:
-        text: >-
-          The check catches the same problem in three older datasets. The pipeline now refuses date-shaped gene
-          names.
-        effects: {rep: 7, data: 1, program: 1}
-      failure:
-        text: >-
-          You fix this list. The pipeline change will have to wait.
-        effects: {rep: 2, energy: -6}
-    - label: "Re-map everything from the gene IDs instead of the names"
-      check: {skill: data, dc: 10}
-      success:
-        text: >-
-          Stable identifiers, a clean list, and a quiet suggestion to the collaborator to send IDs next time.
-        effects: {rep: 4, data: 1}
-      failure:
-        text: >-
-          Half the rows have no IDs. You fix the rest by hand.
-        effects: {energy: -8}
-    - label: "Fix the obvious ones by hand"
-      result:
-        text: >-
-          You catch twelve of fourteen. The other two go to the meeting as dates.
-        effects: {rep: -2, energy: -6}
-
 - id: just_a_dashboard
   title: "Can You Just Make a Dashboard?"
   art: chart
@@ -1596,3 +1560,128 @@
         text: >-
           The model goes into a funding pitch at 0.84. In validation it scores 0.73, and everyone asks who knew.
         effects: {rep: -5}
+
+# ---- Batch 4: analysis pressure, privacy and survival curves.
+
+- id: one_more_analysis
+  title: "Just One More Analysis"
+  art: chart
+  track: data
+  ranks: [1, 4]
+  text: >-
+    The primary analysis of the mouse study gives p = 0.09. The project lead asks you to "try a few other ways of
+    looking at it": drop the outlier, use a different test, look only at the males. A grant report is due Friday.
+  choices:
+    - label: "Report the pre-planned result, and design the properly powered follow-up"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          You show the study was underpowered for the effect everyone believes in, and what size of study would
+          settle it. The follow-up is funded, and it works.
+        effects: {rep: 7, data: 1, program: 1}
+      failure:
+        text: >-
+          The project lead is disappointed and says so. The follow-up waits for next year's budget.
+        effects: {rep: 1, energy: -6}
+    - label: "Run the alternatives, but label them clearly as exploratory"
+      check: {skill: data, dc: 13}
+      success:
+        text: >-
+          One subgroup looks interesting and is reported as a hypothesis, not a finding. Honest and useful.
+        effects: {rep: 5, data: 1}
+      failure:
+        text: >-
+          The exploratory labels disappear somewhere between your report and the grant report.
+        effects: {rep: -2, energy: -4}
+    - label: "Keep trying until something crosses 0.05"
+      check: {skill: data, dc: 18}
+      success:
+        text: >-
+          Males only, Welch's test, p = 0.04. Nobody asks how many tests it took. You know.
+        effects: {rep: 2}
+      failure:
+        text: >-
+          A statistician on the grant review asks for the analysis plan and the full list of tests. There isn't a
+          plan.
+        effects: {rep: -10, integrity: 1}
+
+- id: reidentification_risk
+  title: "Dates of Birth and Zip Codes"
+  art: document
+  track: data
+  ranks: [1, 4]
+  text: >-
+    A hospital partner sends a "de-identified" dataset for your real-world analysis. It has no names, but it has full
+    dates of birth, five-digit zip codes and admission dates, which together can identify most people. The analysis
+    is due to the partnering team in two weeks.
+  choices:
+    - label: "Stop, tell the hospital, and agree a properly de-identified version"
+      check: {skill: data, dc: 12}
+      success:
+        text: >-
+          Ages instead of birth dates, three-digit zip codes, shifted dates. The hospital's privacy office thanks you
+          and the analysis is barely slowed.
+        effects: {rep: 7, data: 1}
+      failure:
+        text: >-
+          The hospital takes a month to re-send it. Partnering is unhappy, and you were still right.
+        effects: {rep: 3, energy: -6}
+    - label: "Ask the company's privacy officer how to handle it"
+      check: {skill: network, dc: 11}
+      success:
+        text: >-
+          A one-page procedure, the file quarantined, a new version in a week. Now there is a procedure for next time.
+        effects: {rep: 5, network: 1}
+      failure:
+        text: >-
+          The privacy officer is on leave. Their backup says "don't touch it", which leaves you nowhere.
+        effects: {energy: -4}
+    - label: "Strip the obvious columns yourself and carry on"
+      check: {skill: data, dc: 17}
+      success:
+        text: >-
+          Probably fine. The original file still sits on a shared drive.
+        effects: {rep: 1}
+      failure:
+        text: >-
+          A routine audit finds identifiable patient data on a shared drive with no agreement covering it. It's
+          reported as a privacy incident.
+        effects: {rep: -10, integrity: 1}
+
+- id: crossing_curves
+  title: "The Curves Cross"
+  art: chart
+  phase: late
+  ranks: [2, 5]
+  when: {program_at_least: 60}
+  text: >-
+    The survival curves in the trial cross at month eight: patients on your drug do slightly worse at first, then
+    much better. The pre-specified hazard ratio assumes the effect is constant over time, which it plainly isn't.
+  choices:
+    - label: "Present the pre-specified result alongside a restricted mean survival analysis"
+      check: {skill: data, dc: 15}
+      success:
+        text: >-
+          The primary result stands, and the extra analysis shows clearly what patients gain. Regulators and
+          physicians both find it easier to understand.
+        effects: {rep: 9, data: 1, program: 2}
+      failure:
+        text: >-
+          The extra analysis confuses more people than it helps. You'll explain it again at the advisory committee.
+        effects: {energy: -8}
+    - label: "Work with the clinicians to explain the early dip"
+      check: {skill: clinical, dc: 14}
+      success:
+        text: >-
+          The early deaths cluster in patients who were very sick at entry. A safety monitoring change for them goes
+          into the label discussion.
+        effects: {rep: 7, clinical: 1, program: 1}
+      failure:
+        text: >-
+          There's no clear pattern. The dip stays unexplained in the briefing book.
+        effects: {energy: -6}
+    - label: "Report the hazard ratio and say nothing about the shape"
+      result:
+        text: >-
+          The FDA reviewers notice the crossing on their own and ask why you didn't mention it.
+        effects: {rep: -4, program: -1}

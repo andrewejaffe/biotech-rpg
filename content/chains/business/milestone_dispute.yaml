@@ -1,0 +1,68 @@
+# Chain: The Disputed Milestone
+# Starts with "milestone_dispute"; going to arbitration leads to a ruling a couple of quarters later.
+# Format: see content/README.md. Each event is self-contained; order within a file does not matter.
+
+- id: milestone_dispute
+  title: "The Disputed Milestone"
+  art: handshake
+  track: business
+  ranks: [3, 6]
+  when: {program_at_least: 45}
+  text: >-
+    Your partner refuses to pay a large development milestone. Their reading of the contract: the trial used a
+    slightly different endpoint definition from the one in the agreement, so the milestone wasn't met. Your reading:
+    it obviously was.
+  choices:
+    - label: "Walk their team through the data and the contract, line by line"
+      check: {skill: business, dc: 15}
+      success:
+        text: >-
+          Their lawyers concede the definitions are equivalent in substance. Paid in full, with an apology for the
+          delay.
+        effects: {rep: 8, business: 1, runway: 15}
+      failure:
+        text: >-
+          They won't budge. You can take a partial payment or go to arbitration.
+        effects: {runway: 5, energy: -6}
+    - label: "Start arbitration"
+      result:
+        text: >-
+          The lawyers are delighted. Hearings in six months.
+        effects: {runway: -2, energy: -6, flag: arbitration}
+    - label: "Accept a reduced payment to keep the relationship"
+      result:
+        text: >-
+          Half the milestone, and a partner who now knows you'll settle.
+        effects: {runway: 7, rep: -1}
+
+- id: arbitration_ruling
+  title: "The Arbitrator Rules"
+  art: document
+  ranks: [3, 7]
+  weight: 8
+  once: true
+  when: {after: [arbitration, 2]}
+  text: >-
+    The arbitration hearing is next week. Your expert witness is ready, the partner has hired a famous litigator, and
+    their general counsel calls to suggest "one last conversation".
+  choices:
+    - label: "Go to the hearing and testify about the endpoint yourself"
+      check: {skill: technical, dc: 15}
+      success:
+        text: >-
+          Your testimony is clear and calm. The arbitrator rules for you, with interest and costs.
+        effects: {rep: 10, runway: 20, unflag: arbitration}
+      failure:
+        text: >-
+          Their litigator finds a gap in your explanation. The arbitrator splits the difference.
+        effects: {runway: 8, rep: -2, energy: -10, unflag: arbitration}
+    - label: "Settle on the courthouse steps"
+      check: {skill: business, dc: 14}
+      success:
+        text: >-
+          Ninety percent of the milestone and a renewed collaboration. Everyone saves on lawyers.
+        effects: {rep: 6, business: 1, runway: 14, unflag: arbitration}
+      failure:
+        text: >-
+          Seventy percent, and a partner who will read every future contract with a magnifying glass.
+        effects: {runway: 10, unflag: arbitration}

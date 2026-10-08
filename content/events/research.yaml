@@ -2202,49 +2202,6 @@
 
 # ---- Batch 3: more first-years-in-the-lab situations.
 
-- id: ghost_bands
-  title: "Ghost Bands"
-  art: tubes
-  track: bench
-  phase: discovery
-  ranks: [0, 1]
-  text: >-
-    Your western blot shows the band you expected, plus two more nobody can explain. Lab meeting is Thursday. The
-    figure would look much cleaner cropped to the one band that matters.
-  choices:
-    - label: "Validate the antibody with a knockdown control before presenting"
-      check: {skill: science, dc: 11}
-      success:
-        text: >-
-          The extra bands disappear with the knockdown: they're real isoforms. Your slide becomes the most
-          interesting one of the meeting.
-        effects: {rep: 6, science: 1, program: 1, energy: -8}
-      failure:
-        text: >-
-          The control doesn't work either. You present the full blot with honest question marks.
-        effects: {rep: 1, energy: -8}
-    - label: "Ask the postdoc who has used this antibody for years"
-      check: {skill: network, dc: 10}
-      success:
-        text: >-
-          "Oh, that antibody. The lower band is a degradation product. Add more protease inhibitor." It works.
-        effects: {rep: 4, network: 1, science: 1}
-      failure:
-        text: >-
-          The postdoc has never seen the extra bands and is now as puzzled as you.
-        effects: {energy: -3}
-    - label: "Crop to the band that matters"
-      check: {skill: science, dc: 17}
-      success:
-        text: >-
-          Nobody asks. The question stays in your notebook, unanswered.
-        effects: {rep: 1}
-      failure:
-        text: >-
-          A sharp-eyed colleague asks to see the full membrane. The room goes quiet, and the PI schedules a
-          conversation about image integrity.
-        effects: {rep: -10, integrity: 1}
-
 - id: hood_calendar
   title: "The Hood Calendar"
   art: bench
@@ -2316,3 +2273,119 @@
         text: >-
           Probably. A year later someone else can't reproduce one of your curves, and nobody can say why.
         effects: {rep: -4}
+
+# ---- Batch 4: new models, peer review, and mice that aren't what they say.
+
+- id: organoid_pitch
+  title: "The Organoid Pitch"
+  art: microscope
+  phase: discovery
+  ranks: [1, 4]
+  text: >-
+    A postdoc wants to move the team's efficacy work from immortalized cell lines to organoids grown from patient
+    tissue. They are slower, pricier and much closer to real disease. Your cell lines have given the same answer for
+    three years, which may or may not be a good thing.
+  choices:
+    - label: "Run both side by side on compounds where you already know the clinical answer"
+      check: {skill: science, dc: 14}
+      success:
+        text: >-
+          The organoids rank the known drugs correctly; the cell lines get two of them backwards. The switch makes
+          itself, and the postdoc gets the credit they deserve.
+        effects: {rep: 8, science: 1, program: 2, runway: -2}
+      failure:
+        text: >-
+          The organoids vary so much from donor to donor that the comparison is inconclusive. You'll try again with
+          more donors.
+        effects: {runway: -3, energy: -8}
+    - label: "Partner with the hospital biobank that already grows them"
+      check: {skill: network, dc: 13}
+      success:
+        text: >-
+          Their organoid core runs your compounds for a fee and co-authorship. Real disease models, no new lab to
+          build.
+        effects: {rep: 6, network: 1, program: 1}
+      failure:
+        text: >-
+          Their queue is six months long. You go back to the cell lines for now.
+        effects: {energy: -4}
+    - label: "Stay with the cell lines; they're validated"
+      result:
+        text: >-
+          Validated, consistent and, it later turns out, a poor predictor of what happens in patients.
+        effects: {rep: -1, program: -1}
+
+- id: reviewer_two
+  title: "Reviewer 2"
+  art: document
+  ranks: [1, 4]
+  text: >-
+    Your first-author paper comes back from review. Reviewer 1 likes it. Reviewer 2 wants a new mouse model, a second
+    cell type and "orthogonal validation by an independent method", roughly a year of work, and suggests citing four
+    papers, three of them by the same group.
+  choices:
+    - label: "Do the experiments that matter and rebut the rest, point by point"
+      check: {skill: science, dc: 13}
+      success:
+        text: >-
+          Two months of targeted work and a calm, specific rebuttal. The editor accepts the paper over Reviewer 2's
+          objections.
+        effects: {rep: 8, science: 1, energy: -10}
+      failure:
+        text: >-
+          The editor sides with the reviewer. You send it to another journal, which takes four months to say yes.
+        effects: {rep: 3, energy: -10}
+    - label: "Ask your PI to call the editor"
+      check: {skill: network, dc: 12}
+      success:
+        text: >-
+          The editor agrees the new mouse model is out of scope. One extra experiment and the paper is in.
+        effects: {rep: 6, network: 1}
+      failure:
+        text: >-
+          The editor stands by the reviews. A year of experiments, or another journal.
+        effects: {energy: -6}
+    - label: "Do everything Reviewer 2 asked"
+      result:
+        text: >-
+          A year later the paper is better, longer and accepted. Somebody else published the main finding in the
+          meantime.
+        effects: {rep: 2, science: 1, energy: -16}
+
+- id: not_a_knockout
+  title: "Not Actually a Knockout"
+  art: mouse
+  track: bench
+  phase: preclinical
+  ranks: [0, 3]
+  text: >-
+    Re-genotyping for a new study, you find that a third of the colony labeled as knockouts still carries a working
+    copy of the gene. Two of last year's efficacy studies used animals from this colony.
+  choices:
+    - label: "Re-genotype every animal and find out which studies are affected"
+      check: {skill: science, dc: 12}
+      success:
+        text: >-
+          One study used only true knockouts; the other was mixed, and you re-run it. Its effect gets bigger. The
+          colony now has a genotyping check at every generation.
+        effects: {rep: 8, science: 1, program: 1, energy: -10}
+      failure:
+        text: >-
+          The old tail samples are degraded. You can't tell which animals were which, and both studies are repeated.
+        effects: {program: -2, energy: -10}
+    - label: "Report it to the vivarium and your manager today"
+      result:
+        text: >-
+          Not a fun meeting, and the right one. The colony is rederived, and the repeat studies start next quarter.
+        effects: {rep: 4, program: -1}
+    - label: "Use only new animals going forward and leave the old studies alone"
+      check: {skill: science, dc: 17}
+      success:
+        text: >-
+          The old results happen to hold up when someone else repeats them. You got lucky.
+        effects: {energy: 2}
+      failure:
+        text: >-
+          A regulator's question about the old efficacy data brings the colony records out. The undisclosed problem
+          becomes a finding.
+        effects: {rep: -10, program: -3, integrity: 1}
