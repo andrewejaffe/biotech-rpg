@@ -4272,5 +4272,451 @@
     "jobs": 1
    }
   }
+ },
+ {
+  "id": "sa60",
+  "title": "The Data Chief Needs Science",
+  "cls": "data",
+  "turns": 2,
+  "goal": {
+   "rank": 6
+  },
+  "brief": "You are VP, Data & AI. Chief Data & AI Officer needs 3 more reputation, Leadership 12 (you have 11) and Science 6 (you have 4). Two quarters. Energy 47.",
+  "hint": "Two quarters, three skill points to find. Which of them can only come from your own work?",
+  "lesson": "Bench Work twice is the only way to two points of Science in two quarters. The Leadership point comes free, from turning an AI-invented citation into a training moment for the team. The sensible player spent its first quarter on Leadership Work and finished a point of Science short.",
+  "script": [
+   "paper_that_wasnt",
+   "single_cell_atlas"
+  ],
+  "solution": [
+   [
+    "bench",
+    1
+   ],
+   [
+    "bench",
+    0
+   ]
+  ],
+  "source": "data-13055-86-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 87,
+   "rank": 5,
+   "rankSince": 57,
+   "stats": {
+    "science": 4,
+    "data": 13,
+    "clinical": 0,
+    "network": 10,
+    "leadership": 11,
+    "business": 12
+   },
+   "energy": 47,
+   "rep": 427,
+   "runway": 47,
+   "program": 4,
+   "maxStage": 0,
+   "programNo": 2,
+   "programName": "HX-201",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 1,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "bid": 71,
+    "dir_ally": 84
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 11,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa61",
+  "title": "Approval Comes First",
+  "cls": "clinical",
+  "turns": 2,
+  "goal": {
+   "stage": 6
+  },
+  "brief": "You are Chief Medical Officer. HX-101 is at 86% in Phase 3, and the board wants it approved within two quarters. The CEO job also needs two more points of Leadership and three of Business. Energy 39.",
+  "hint": "The CEO job requires an approved drug too. Which goal should the next two quarters serve?",
+  "lesson": "Two pushes alone leave HX-101 short. The registry built with patient advocacy groups adds five points, and leading the payer meeting with the clinical differentiation adds two more: approved in the last quarter. The CEO job needs an approved drug anyway, and the skills can follow. The sensible player spent both quarters on Leadership Work.",
+  "script": [
+   "rare_registry",
+   "payer_meeting"
+  ],
+  "solution": [
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "clinical-13447-82-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 83,
+   "rank": 6,
+   "rankSince": 81,
+   "stats": {
+    "science": 5,
+    "data": 1,
+    "clinical": 14,
+    "network": 10,
+    "leadership": 13,
+    "business": 12
+   },
+   "energy": 39,
+   "rep": 437,
+   "runway": 88,
+   "program": 86,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "ea_yes": 41,
+    "letter": 42,
+    "nh_mature": 49,
+    "press_friend": 52,
+    "ae_handled": 59
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa62",
+  "title": "One Point of Leadership",
+  "cls": "data",
+  "turns": 4,
+  "goal": {
+   "rank": 3
+  },
+  "brief": "You are a Senior Data Scientist, 26 reputation short of Associate Director, Computational Biology. HX-101 is at 35% in IND-enabling studies. Energy 62, Leadership 4. Four quarters.",
+  "hint": "The first event has a big reward behind a Leadership check you are one point short of passing.",
+  "lesson": "Leadership Work first lifts Leadership to 5, just enough to run the candidate nomination on clear criteria: a big reputation gain and five points of progress. After that, Crunch Data every quarter: cheap, and your Data passes every analysis option that follows, so HX-101 reaches Phase 1 for the milestone bonus as well. The sensible player pushed every quarter, failed the nomination check, and finished 5 short.",
+  "script": [
+   "candidate_nomination",
+   "scoop_finish_outcome",
+   "noael_debate",
+   "sap_writing"
+  ],
+  "solution": [
+   [
+    "lead",
+    0
+   ],
+   [
+    "data",
+    1
+   ],
+   [
+    "data",
+    0
+   ],
+   [
+    "data",
+    0
+   ]
+  ],
+  "source": "data-13346-34-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 35,
+   "rank": 2,
+   "rankSince": 26,
+   "stats": {
+    "science": 3,
+    "data": 10,
+    "clinical": 0,
+    "network": 4,
+    "leadership": 4,
+    "business": 4
+   },
+   "energy": 62,
+   "rep": 129,
+   "runway": 41,
+   "program": 35,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "scoop_finish": 30,
+    "ghost_fixed": 34
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa63",
+  "title": "Four Requirements, Four Quarters",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "rank": 6
+  },
+  "brief": "You are VP, Clinical Development. Chief Medical Officer needs 24 more reputation, Business 12 (you have 8), Leadership 12 (you have 11) and Network 9 (you have 8). HX-101 is at 91% in Phase 3. Energy 53. Four quarters.",
+  "hint": "You can't do Business Work, Leadership Work and Networking all in four quarters. Which requirements could the events cover for you?",
+  "lesson": "Business is the gap only work can close: three quarters of Business Work, and careful notes at the reimbursement workshop supply the fourth point. The events cover the rest: a careful public response about a well-known patient gives Leadership, and replacing a country's sites gives Network. One push in the last quarter gets HX-101 approved, and the approval bonus covers the reputation. The sensible player spent its first quarter on Leadership Work and ended a point of Business short.",
+  "script": [
+   "animal_model_choice",
+   "celebrity_patient",
+   "placebo_objection",
+   "reimbursement_workshop"
+  ],
+  "solution": [
+   [
+    "biz",
+    0
+   ],
+   [
+    "biz",
+    0
+   ],
+   [
+    "biz",
+    1
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "clinical-12962-78-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 79,
+   "rank": 5,
+   "rankSince": 61,
+   "stats": {
+    "science": 7,
+    "data": 3,
+    "clinical": 14,
+    "network": 8,
+    "leadership": 11,
+    "business": 8
+   },
+   "energy": 53,
+   "rep": 406,
+   "runway": 33,
+   "program": 91,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "revtrans": 61,
+    "nh_mature": 65,
+    "mentor": 75,
+    "dir_ally": 78
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa64",
+  "title": "Learn the Science First",
+  "cls": "business",
+  "turns": 4,
+  "goal": {
+   "stage": 3
+  },
+  "brief": "You are Associate Director, Corporate Development. HX-101 is at 32% in IND-enabling studies and the board wants Phase 1 (45%) within four quarters. You have plenty of energy (75), and Science 3.",
+  "hint": "Bench Work is expensive for you, but you have energy to spare. What would a few more points of Science let you do in these events?",
+  "lesson": "Two quarters of Bench Work cost 36 energy you can afford and lift Science to 6. That turns the tox signal from an analysis that fails and costs the program 3 points into one that adds 4, and lets you work out the new crystal form yourself. Two pushes then reach Phase 1. The sensible player pushed every quarter, attempted the tox analysis with Science 3, and stopped one point short. With less time and energy, staying out of the analysis would have been the right call.",
+  "script": [
+   "cap_table",
+   "tox_signal",
+   "new_polymorph",
+   "humidity_excursion"
+  ],
+  "solution": [
+   [
+    "bench",
+    0
+   ],
+   [
+    "bench",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "business-14999-32-milestone",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "business",
+   "difficulty": "standard",
+   "quarter": 33,
+   "rank": 3,
+   "rankSince": 30,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 0,
+    "network": 7,
+    "leadership": 6,
+    "business": 10
+   },
+   "energy": 75,
+   "rep": 179,
+   "runway": 78,
+   "program": 32,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "cold_a": 3,
+    "option": 32
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 1,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa65",
+  "title": "The Corner Office",
+  "cls": "bench",
+  "turns": 5,
+  "goal": {
+   "rank": 7
+  },
+  "brief": "You are Chief Scientific Officer. The CEO job needs 39 more reputation, Leadership 15 (you have 13), Business 15 (you have 12), and an approved drug. HX-101 is at 89% in Phase 3. Energy 68. Five quarters.",
+  "hint": "The approval is the one requirement only pushes can deliver, and it brings the biggest reputation bonus in the game. How many pushes does it need, and what is left for the skills?",
+  "lesson": "HX-101 needs two pushes to be approved, and that settles the plan: a cheap Bench Work quarter that also moves the program, two quarters of Business Work, and two pushes. The events fill the gaps: priority rules for the core facility and the case for a new research program bring Leadership to 15, and keeping the specialist market in the co-promotion deal brings Business to 15. The sensible player met every skill requirement but pushed only once, so the drug was never approved.",
+  "script": [
+   "core_facility_head",
+   "revtrans_program",
+   "down_round",
+   "salary_spreadsheet",
+   "co_promotion"
+  ],
+  "solution": [
+   [
+    "bench",
+    0
+   ],
+   [
+    "biz",
+    0
+   ],
+   [
+    "biz",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "bench-13250-86-promotion",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "bench",
+   "difficulty": "standard",
+   "quarter": 87,
+   "rank": 6,
+   "rankSince": 74,
+   "stats": {
+    "science": 9,
+    "data": 2,
+    "clinical": 0,
+    "network": 11,
+    "leadership": 13,
+    "business": 12
+   },
+   "energy": 68,
+   "rep": 506,
+   "runway": 88,
+   "program": 89,
+   "maxStage": 5,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 5,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "scaleup_rough": 50,
+    "revtrans_hit": 86
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
  }
 ]
