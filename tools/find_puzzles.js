@@ -62,8 +62,8 @@ function solvePuzzle(p, n, budget) {
 function puzzleStats(p, samples) {
   const E = globalThis.BR.engine;
   let minTurns = null, solution = null;
-  // A cash puzzle is judged only at the end, so its length is fixed.
-  for (let n = p.goal.runway != null ? p.turns : 1; n <= p.turns; n++) {
+  // A goal judged only at the end (runway or energy left) fixes the puzzle's length.
+  for (let n = E.goalAtEnd(p.goal) ? p.turns : 1; n <= p.turns; n++) {
     const line = solvePuzzle({ ...p, turns: n }, n);
     if (line) { minTurns = n; solution = line; break; }
   }
@@ -137,7 +137,10 @@ function findPuzzles(opts) {
 
 function puzzleOptions(opts) {
   return Object.assign({ seeds: 12, seedStart: 0, every: 2, maxTurns: 5, maxRandom: 0.12, maxFirst: 0.35,
-    classes: Object.keys(globalThis.BR.content.backgrounds) }, opts);
+    classes: Object.keys(globalThis.BR.content.backgrounds),
+    // extra goal kinds besides promotion, milestone and cash: 'skill' and 'skill2' (skill targets), 'floor' (milestone + cash floor),
+    // 'fresh' (promotion + energy floor), 'reserve' (milestone + energy left at the end)
+    kinds: [] }, opts);
 }
 
 // Every (position, goal) pair from the replayed careers. Cheap: no searching yet.
@@ -171,6 +174,25 @@ function puzzleCandidates(opts) {
         if (start.rank < 7) goals.push({ kind: 'promotion', goal: { rank: start.rank + 1 } });
         if (start.maxStage < 6) goals.push({ kind: 'milestone', goal: { stage: start.maxStage + 1 } });
         if (start.runway < 35) goals.push({ kind: 'cash', goal: { runway: Math.min(60, start.runway + 15) }, fixed: 4 });
+        // Skill goals need more than training can give (one point a quarter), so at least one point has to come
+        // from an event option: three points of one skill in two quarters, or two skills in three.
+        const next = E.ladder(cls)[start.rank + 1];
+        const gaps = next ? Object.keys(next.req).filter((k) => start.stats[k] != null && next.req[k] > start.stats[k]) : [];
+        const sk = [...gaps, 'leadership', 'network', 'business'].filter((k, i, a) => a.indexOf(k) === i);
+        if (o.kinds.includes('skill')) goals.push({ kind: 'skill', goal: { skill: { [sk[0]]: start.stats[sk[0]] + 3 } }, fixed: 2 });
+        if (o.kinds.includes('skill2')) goals.push({ kind: 'skill2', goal: { skill: { [sk[0]]: start.stats[sk[0]] + 2, [sk[1]]: start.stats[sk[1]] + 2 } }, fixed: 3 });
+        // a milestone without letting cash fall below a floor (a loan covenant)
+        if (o.kinds.includes('floor') && start.maxStage < 6 && start.runway >= 15 && start.runway <= 45) {
+          goals.push({ kind: 'floor', goal: { stage: start.maxStage + 1, minRunway: Math.max(5, start.runway - 4) } });
+        }
+        // a promotion without ever being tired
+        if (o.kinds.includes('fresh') && start.rank < 7 && start.energy >= 35) {
+          goals.push({ kind: 'fresh', goal: { rank: start.rank + 1, minEnergy: 25 } });
+        }
+        // a milestone, finishing rested enough for what comes next
+        if (o.kinds.includes('reserve') && start.maxStage < 6) {
+          goals.push({ kind: 'reserve', goal: { stage: start.maxStage + 1, energy: 40 }, fixed: o.maxTurns });
+        }
         for (const g of goals) {
           out.push({ id: `${cls}-${seed}-${i}-${g.kind}`, cls, kind: g.kind, goal: g.goal, start, script, turns: g.fixed || o.maxTurns, fixed: !!g.fixed, seed, at: i });
         }
@@ -196,7 +218,23 @@ function evaluateCandidate(cand, opts) {
   if (!st.minTurns || st.minTurns < 2) return null;
   if (st.randomWin > o.maxRandom) return null;
   if (st.winningFirstMoves / st.firstMoves > o.maxFirst) return null;
+  if (!constraintMatters(p, st)) return null;
   return { ...p, stats: st };
+}
+
+// A floor (minRunway, minEnergy) or an energy target must change the puzzle: without it, the same goal is
+// reachable sooner or from more first moves. Otherwise it's decoration, and the puzzle is just its main goal.
+function constraintMatters(p, st) {
+  const g = p.goal;
+  if (g.minRunway == null && g.minEnergy == null && g.energy == null) return true;
+  const { minRunway, minEnergy, energy, ...rest } = g;
+  if (!Object.keys(rest).length) return true;
+  try {
+    const free = puzzleStats({ ...p, goal: rest }, 20);
+    if (free.winningFirstMoves > st.winningFirstMoves) return true;
+    // an energy target fixes the length, so "sooner" only counts for floors
+    return energy == null && free.minTurns != null && free.minTurns < st.minTurns;
+  } catch (e) { return false; }
 }
 
 // Quarter-by-quarter trace of a line (or of the 'sensible' player if no line is given), for writing hints.
@@ -241,7 +279,7 @@ function verifyPuzzles() {
     }
     E.setDeterministic(false);
     if (st.result !== 'win') problems.push(`${p.id} ${p.title}: stored solution does not win (${st.reason || st.result})`);
-    if (!p.goal.runway && p.turns > 1 && solvePuzzle({ ...p, turns: p.turns - 1 }, p.turns - 1)) problems.push(`${p.id} ${p.title}: winnable in ${p.turns - 1}`);
+    if (!E.goalAtEnd(p.goal) && p.turns > 1 && solvePuzzle({ ...p, turns: p.turns - 1 }, p.turns - 1)) problems.push(`${p.id} ${p.title}: winnable in ${p.turns - 1}`);
     if (baselineWins(p, 'sensible')) problems.push(`${p.id} ${p.title}: the sensible line wins`);
     if (baselineWins(p, 'push')) problems.push(`${p.id} ${p.title}: always pushing wins`);
   }

@@ -650,9 +650,12 @@
 
   // ---------------------------------------------------------------- Situational Awareness (puzzles)
   // A puzzle starts from a saved position with the next events scripted, and a goal to reach within N quarters.
-  // goal: { rank } reach that rung of your ladder | { stage } a program reaches that stage |
-  //       { runway } finish with at least that much runway. Burning out, running out of cash, an integrity
-  //       scandal or a failed readout loses the puzzle immediately.
+  // A goal combines any of these (all must hold):
+  //   { rank } reach that rung of your ladder | { stage } a program reaches that stage |
+  //   { skill: { leadership: 8 } } raise skills to those levels |
+  //   { runway } / { energy } finish the last quarter with at least that much (judged only at the end) |
+  //   { minRunway } / { minEnergy } never end a quarter below that much (losing the moment you do).
+  // Burning out, running out of cash, an integrity scandal or a failed readout loses the puzzle immediately.
   function puzzleStart(p) {
     const s = migrate(JSON.parse(JSON.stringify(p.start)));
     s.pending = []; s.log = []; s.recent = []; s.seen = {}; s.turn = null; s.ended = null;
@@ -672,8 +675,12 @@
     if (goal.rank != null && s.rank < goal.rank) return false;
     if (goal.stage != null && stageReached(s) < goal.stage) return false;
     if (goal.runway != null && s.runway < goal.runway) return false;
+    if (goal.energy != null && s.energy < goal.energy) return false;
+    for (const [k, n] of Object.entries(goal.skill || {})) if ((s.stats[k] || 0) < n) return false;
     return true;
   }
+  // Goals judged only after the last quarter (how much you finish with), so the puzzle always runs its full length.
+  const goalAtEnd = (goal) => goal.runway != null || goal.energy != null;
 
   // 'win', 'lose' (with a reason) or 'ongoing'. Checked after each quarter ends.
   function puzzleStatus(s, p) {
@@ -683,7 +690,9 @@
     if (z.cornerCut) return { result: 'lose', reason: 'You cut a corner. It might even have worked, but a puzzle win has to be clean.' };
     if (s.counters.jobs > z.jobs || s.runway <= 0) return { result: 'lose', reason: 'The company ran out of cash.' };
     if ((s.failures || 0) > z.failures) return { result: 'lose', reason: 'The program failed its readout.' };
-    if (goalMet(s, p.goal) && (!p.goal.runway || puzzleTurn(s) >= p.turns)) return { result: 'win' };
+    if (p.goal.minRunway != null && s.runway < p.goal.minRunway) return { result: 'lose', reason: `Runway fell below ${p.goal.minRunway}.` };
+    if (p.goal.minEnergy != null && s.energy < p.goal.minEnergy) return { result: 'lose', reason: `Your energy fell below ${p.goal.minEnergy}.` };
+    if (goalMet(s, p.goal) && (!goalAtEnd(p.goal) || puzzleTurn(s) >= p.turns)) return { result: 'win' };
     if (puzzleTurn(s) >= p.turns) return { result: 'lose', reason: 'You ran out of time.' };
     return { result: 'ongoing' };
   }
@@ -705,7 +714,7 @@
     setRng(fn) { rand = fn || Math.random; },
     setDeterministic(on) { deterministic = !!on; },
     isDeterministic: () => deterministic,
-    puzzleStart, puzzleTurn, puzzleStatus, puzzleStep, goalMet, stageReached, riskyChoice,
+    puzzleStart, puzzleTurn, puzzleStatus, puzzleStep, goalMet, goalAtEnd, stageReached, riskyChoice,
     newGame, migrate, applyFx, sponsorBonus, pivotRank, switchClass, availableFocus, focusCost, roll, applyFocus, drawEvent, resolveChoice, requirements, endQuarter,
     stageOf, skill, score, timeLabel, trackOpen, eventWeight, phaseFactor, gateOdds,
   };

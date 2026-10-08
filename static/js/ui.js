@@ -673,9 +673,27 @@
   function goalText(p) {
     const s = p.start;
     const g = p.goal;
-    if (g.rank != null) return `Get promoted to ${E.ladder(p.cls)[g.rank].title} within ${p.turns} quarters`;
-    if (g.stage != null) return `Get ${s.programName} to ${C.stages[g.stage].name} within ${p.turns} quarters`;
-    return `Finish ${p.turns} quarters with at least ${g.runway} runway, without a layoff`;
+    const and = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+    const aims = [];
+    if (g.rank != null) aims.push(`get promoted to ${E.ladder(p.cls)[g.rank].title}`);
+    if (g.stage != null) aims.push(`get ${s.programName} to ${C.stages[g.stage].name}`);
+    const skills = Object.entries(g.skill || {}).map(([k, n]) => `${E.LABEL[k]} to ${n}`);
+    if (skills.length) aims.push(`raise ${and(skills)}`);
+    const finish = [];
+    if (g.runway != null) finish.push(`${g.runway} runway`);
+    if (g.energy != null) finish.push(`${g.energy} energy`);
+    const floors = [];
+    if (g.minRunway != null) floors.push(`runway fall below ${g.minRunway}`);
+    if (g.minEnergy != null) floors.push(`your energy fall below ${g.minEnergy}`);
+    let text;
+    if (aims.length) {
+      text = `${aims.join(' and ')} within ${p.turns} quarters`;
+      if (finish.length) text += `, finishing with at least ${and(finish)}`;
+    } else {
+      text = `finish ${p.turns} quarters with at least ${and(finish)}${g.runway != null && g.energy == null ? ', without a layoff' : ''}`;
+    }
+    if (floors.length) text += `, without letting ${floors.join(' or ')} at the end of any quarter`;
+    return text[0].toUpperCase() + text.slice(1);
   }
 
   // ---------------------------------------------------------------- Puzzle of the Day

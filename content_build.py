@@ -17,6 +17,7 @@ OUT = os.path.join(ROOT, 'static', 'gen', 'content.js')
 
 SKILLS = {'science', 'data', 'clinical', 'network', 'leadership', 'business'}
 CHECK_SKILLS = SKILLS | {'technical'}
+PUZZLE_GOALS = {'rank', 'stage', 'skill', 'runway', 'energy', 'minRunway', 'minEnergy'}  # see puzzleStatus in engine.js
 EFFECTS = SKILLS | {'energy', 'rep', 'runway', 'program', 'pipeline', 'flag', 'unflag', 'integrity', 'contacts', 'hop',
                     'pivot'}
 TRACKS = {'bench', 'data', 'clinical', 'business'}
@@ -165,6 +166,13 @@ def build():
         for eid in p.get('script', []):
             if eid not in ids:
                 problems.append(f'content/puzzles.json [{p.get("id")}]: unknown event "{eid}"')
+        goal = p.get('goal') or {}
+        for k in sorted(set(goal) - PUZZLE_GOALS):
+            problems.append(f'content/puzzles.json [{p.get("id")}]: unknown goal "{k}"')
+        for k in sorted(set(goal.get('skill') or {}) - SKILLS):
+            problems.append(f'content/puzzles.json [{p.get("id")}]: unknown skill "{k}" in the goal')
+        if not goal:
+            problems.append(f'content/puzzles.json [{p.get("id")}]: no goal')
     if problems:
         raise ContentError('\n'.join(problems))
 

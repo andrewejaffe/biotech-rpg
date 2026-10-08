@@ -1,6 +1,7 @@
 """App and content-pipeline tests (run with: pytest)."""
 import ast
 import glob
+import json
 import os
 import re
 import shutil
@@ -34,6 +35,21 @@ def test_content_mistakes_are_reported_with_file_and_event(tmp_path, monkeypatch
         content_build.build()
     assert 'content/events/workplace.yaml' in str(err.value)
     assert 'check skill must be one of' in str(err.value)
+
+
+def test_puzzle_goal_mistakes_are_reported(tmp_path, monkeypatch):
+    shutil.copytree(os.path.join(ROOT, 'content'), tmp_path / 'content')
+    monkeypatch.setattr(content_build, 'CONTENT', str(tmp_path / 'content'))
+    monkeypatch.setattr(content_build, 'ROOT', str(tmp_path))
+    monkeypatch.setattr(content_build, 'OUT', str(tmp_path / 'out.js'))
+    path = tmp_path / 'content' / 'puzzles.json'
+    puzzles = json.loads(path.read_text(encoding='utf-8'))
+    puzzles[0]['goal'] = {'stage': 4, 'minRunwy': 10, 'skill': {'leadersip': 8}}
+    path.write_text(json.dumps(puzzles), encoding='utf-8')
+    with pytest.raises(content_build.ContentError) as err:
+        content_build.build()
+    assert 'unknown goal "minRunwy"' in str(err.value)
+    assert 'unknown skill "leadersip"' in str(err.value)
 
 
 @pytest.fixture()

@@ -4933,5 +4933,459 @@
     "jobs": 1
    }
   }
+ },
+ {
+  "id": "sa69",
+  "title": "Three Points, Two Quarters",
+  "cls": "clinical",
+  "turns": 2,
+  "goal": {
+   "skill": {
+    "clinical": 10
+   }
+  },
+  "brief": "You are a Clinical Trial Manager. Your director wants your Clinical skill at 10 within two quarters, ready for the next role. It is 7. Energy 55.",
+  "hint": "Clinical Work gives one point a quarter. Where does the third come from?",
+  "lesson": "Two quarters of Clinical Work give two points; the third has to come from an event. Building a feasible schedule of assessments, and justifying every timepoint, is a Clinical check you pass, and it teaches you a point. The sensible player made the same first move, then spent the second quarter on Leadership Work.",
+  "script": [
+   "protocol_synopsis",
+   "poster_scoop"
+  ],
+  "solution": [
+   [
+    "clinical",
+    0
+   ],
+   [
+    "clinical",
+    0
+   ]
+  ],
+  "source": "clinical-24408-22-skill",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 23,
+   "rank": 2,
+   "rankSince": 22,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 7,
+    "network": 5,
+    "leadership": 1,
+    "business": 3
+   },
+   "energy": 55,
+   "rep": 97,
+   "runway": 39,
+   "program": 24,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "nh": 7,
+    "mentor": 11
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa70",
+  "title": "Two Skills, Three Quarters",
+  "cls": "clinical",
+  "turns": 3,
+  "goal": {
+   "skill": {
+    "leadership": 15,
+    "business": 14
+   }
+  },
+  "brief": "You are Chief Medical Officer. On the way to CEO, the board wants to see Leadership 15 and Business 14 within three quarters. You have 13 and 12. Energy 32.",
+  "hint": "Four points in three quarters, and Business Work costs you 16 energy. Which points can the events give you?",
+  "lesson": "A sharp one-sentence pitch at the partnership summit is worth a point of Business, and joining another company's board, cleared with your CEO, is worth a point of Leadership. That leaves one quarter each of Leadership Work and Business Work, after a cheap Clinical Work quarter. The sensible player spent two quarters on Leadership Work, rested in between, and never touched Business.",
+  "script": [
+   "partnership_summit",
+   "expert_network_call",
+   "other_board_seat"
+  ],
+  "solution": [
+   [
+    "clinical",
+    0
+   ],
+   [
+    "lead",
+    0
+   ],
+   [
+    "biz",
+    0
+   ]
+  ],
+  "source": "clinical-24408-94-skill2",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 95,
+   "rank": 6,
+   "rankSince": 93,
+   "stats": {
+    "science": 5,
+    "data": 2,
+    "clinical": 13,
+    "network": 12,
+    "leadership": 13,
+    "business": 12
+   },
+   "energy": 32,
+   "rep": 463,
+   "runway": 94,
+   "program": 7,
+   "maxStage": 0,
+   "programNo": 2,
+   "programName": "HX-201",
+   "bestStage": 6,
+   "approvals": 1,
+   "failures": 0,
+   "pipelineBoost": 6,
+   "failedAt": null,
+   "flags": {
+    "nh_mature": 60,
+    "approved": true,
+    "bid": 93
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa71",
+  "title": "Mind the Covenant",
+  "cls": "data",
+  "turns": 4,
+  "goal": {
+   "stage": 4,
+   "minRunway": 31
+  },
+  "brief": "You are Associate Director, Computational Biology. HX-101 is at 45% in Phase 1 and the board wants Phase 2 (60%) within four quarters. Runway is 35, and a loan covenant says it must never fall below 31. Energy 71.",
+  "hint": "Every quarter burns cash, and pushing burns a little more. What could you do first that brings money in?",
+  "lesson": "Three pushes straight away would take runway under the floor before the Phase 2 money arrives. One quarter of Business Work first brings in a little cash, enough headroom for three pushes, and HX-101 reaches Phase 2 in the last quarter, where the milestone financing tops runway back up. The sensible player spent two quarters networking and watched the quarterly burn break the covenant.",
+  "script": [
+   "blame_the_operator",
+   "humidity_excursion",
+   "investigator_shares",
+   "reorg"
+  ],
+  "solution": [
+   [
+    "biz",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    1
+   ]
+  ],
+  "source": "data-24598-34-floor",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 35,
+   "rank": 3,
+   "rankSince": 33,
+   "stats": {
+    "science": 6,
+    "data": 9,
+    "clinical": 0,
+    "network": 3,
+    "leadership": 7,
+    "business": 2
+   },
+   "energy": 71,
+   "rep": 163,
+   "runway": 35,
+   "program": 45,
+   "maxStage": 3,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 3,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "mentored_intern": 26
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa72",
+  "title": "Cash Before Speed",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "stage": 3,
+   "minRunway": 36
+  },
+  "brief": "You are a Senior Clinical Research Associate. HX-101 is at 30% and must reach Phase 1 (45%) within four quarters. Runway is 40, and the company has promised its lender it will never fall below 36. Energy 50.",
+  "hint": "The first event's best option costs money. Can you afford it in the first quarter?",
+  "lesson": "Visiting the Phase 1 units and choosing on quality is the right call, and it costs three points of runway: in the first quarter, that breaks the floor unless you have raised money first. Pitch first, then push three times, and HX-101 reaches Phase 1 with cash to spare. The sensible player pushed straight away and broke the covenant in the first quarter.",
+  "script": [
+   "phase1_unit_pick",
+   "inventorship",
+   "sab_meeting",
+   "new_polymorph"
+  ],
+  "solution": [
+   [
+    "fundraise",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    0
+   ]
+  ],
+  "source": "clinical-24602-18-floor",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 19,
+   "rank": 1,
+   "rankSince": 12,
+   "stats": {
+    "science": 3,
+    "data": 2,
+    "clinical": 8,
+    "network": 4,
+    "leadership": 2,
+    "business": 2
+   },
+   "energy": 50,
+   "rep": 84,
+   "runway": 40,
+   "program": 30,
+   "maxStage": 2,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 2,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "nh": 7
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa73",
+  "title": "Never Tired",
+  "cls": "clinical",
+  "turns": 4,
+  "goal": {
+   "rank": 2,
+   "minEnergy": 25
+  },
+  "brief": "You are a Senior Clinical Research Associate, 19 reputation short of Clinical Trial Manager. Four quarters, energy 41, and the challenge is to get there without ever ending a quarter below 25 energy, where tiredness starts.",
+  "hint": "Clinical Work costs 8, the same as you recover. Which event options would pull you under the line?",
+  "lesson": "A push costs 14, and the most rewarding options here cost 12 more, so a push in the first quarter drops you to 23. Clinical Work costs only what you recover, and with it you can afford the expensive options: finding the one site that can make the deadline, and running the late-night test yourself. Energy bottoms out at exactly 25. The sensible player pushed first and was tired by the end of the first quarter.",
+  "script": [
+   "deadline_from_thin_air",
+   "unrelated_seminar",
+   "organoid_pitch",
+   "stat_sample_night"
+  ],
+  "solution": [
+   [
+    "clinical",
+    1
+   ],
+   [
+    "network",
+    0
+   ],
+   [
+    "clinical",
+    1
+   ],
+   [
+    "clinical",
+    0
+   ]
+  ],
+  "source": "clinical-24408-18-fresh",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "clinical",
+   "difficulty": "standard",
+   "quarter": 19,
+   "rank": 1,
+   "rankSince": 14,
+   "stats": {
+    "science": 3,
+    "data": 1,
+    "clinical": 7,
+    "network": 4,
+    "leadership": 1,
+    "business": 3
+   },
+   "energy": 41,
+   "rep": 71,
+   "runway": 38,
+   "program": 21,
+   "maxStage": 1,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 1,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "nh": 7,
+    "mentor": 11
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
+ },
+ {
+  "id": "sa74",
+  "title": "Rest Last",
+  "cls": "data",
+  "turns": 5,
+  "goal": {
+   "stage": 5,
+   "energy": 40
+  },
+  "brief": "You are Director of Data Science. HX-101 is at 62% in Phase 2 and must reach Phase 3 (80%) within five quarters, and you need to finish with at least 40 energy: the Phase 3 kickoff will need you rested. Energy 28.",
+  "hint": "You will need one rest. When does it help most?",
+  "lesson": "Resting first only recovers energy you would spend anyway. Work first: Crunch Data, then three pushes, running energy down to 10, with the replacement drug supply after the hurricane and an honest reference along the way. HX-101 reaches Phase 3 in the fourth quarter, and the rest comes last, lifting you to 47. The sensible player rested first and spent the remaining quarters fundraising and on Business Work.",
+  "script": [
+   "hiring_frenzy",
+   "hurricane_sites",
+   "weak_reference",
+   "ghost_postmortem",
+   "fundraise"
+  ],
+  "solution": [
+   [
+    "data",
+    0
+   ],
+   [
+    "program",
+    1
+   ],
+   [
+    "program",
+    0
+   ],
+   [
+    "program",
+    2
+   ],
+   [
+    "rest",
+    1
+   ]
+  ],
+  "source": "data-24404-50-reserve",
+  "start": {
+   "v": 2,
+   "name": "You",
+   "cls": "data",
+   "difficulty": "standard",
+   "quarter": 51,
+   "rank": 4,
+   "rankSince": 43,
+   "stats": {
+    "science": 4,
+    "data": 11,
+    "clinical": 1,
+    "network": 9,
+    "leadership": 10,
+    "business": 5
+   },
+   "energy": 28,
+   "rep": 269,
+   "runway": 29,
+   "program": 62,
+   "maxStage": 4,
+   "programNo": 1,
+   "programName": "HX-101",
+   "bestStage": 4,
+   "approvals": 0,
+   "failures": 0,
+   "pipelineBoost": 0,
+   "failedAt": null,
+   "flags": {
+    "ghost_fixed": 37,
+    "lock_clean": 41
+   },
+   "counters": {
+    "burnouts": 0,
+    "integrity": 0,
+    "contacts": 0,
+    "jobs": 1
+   }
+  }
  }
 ]
