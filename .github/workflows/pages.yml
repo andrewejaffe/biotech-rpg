@@ -1,13 +1,14 @@
-# Publishes the static build (no server needed) to GitHub Pages.
+# Publishes the static build (no server needed) to GitHub Pages at https://biotechrpg.com, on every push to main
+# (and by hand from the Actions tab).
 #
-# One-time setup: repo Settings -> Pages -> Build and deployment -> Source: "GitHub Actions". GitHub Pages is free
-# for public repositories; a private repository needs a paid plan (GitHub Pro, Team or Enterprise).
-# Runs when started by hand from the Actions tab. To publish on every push to main, add under `on:`
-#   push:
-#     branches: [main]
+# Setup (done once): repo Settings -> Pages -> Source: "GitHub Actions", custom domain biotechrpg.com, Enforce HTTPS.
+# Visit and game-event counts go to GoatCounter when the repo variable GOATCOUNTER_CODE is set (Settings -> Secrets
+# and variables -> Actions -> Variables); without it the site counts nothing.
 name: Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +32,8 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements.txt
       - run: python build_static.py
+        env:
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

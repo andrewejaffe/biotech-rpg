@@ -39,7 +39,28 @@
   // Counts like "a data scientist career ended at CEO on Standard". No ids, cookies or personal data (see stats.py).
   // Only the Flask-served page has a stats endpoint (data-stats on <body>); the static build has none and sends nothing.
   const STATS_URL = document.body.dataset.stats;
+  // The static site has no server; it counts the same events with GoatCounter instead (no cookies). Its script
+  // counts the page view itself, and loads async, so events from before it is ready wait in a short queue.
+  const GOATCOUNTER = document.body.dataset.goatcounter;
+  const gcQueue = [];
+  function gcSend(path) {
+    const gc = window.goatcounter;
+    if (gc && gc.count) gc.count({ path, title: path, event: true });
+    else if (gcQueue.push(path) === 1) {
+      const flush = setInterval(() => {
+        if (!(window.goatcounter && window.goatcounter.count)) return;
+        clearInterval(flush);
+        gcQueue.splice(0).forEach(gcSend);
+      }, 500);
+      setTimeout(() => { clearInterval(flush); gcQueue.length = 0; }, 30000); // blocked or offline: give up quietly
+    }
+  }
+
   function track(type, fields) {
+    if (GOATCOUNTER) {
+      if (type !== 'visit') try { gcSend([type, ...Object.values(fields)].join('/')); } catch (e) { /* best-effort */ }
+      return;
+    }
     if (!STATS_URL) return;
     try {
       const body = JSON.stringify({ type, ...fields });

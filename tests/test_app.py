@@ -138,3 +138,19 @@ def test_static_build_is_self_contained(tmp_path):
     with zipfile.ZipFile(tmp_path / 'biotech-rpg-offline.zip') as z:
         assert 'biotech-rpg/index.html' in z.namelist()
         assert '?v=' not in z.read('biotech-rpg/index.html').decode()
+
+
+def test_static_build_counts_with_goatcounter_but_the_offline_zip_does_not(tmp_path):
+    import build_static
+    import zipfile
+    out = tmp_path / 'site'
+    build_static.main(['--out', str(out), '--zip', '--goatcounter', 'biotechrpg'])
+    html = (out / 'index.html').read_text(encoding='utf-8')
+    assert 'src="https://gc.zgo.at/count.js"' in html
+    assert 'data-goatcounter="https://biotechrpg.goatcounter.com/count"' in html
+    assert 'data-stats' not in html
+    with zipfile.ZipFile(tmp_path / 'biotech-rpg-offline.zip') as z:
+        offline = z.read('biotech-rpg/index.html').decode()
+    assert 'goatcounter' not in offline.lower() and 'gc.zgo.at' not in offline
+    with pytest.raises(SystemExit):
+        build_static.main(['--out', str(tmp_path / 'x'), '--goatcounter', 'https://evil.example/'])

@@ -28,7 +28,10 @@ node tools/ci_check.js
 
 ## Deploying
 
-On the server, from the app directory:
+https://biotechrpg.com is the static build on GitHub Pages: every push to `main` builds and publishes it
+(`.github/workflows/pages.yml`, Actions tab). There is nothing else to deploy.
+
+The Flask app (with the `/stats` page) can still run on a server of your own. On the server, from the app directory:
 
 ```bash
 ./deploy.sh
@@ -61,7 +64,13 @@ The static build has no `/stats` page (nothing to receive the events); the game 
 
 ## Play stats
 
-The game sends a few anonymous events to `/api/event`: a page load, a career started (class, difficulty), a
+**On biotechrpg.com (GitHub Pages)**, visits and the same game events are counted by [GoatCounter](https://www.goatcounter.com)
+(no cookies), when the repo variable `GOATCOUNTER_CODE` names a GoatCounter site (Settings, Secrets and variables,
+Actions, Variables). Events show up there as paths: `career_start/<class>/<difficulty>`, `promotion/<class>/<rung>`,
+`career_end/<class>/<difficulty>/<ending>/<rung>`, `puzzle_start/<id>`, `puzzle_end/<id>/<win|lose>`,
+`pivot/<class>`. Without the variable the site counts nothing, and the offline zip never does.
+
+**On a Flask server**, the game sends a few anonymous events to `/api/event`: a page load, a career started (class, difficulty), a
 promotion, how a career ended, and puzzle attempts and results. The server keeps only daily totals in SQLite
 (`data/stats.sqlite3`, git-ignored): no IP addresses, no cookies. Every field must match the game's own lists of
 classes, difficulties and puzzles, so junk posts are rejected. See `stats.py`.
